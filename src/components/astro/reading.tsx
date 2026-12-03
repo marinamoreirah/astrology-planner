@@ -12,6 +12,7 @@ import { NATURE_STYLES } from "@/lib/nature-styles";
 import { OracleCard, Portal } from "@/components/ui/card";
 import { Comet, Constellation, Crystal, Eye, Key, Sparkle, StarField, r3 } from "@/components/ornaments/ornaments";
 import { PlanetGlyph, TransitFormula } from "./glyphs";
+import { stagger } from "@/lib/motion";
 
 /* ---------------- Intensity: five sparkles ---------------- */
 
@@ -49,7 +50,7 @@ export function CycleTimeline({ hits, nature = "mixed", className }: { hits: Cyc
         style={{ ["--n" as string]: hits.length }}
       />
       {hits.map((h, i) => (
-        <li key={i} className="relative flex flex-col items-center text-center animate-rise" style={{ ["--i" as string]: i }}>
+        <li key={i} className="relative flex flex-col items-center text-center animate-rise" style={stagger(i)}>
           <span
             className={cn(
               "relative z-10 grid size-[19px] place-items-center rounded-full border",

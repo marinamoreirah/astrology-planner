@@ -10,6 +10,7 @@ import { TransitCard, TransitCardCompact } from "@/components/astro/reading";
 import { useI18n } from "@/i18n/provider";
 import { fmtLong, fmtShort } from "@/lib/format";
 import type { SampleData } from "@/lib/mock/sample-data";
+import { stagger } from "@/lib/motion";
 
 type Precision = "exact" | "approximate" | "unknown";
 
@@ -121,7 +122,7 @@ export function CompactListDemo({ sample }: { sample: SampleData }) {
     <>
       <div className="space-y-3">
         {items.map((tr, i) => (
-          <TransitCardCompact key={tr.id} t={tr} onOpen={() => setOpenId(tr.id)} style={{ ["--i" as string]: i }} />
+          <TransitCardCompact key={tr.id} t={tr} onOpen={() => setOpenId(tr.id)} style={stagger(i)} />
         ))}
       </div>
       <Drawer open={!!current} onOpenChange={(o) => !o && setOpenId(null)} eyebrow={t.ui.fullReading} title={current?.title ?? ""}>

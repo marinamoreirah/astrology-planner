@@ -32,6 +32,7 @@ import { ASPECT_IDS, PLANET_IDS, SIGNS, SIGN_ORDER } from "@/lib/astro/symbols";
 import { getSampleData, type SampleData } from "@/lib/mock/sample-data";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { BirthFormDemo, CompactListDemo, OverlaysDemo } from "./demos";
+import { stagger } from "@/lib/motion";
 
 /*
  * Living design system. Documentation copy on this page is English (it is developer documentation);
@@ -138,7 +139,7 @@ function Hero() {
       <CornerRays size={140} className="absolute bottom-0 left-0 -scale-y-100 opacity-70" />
       <CornerRays size={140} className="absolute bottom-0 right-0 -scale-100 opacity-70" />
       {scattered.map((s, i) => (
-        <span key={i} className={cn("pointer-events-none absolute", s.cls)} style={{ ["--i" as string]: i }}>
+        <span key={i} className={cn("pointer-events-none absolute", s.cls)} style={stagger(i)}>
           {s.el}
         </span>
       ))}
@@ -157,7 +158,7 @@ function Hero() {
           <div className="my-6 flex items-center justify-center gap-3 text-[var(--brand-cobalt)]">
             <Sparkle size={12} className="animate-twinkle" />
             <Starburst size={18} />
-            <Sparkle size={12} className="animate-twinkle" style={{ ["--i" as string]: 3 }} />
+            <Sparkle size={12} className="animate-twinkle" style={stagger(3)} />
           </div>
           <p className="eyebrow text-[0.66rem] leading-relaxed">
             Brand, components
@@ -214,7 +215,7 @@ function Principles() {
     <Section id="principles" eyebrow="01 · Principles" title="An oracle deck" intro="Four ideas guide the visual decisions in the app. When a detail is unclear, come back here.">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {ideas.map((p, i) => (
-          <OracleCard key={p.t} className="animate-rise" style={{ ["--i" as string]: i }}>
+          <OracleCard key={p.t} className="animate-rise" style={stagger(i)}>
             <span className="text-primary">{p.icon}</span>
             <h3 className="display mt-4 text-base">{p.t}</h3>
             <p className="mt-2 text-muted">{p.d}</p>
@@ -262,7 +263,7 @@ function Colors() {
       <Sub title="Brand colors">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {BRAND_SWATCHES.map((s, i) => (
-            <div key={s.name} className="animate-rise" style={{ ["--i" as string]: i }}>
+            <div key={s.name} className="animate-rise" style={stagger(i)}>
               <div className="portal aspect-[4/5] border border-line" style={{ background: `var(${s.v})` }} />
               <p className="display mt-2 text-sm">{s.name}</p>
               <p className="font-display text-xs tabular-nums text-muted">{s.hex}</p>
@@ -399,7 +400,7 @@ function Iconography() {
             <div
               key={name}
               className="flex flex-col items-center gap-2 rounded-[var(--radius-md)] border border-line bg-surface py-5 text-primary transition-transform duration-500 hover:-translate-y-1 animate-rise"
-              style={{ ["--i" as string]: i }}
+              style={stagger(i)}
             >
               <Icon size={28} />
               <span className="eyebrow text-[0.55rem] text-muted">{name}</span>
@@ -687,7 +688,7 @@ function Voice({ locale }: { locale: Locale }) {
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {VOICE_RULES.map((r, i) => (
-          <OracleCard key={r.t} className="animate-rise" style={{ ["--i" as string]: i }}>
+          <OracleCard key={r.t} className="animate-rise" style={stagger(i)}>
             <h3 className="display text-sm">{r.t}</h3>
             <p className="mt-2 text-muted">{r.d}</p>
             <p className="mt-4 border-l-2 border-primary/50 pl-3 font-serif italic">{r.ex[locale]}</p>

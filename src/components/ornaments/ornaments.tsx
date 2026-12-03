@@ -1,5 +1,6 @@
 import type { SVGProps } from "react";
 import { cn } from "@/lib/cn";
+import { stagger } from "@/lib/motion";
 
 /**
  * Fine-line ornaments in the spirit of oracle-deck illustrations.
@@ -209,9 +210,9 @@ export function StarField({ className, count = 14, seed = 7 }: { className?: str
           style={{ left: `${st.x}%`, top: `${st.y}%` }}
         >
           {st.sparkle ? (
-            <Sparkle size={st.size} className="animate-twinkle" style={{ ["--i" as string]: st.i % 7 }} />
+            <Sparkle size={st.size} className="animate-twinkle" style={stagger(st.i % 7)} />
           ) : (
-            <StarDot size={st.size * 0.6} className="animate-twinkle" style={{ ["--i" as string]: st.i % 5 }} />
+            <StarDot size={st.size * 0.6} className="animate-twinkle" style={stagger(st.i % 5)} />
           )}
         </span>
       ))}

@@ -6,6 +6,7 @@ import { NATURE_STYLES } from "@/lib/nature-styles";
 import { r3 } from "@/components/ornaments/ornaments";
 import type { NatalChartView } from "@/lib/astro/types";
 import { ASPECTS, PLANET_GLYPHS, SIGNS, SIGN_ORDER, formatDegree, textGlyph } from "@/lib/astro/symbols";
+import { stagger } from "@/lib/motion";
 
 /**
  * SVG chart wheel with the Ascendant on the left and the zodiac running counterclockwise.
@@ -146,7 +147,7 @@ export function ChartWheel({ chart, className, size = 520 }: { chart: NatalChart
         const deg = pt(b.display, R.degree);
         const f = formatDegree(b.longitude);
         return (
-          <g key={b.id} className="animate-rise" style={{ ["--i" as string]: i }}>
+          <g key={b.id} className="animate-rise" style={stagger(i)}>
             <line x1={tick1.x} y1={tick1.y} x2={tick2.x} y2={tick2.y} stroke="currentColor" strokeWidth="1.2" />
             <text x={g.x} y={g.y} textAnchor="middle" dominantBaseline="central" fontSize="22" className="glyph" fill="currentColor">
               <title>{`${t.planets[b.id]} ${f.label} ${t.signs[f.sign]}${b.retrograde ? " (R)" : ""}`}</title>

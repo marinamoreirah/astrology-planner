@@ -14,6 +14,7 @@ import { Sparkle, StarField } from "@/components/ornaments/ornaments";
 import { TransitFormula } from "./glyphs";
 import { LunationChip, MoonPhase } from "./moon-phase";
 import { EclipseMarker, IntensityMeter, PeriodSummaryCard, TransitCard } from "./reading";
+import { stagger } from "@/lib/motion";
 
 type Zoom = "year" | "month" | "week" | "day";
 
@@ -131,7 +132,7 @@ export function MonthGrid({
             <button
               key={iso}
               onClick={() => onPick?.(iso)}
-              style={{ ["--i" as string]: i % 7 }}
+              style={stagger(i % 7)}
               className={cn(
                 "group relative flex aspect-[4/5] flex-col items-center justify-between rounded-[var(--radius-md)] border p-1 pb-1.5 text-center transition-all duration-300 sm:aspect-auto sm:h-[92px] sm:p-2",
                 "hover:-translate-y-0.5 hover:border-line-strong/50 hover:shadow-[var(--shadow-card)]",
@@ -226,7 +227,7 @@ export function WeekList({
         const ts = (e?.transitIds ?? []).map((id) => byId[id]).filter(Boolean);
         const { d, weekday } = parseISO(iso);
         return (
-          <li key={iso} className="animate-rise" style={{ ["--i" as string]: i }}>
+          <li key={iso} className="animate-rise" style={stagger(i)}>
             <button
               onClick={() => onPick?.(iso)}
               className="flex w-full items-start gap-4 px-4 py-4 text-left transition-colors hover:bg-sky-soft/25 sm:px-6"
@@ -309,7 +310,7 @@ export function DayDetail({
       <div className="space-y-5">
         {entry?.note && <p className="font-serif text-lg italic text-muted">{entry.note}</p>}
         {ts.length ? (
-          ts.map((tr, i) => <TransitCard key={tr.id} t={tr} style={{ ["--i" as string]: i }} />)
+          ts.map((tr, i) => <TransitCard key={tr.id} t={tr} style={stagger(i)} />)
         ) : (
           <p className="rounded-[var(--radius-lg)] border border-dashed border-line p-8 text-center italic text-muted">{t.calendar.quietDay}</p>
         )}
@@ -375,7 +376,7 @@ export function YearTimeline({
             const a = pos(tr.start);
             const b = pos(tr.end);
             return (
-              <div key={tr.id} className="relative h-12 animate-rise" style={{ ["--i" as string]: i }}>
+              <div key={tr.id} className="relative h-12 animate-rise" style={stagger(i)}>
                 <div
                   className={cn(
                     "absolute inset-y-0 flex items-center gap-2 overflow-hidden rounded-full border px-3",
