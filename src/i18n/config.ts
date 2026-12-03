@@ -1,0 +1,17 @@
+export const LOCALES = ["en", "pt-BR"] as const;
+export type Locale = (typeof LOCALES)[number];
+
+export function isLocale(value: string): value is Locale {
+  return (LOCALES as readonly string[]).includes(value);
+}
+
+/** Default UI language, set by `npm run setup` (NEXT_PUBLIC_DEFAULT_LOCALE). */
+export const DEFAULT_LOCALE: Locale = (() => {
+  const fromEnv = process.env.NEXT_PUBLIC_DEFAULT_LOCALE ?? "en";
+  return isLocale(fromEnv) ? fromEnv : "en";
+})();
+
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: "English",
+  "pt-BR": "Português",
+};
