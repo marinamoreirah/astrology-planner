@@ -242,14 +242,14 @@ export function TransitCardCompact({
 
 /* ---------------- Period summary (month / week) inside a portal ---------------- */
 
-export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "month" | "week" }) {
+export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "year" | "month" | "week" }) {
   const { t } = useI18n();
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(260px,320px)_1fr] lg:items-start">
       <div className="relative mx-auto w-full max-w-[340px] text-primary">
         <Portal stars={{ count: 12 }} innerClassName="flex min-h-[380px] flex-col items-center justify-center gap-3">
           <Eye size={30} className="text-ornament" />
-          <p className="eyebrow text-muted">{level === "month" ? t.summary.month : t.summary.week}</p>
+          <p className="eyebrow text-muted">{t.summary[level]}</p>
           <h3 className="display text-2xl text-ink">{s.title}</h3>
           <p className="font-serif text-xl italic text-primary">{s.theme}</p>
         </Portal>

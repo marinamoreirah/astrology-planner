@@ -28,8 +28,71 @@ export const en = {
   app: {
     name: "Astrology Planner",
     tagline: "Your year in the sky, day by day.",
-    underConstruction: "Under construction. The design system is in review.",
-    viewDesignSystem: "View design system",
+    nav: { people: "People", settings: "Settings" },
+    sampleNotice: "Prototype: every screen uses a fictional sample chart. Saving and real calculations arrive in the next slices.",
+  },
+
+  notFound: {
+    title: "Nothing here",
+    body: "This page does not exist, or the person or plan was removed.",
+    back: "Back to people",
+  },
+
+  people: {
+    title: "People",
+    intro: "Each person has a natal chart and one plan per year.",
+    add: "Add a person",
+    empty: {
+      title: "No one here yet",
+      body: "Add the first person with their date, time and city of birth to calculate the chart.",
+    },
+    born: (date: string, city: string) => `Born ${date} in ${city}`,
+    plansCount: (n: number) => (n === 1 ? "1 plan" : `${n} plans`),
+  },
+
+  person: {
+    newTitle: "New person",
+    editTitle: "Edit person",
+    edit: "Edit",
+    save: "Save",
+    cancel: "Cancel",
+    chartTitle: "Natal chart",
+    plansTitle: "Plans",
+    openPlan: "Open plan",
+    planHint: "Transits, Moons and the calendar for the year.",
+    timeNote: {
+      exact: "Exact birth time",
+      approximate: "Approximate birth time: houses and angles are less reliable.",
+      unknown: "Unknown birth time: the chart is drawn for noon and houses are left out.",
+    },
+  },
+
+  plan: {
+    title: (year: number) => `${year} plan`,
+    keyTransits: "Key transits of the year",
+    calendar: "Calendar",
+    back: (name: string) => `Back to ${name}`,
+  },
+
+  settings: {
+    title: "Settings",
+    appearance: "Appearance",
+    language: "Language",
+    theme: "Theme",
+    themeHint: "Follows your system until you pick one.",
+    llm: {
+      title: "Interpretations",
+      provider: (name: string) => `Provider: ${name}`,
+      keySet: "API key configured.",
+      keyMissing: "No API key yet. Readings need one from milestone 3.",
+      howTo: "To change it, run npm run setup in your terminal. The key is never shown in the app.",
+    },
+    data: {
+      title: "Your data",
+      body: "Everything is stored on this computer. Export and import as a file arrive in a later milestone.",
+      export: "Export",
+      import: "Import",
+    },
   },
 
   planets: {
@@ -132,6 +195,7 @@ export const en = {
   },
 
   summary: {
+    year: "Theme of the year",
     month: "Month summary",
     week: "Week summary",
     keyDates: "Key dates",

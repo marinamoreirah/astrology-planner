@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { LOCALES, LOCALE_NAMES, type Locale } from "@/i18n/config";
+import { LOCALES, LOCALE_NAMES, LOCALE_SHORT_NAMES, type Locale } from "@/i18n/config";
 
 /**
  * Links to the same page in every supported language. `path` is the route after the locale, e.g. "/design-system".
@@ -17,12 +17,14 @@ export function LocaleSwitcher({ locale, path, className }: { locale: Locale; pa
           hrefLang={l}
           lang={l}
           aria-current={l === locale ? "page" : undefined}
+          aria-label={LOCALE_NAMES[l]}
           className={cn(
             "eyebrow rounded-full px-3 py-1.5 text-[0.6rem] transition-colors",
             l === locale ? "bg-surface-ink text-on-surface-ink" : "text-muted hover:text-ink",
           )}
         >
-          {LOCALE_NAMES[l]}
+          <span className="sm:hidden">{LOCALE_SHORT_NAMES[l]}</span>
+          <span className="hidden sm:inline">{LOCALE_NAMES[l]}</span>
         </a>
       ))}
     </nav>

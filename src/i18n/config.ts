@@ -15,3 +15,9 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   en: "English",
   "pt-BR": "Português",
 };
+
+/** Short labels for narrow screens. */
+export const LOCALE_SHORT_NAMES: Record<Locale, string> = {
+  en: "EN",
+  "pt-BR": "PT",
+};
