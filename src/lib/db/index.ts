@@ -1,0 +1,58 @@
+import "server-only";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import Database from "better-sqlite3";
+
+/*
+ * The local SQLite database (ADR 0001). One file, created on first use, at DATABASE_PATH
+ * (default ./data/astrology.db). Migrations run in order and are tracked with PRAGMA user_version.
+ */
+
+const MIGRATIONS = [
+  // 1: people and their yearly plans
+  `
+  CREATE TABLE people (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    birth_date TEXT NOT NULL,
+    birth_time TEXT NOT NULL,
+    time_precision TEXT NOT NULL CHECK (time_precision IN ('exact', 'approximate', 'unknown')),
+    city TEXT NOT NULL,
+    house_system TEXT NOT NULL CHECK (house_system IN ('placidus', 'wholeSign')),
+    goals TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE plans (
+    person_id TEXT NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+    year INTEGER NOT NULL,
+    reading_locale TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (person_id, year)
+  );
+  `,
+];
+
+export type Db = Database.Database;
+
+/** Opens a database and brings its schema up to date. ":memory:" gives a throwaway database for tests. */
+export function openDb(path: string): Db {
+  if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
+  const db = new Database(path);
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  const current = db.pragma("user_version", { simple: true }) as number;
+  db.transaction(() => {
+    MIGRATIONS.slice(current).forEach((sql) => db.exec(sql));
+    db.pragma(`user_version = ${MIGRATIONS.length}`);
+  })();
+  return db;
+}
+
+let shared: Db | undefined;
+
+/** The app's database, opened once per server process. */
+export function db(): Db {
+  shared ??= openDb(process.env.DATABASE_PATH || "./data/astrology.db");
+  return shared;
+}

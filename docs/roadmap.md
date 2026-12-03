@@ -11,7 +11,7 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 ## Screens and flows ✅
 - Navigable prototype of every screen with sample data: people, person, new and edit, year plan, settings, not found. See [flows.md](flows.md).
 
-## Milestone 1: people and natal chart
+## Milestone 1: people and natal chart ✅
 - Local SQLite database and repository layer; create, edit and delete people.
 - Birth form with offline city search (GeoNames extract) and historical time zones (Luxon).
 - Calculation engine: positions, houses (Placidus and whole sign), aspects, retrogrades.

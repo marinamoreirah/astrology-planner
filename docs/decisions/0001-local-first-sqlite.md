@@ -7,7 +7,8 @@ The app is open source and meant to be cloned and run by individuals, often with
 - Run 100% locally for now. No hosted backend and no deploy target in the docs.
 - Store data in a single SQLite file (`DATABASE_PATH`, default `./data/astrology.db`, git-ignored).
 - Access the database only through a small repository layer (`src/lib/db`), so a Postgres adapter can be added later without touching the UI.
-- Driver: decided in milestone 1. `node:sqlite` is preferred because it needs no native build, but it still prints an experimental warning on some Node versions; `better-sqlite3` is the mature fallback.
+- Driver: `better-sqlite3`, chosen in milestone 1. It is synchronous, mature and ships prebuilt binaries for current Node versions. `node:sqlite` was set aside because it still prints an experimental warning on some Node versions.
+- Schema changes are numbered migrations tracked with SQLite's `user_version`.
 
 ## Consequences
 - Setup is `npm install` plus `npm run setup`. Nothing else to install or run.

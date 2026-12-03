@@ -25,7 +25,6 @@ export const ptBR: Dictionary = {
     name: "Astrology Planner",
     tagline: "O seu ano no céu, dia a dia.",
     nav: { people: "Pessoas", settings: "Configurações" },
-    sampleNotice: "Protótipo: todas as telas usam um mapa fictício de exemplo. Salvar e calcular de verdade chegam nas próximas fatias.",
   },
 
   notFound: {
@@ -51,7 +50,12 @@ export const ptBR: Dictionary = {
     editTitle: "Editar pessoa",
     edit: "Editar",
     save: "Salvar",
+    saving: "Salvando...",
     cancel: "Cancelar",
+    delete: "Apagar pessoa",
+    deleteTitle: (name) => `Apagar ${name}?`,
+    deleteBody: "Os dados de nascimento e os planejamentos serão removidos deste computador. Não dá para desfazer.",
+    deleteConfirm: "Apagar",
     chartTitle: "Mapa natal",
     plansTitle: "Planejamentos",
     openPlan: "Abrir planejamento",
@@ -65,6 +69,7 @@ export const ptBR: Dictionary = {
 
   plan: {
     title: (year) => `Planejamento ${year}`,
+    sampleNotice: "Os eventos e as leituras abaixo ainda são um exemplo fictício. Os trânsitos reais desta pessoa chegam na próxima fatia.",
     keyTransits: "Trânsitos-chave do ano",
     calendar: "Calendário",
     back: (name) => `Voltar para ${name}`,
@@ -245,7 +250,14 @@ export const ptBR: Dictionary = {
     goals: "O que você quer para 2027?",
     goalsPlaceholder: "Por exemplo: mudar de área, publicar um livro, cuidar melhor da saúde...",
     goalsHint: "Com isso, a leitura consegue falar da sua vida.",
-    errorMessage: "Informe uma data entre 1900 e 2026.",
+    errorMessage: "Informe uma data entre 1900 e hoje.",
+    errors: {
+      nameRequired: "Informe um nome.",
+      dateInvalid: "Informe uma data válida.",
+      dateRange: "Informe uma data entre 1900 e hoje.",
+      timeRequired: "Informe a hora de nascimento ou marque que não sabe.",
+      cityRequired: "Escolha a cidade na lista.",
+    },
     submit: "Calcular meu mapa",
   },
 

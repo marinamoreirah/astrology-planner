@@ -21,3 +21,8 @@ export type Person = {
   /** Years with a plan. */
   planYears: number[];
 };
+
+/** "Campinas, São Paulo, BR": enough to tell apart cities that share a name. */
+export function cityLabel(city: City) {
+  return [city.name, city.region, city.country].filter(Boolean).join(", ");
+}

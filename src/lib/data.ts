@@ -1,30 +1,38 @@
+import "server-only";
+import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
 import { signOf } from "@/lib/astro/symbols";
-import type { NatalChartView } from "@/lib/astro/types";
+import { natalChart } from "@/lib/astro/natal";
 import type { CalendarData } from "@/components/astro/calendar";
-import { getSampleData, SAMPLE_PERSON_ID, SAMPLE_YEAR } from "@/lib/mock/sample-data";
+import { db } from "@/lib/db";
+import { findPerson, listPeople as listPeopleRows } from "@/lib/people/repository";
+import { getSampleData } from "@/lib/mock/sample-data";
 
 /*
- * The only place pages read data from. Today it serves the fictional sample chart; slice 1 replaces
- * these functions with the local SQLite repository and the calculation engine, without changing pages.
+ * The only place pages read data from. People come from the local database and charts from the engine.
+ * Year events are still the sample until slice 2. Every read waits for a request (connection()), because
+ * the database changes at runtime and must never be frozen into a prerendered page.
  */
 
-export function listPeople(locale: Locale) {
-  const { person, chart } = getSampleData(locale);
-  return [{ person, sunSign: sunSignOf(chart) }];
+export async function listPeople() {
+  await connection();
+  return listPeopleRows(db()).map((person) => ({ person, sunSign: signOf(natalChart(person).points.find((p) => p.id === "sun")!.longitude) }));
 }
 
-export function getPerson(id: string, locale: Locale) {
-  if (id !== SAMPLE_PERSON_ID) return null;
-  const { person, chart, cities } = getSampleData(locale);
-  return { person, chart, cities };
+export async function getPerson(id: string) {
+  await connection();
+  const person = findPerson(db(), id);
+  return person ? { person, chart: natalChart(person) } : null;
 }
 
-export function getPlan(personId: string, year: number, locale: Locale) {
-  if (personId !== SAMPLE_PERSON_ID || year !== SAMPLE_YEAR) return null;
+export async function getPlan(personId: string, year: number, locale: Locale) {
+  await connection();
+  const person = findPerson(db(), personId);
+  if (!person?.planYears.includes(year)) return null;
+  // Slice 2 replaces the sample events below with the person's real transits for `year`
   const sample = getSampleData(locale);
   return {
-    person: sample.person,
+    person,
     summary: sample.yearSummary,
     keyTransits: [...sample.yearBars].sort((a, b) => b.intensity - a.intensity),
     calendar: {
@@ -39,17 +47,4 @@ export function getPlan(personId: string, year: number, locale: Locale) {
       eclipses: sample.eclipses,
     } satisfies CalendarData,
   };
-}
-
-export function getCities(locale: Locale) {
-  return getSampleData(locale).cities;
-}
-
-/** Ids known ahead of time, so the prototype routes can be prerendered. */
-export const KNOWN_PEOPLE = [{ id: SAMPLE_PERSON_ID }];
-export const KNOWN_YEARS = [{ year: String(SAMPLE_YEAR) }];
-
-function sunSignOf(chart: NatalChartView) {
-  const sun = chart.points.find((p) => p.id === "sun");
-  return signOf(sun?.longitude ?? 0);
 }

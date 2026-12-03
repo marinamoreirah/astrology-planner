@@ -5,15 +5,12 @@ import { PageSkeleton } from "@/components/app/page-skeleton";
 import { ChevronLeft } from "lucide-react";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getPlan, KNOWN_YEARS } from "@/lib/data";
+import { getPlan } from "@/lib/data";
+import { Notice } from "@/components/app/notice";
 import { SectionTitle } from "@/components/ui/card";
 import { PeriodSummaryCard } from "@/components/astro/reading";
 import { TransitList } from "@/components/astro/transit-list";
 import { CalendarExplorer } from "@/components/astro/calendar";
-
-export function generateStaticParams() {
-  return KNOWN_YEARS;
-}
 
 /** A person's plan for one year: the theme of the year, its key transits and the calendar. */
 export default function PlanPage({ params }: PageProps<"/[locale]/people/[id]/[year]">) {
@@ -28,7 +25,7 @@ export default function PlanPage({ params }: PageProps<"/[locale]/people/[id]/[y
 async function PlanContent({ params }: { params: PageProps<"/[locale]/people/[id]/[year]">["params"] }) {
   const { locale, id, year } = await params;
   if (!isLocale(locale)) notFound();
-  const plan = getPlan(id, Number(year), locale);
+  const plan = await getPlan(id, Number(year), locale);
   if (!plan) notFound();
   const t = getDictionary(locale);
 
@@ -38,6 +35,7 @@ async function PlanContent({ params }: { params: PageProps<"/[locale]/people/[id
         <ChevronLeft className="size-3.5" /> {t.plan.back(plan.person.name)}
       </Link>
       <SectionTitle eyebrow={plan.person.name} title={t.plan.title(plan.calendar.year)} />
+      <Notice>{t.plan.sampleNotice}</Notice>
       <PeriodSummaryCard s={plan.summary} level="year" />
 
       <section className="space-y-4">

@@ -6,16 +6,12 @@ import { Pencil } from "lucide-react";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { fmtDayMonthYear } from "@/lib/format";
-import { getPerson, KNOWN_PEOPLE } from "@/lib/data";
+import { getPerson } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { OracleCard, Portal, SectionTitle } from "@/components/ui/card";
 import { Notice } from "@/components/app/notice";
 import { ChartWheel } from "@/components/astro/chart-wheel";
 import { PositionsTable } from "@/components/astro/positions-table";
-
-export function generateStaticParams() {
-  return KNOWN_PEOPLE;
-}
 
 /** A person: birth details, natal chart and their yearly plans. */
 export default function PersonPage({ params }: PageProps<"/[locale]/people/[id]">) {
@@ -30,7 +26,7 @@ export default function PersonPage({ params }: PageProps<"/[locale]/people/[id]"
 async function PersonContent({ params }: { params: PageProps<"/[locale]/people/[id]">["params"] }) {
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
-  const data = getPerson(id, locale);
+  const data = await getPerson(id);
   if (!data) notFound();
   const { person, chart } = data;
   const t = getDictionary(locale);

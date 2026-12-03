@@ -35,7 +35,7 @@ npm run dev
 Then open http://localhost:3000. The app picks English or Portuguese from your browser; you can switch at any time. The design system is at http://localhost:3000/en/design-system.
 
 ## Your data and your key
-- Birth details and plans stay on your computer (a local SQLite file, from milestone 1). You can keep plans for several people.
+- Birth details and plans stay on your computer (a local SQLite file in `data/`). You can keep plans for several people.
 - Your API key lives in `.env.local`, which git ignores, and only the local server reads it.
 - Only the text needed for an interpretation is sent to the LLM provider you chose, and that usage is billed to your account.
 
@@ -57,4 +57,4 @@ Calculation, forecasting and interpretation are separate layers. Planet position
 This is a tool for reflection and planning. Its readings describe tendencies, not certainties, and they are not medical, legal or financial advice.
 
 ## License
-[MIT](LICENSE)
+[MIT](LICENSE). City data comes from [GeoNames](https://www.geonames.org/) (cities with 15,000+ people), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
