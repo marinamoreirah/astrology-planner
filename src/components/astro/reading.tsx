@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/i18n/provider";
 import type { CycleHit, PeriodSummary, TransitReading } from "@/lib/astro/types";
-import type { Nature } from "@/lib/astro/symbols";
+import type { Nature, PlanetId } from "@/lib/astro/symbols";
 import { fmtRange, fmtShort } from "@/lib/format";
 import { NatureBadge } from "@/components/ui/badge";
 import { NATURE_STYLES } from "@/lib/nature-styles";
@@ -33,6 +33,24 @@ export function IntensityMeter({
       {Array.from({ length: 5 }).map((_, i) => (
         <Sparkle key={i} size={size} className={cn("transition-opacity", i < value ? "opacity-100" : "opacity-20")} />
       ))}
+    </span>
+  );
+}
+
+/* ---------------- Medallion: the transiting planet inside a tinted arch ---------------- */
+
+const MEDALLION_SIZES = {
+  sm: { box: "h-[52px] w-11 pt-1.5", glyph: "text-[1.45rem]" },
+  md: { box: "h-[68px] w-14 pt-2", glyph: "text-[1.9rem]" },
+} as const;
+
+/** Arch tinted by the transit's nature. Decorative: the card title already names the planet. */
+export function TransitMedallion({ planet, nature, size = "md" }: { planet: PlanetId; nature: Nature; size?: keyof typeof MEDALLION_SIZES }) {
+  const s = MEDALLION_SIZES[size];
+  return (
+    <span aria-hidden className={cn("portal relative grid shrink-0 place-items-center border", s.box, NATURE_STYLES[nature].tinted)}>
+      <PlanetGlyph id={planet} title={false} className={s.glyph} />
+      {size === "md" && <Sparkle size={9} className="absolute right-1.5 top-4 animate-twinkle" />}
     </span>
   );
 }
@@ -103,10 +121,7 @@ export function TransitCard({ t: transit, className, style }: { t: TransitReadin
     <OracleCard className={cn("animate-rise", className)} style={style} pad="md">
       <div className="flex flex-col-reverse items-start justify-between gap-3 sm:flex-row">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span className={cn("portal relative grid h-[68px] w-14 shrink-0 place-items-center border pt-2", NATURE_STYLES[transit.nature].tinted)}>
-            <PlanetGlyph id={transit.transiting} className="text-[1.9rem]" />
-            <Sparkle size={9} className="absolute right-1.5 top-4 animate-twinkle" />
-          </span>
+          <TransitMedallion planet={transit.transiting} nature={transit.nature} size="md" />
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-x-2 text-muted">
               <TransitFormula
@@ -204,9 +219,7 @@ export function TransitCardCompact({
       <div className="flex items-center gap-4">
         {/* Weight in one block: medallion color = nature, sparkles = intensity */}
         <div className="flex shrink-0 flex-col items-center gap-1.5">
-          <span className={cn("portal grid h-[52px] w-11 place-items-center border pt-1.5", NATURE_STYLES[transit.nature].tinted)} aria-hidden>
-            <PlanetGlyph id={transit.transiting} title={false} className="text-[1.45rem]" />
-          </span>
+          <TransitMedallion planet={transit.transiting} nature={transit.nature} size="sm" />
           <IntensityMeter value={transit.intensity} nature={transit.nature} size={8} className="gap-px" />
           <span className="sr-only">{t.nature[transit.nature]}</span>
         </div>
