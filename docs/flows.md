@@ -1,6 +1,6 @@
 # Screens and flows
 
-Every screen lives under `src/app/[locale]/`. App screens share the `(app)` route group, which adds the header (`AppHeader`). Pages read data only through `src/lib/data.ts`. People and charts are real (local database and engine); the year plan still shows sample events with a notice until slice 2.
+Every screen lives under `src/app/[locale]/`. App screens share the `(app)` route group, which adds the header (`AppHeader`). Pages read data only through `src/lib/data.ts`. People, charts and year plans are real (local database, engine and forecast). Until milestone 3 the plan shows facts only, with a notice that the written readings come next.
 
 ## Screens
 
@@ -37,5 +37,5 @@ flowchart LR
 
 ## What changes in each slice
 - **Slice 1 (people and natal chart), done:** the form saves to SQLite, the people list and person page read from it, and the chart comes from the engine.
-- **Slice 2 (the year's events):** the plan page and calendar get real transits, Moons and eclipses, still without LLM text.
+- **Slice 2 (the year's events), done:** the plan page and calendar get real transits, Moons and eclipses, still without LLM text.
 - **Slice 3 (interpretation):** summaries and readings come from the LLM, with loading and error states for generation.
