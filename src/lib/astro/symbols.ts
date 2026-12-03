@@ -12,7 +12,8 @@ export type SignId =
 
 export type AspectId = "conjunction" | "opposition" | "square" | "trine" | "sextile" | "quincunx";
 
-export type Element = "fire" | "earth" | "air" | "water";
+export const ELEMENTS = ["fire", "earth", "air", "water"] as const;
+export type Element = (typeof ELEMENTS)[number];
 
 /** Nature of a transit. Drives the color of every transit across the UI. */
 export const NATURES = ["favorable", "tense", "mixed", "eclipse"] as const;

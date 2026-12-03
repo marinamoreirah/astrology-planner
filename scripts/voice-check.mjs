@@ -4,7 +4,7 @@
 // Add "voice-ignore" anywhere on a line to skip it (for text that quotes the patterns on purpose).
 import { globSync, readFileSync } from "node:fs";
 
-const DEFAULT_GLOBS = ["src/lib/mock/**/*.ts", "src/i18n/dictionaries/*.ts", "src/app/**/*.tsx", "src/components/**/*.tsx"];
+const DEFAULT_GLOBS = ["src/lib/mock/**/*.ts", "src/i18n/dictionaries/*.ts", "src/app/**/*.{ts,tsx}", "src/components/**/*.tsx"];
 
 const files = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_GLOBS.flatMap((g) => globSync(g));
 

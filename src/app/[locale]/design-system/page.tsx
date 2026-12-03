@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -29,50 +29,57 @@ import { CycleTimeline, EclipseMarker, IntensityMeter, TransitCard } from "@/com
 import { ChartWheel } from "@/components/astro/chart-wheel";
 import { PositionsTable } from "@/components/astro/positions-table";
 import { CalendarExplorer } from "@/components/astro/calendar";
-import { ASPECT_IDS, PLANET_IDS, SIGNS, SIGN_ORDER } from "@/lib/astro/symbols";
+import { ASPECT_IDS, ELEMENTS, NATURES, PLANET_IDS, SIGNS, SIGN_ORDER } from "@/lib/astro/symbols";
 import { getSampleData, type SampleData } from "@/lib/mock/sample-data";
 import { NATURE_STYLES } from "@/lib/nature-styles";
-import { BirthFormDemo, CompactListDemo, OverlaysDemo } from "./demos";
 import { stagger } from "@/lib/motion";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { BirthFormDemo, CompactListDemo, OverlaysDemo } from "./demos";
+import { designSystemEn, type DesignSystemContent } from "./content.en";
+import { designSystemPtBR } from "./content.pt-BR";
 
 /*
- * Living design system. Documentation copy on this page is English (it is developer documentation);
- * every component sample follows the active locale.
+ * Living design system. Every piece of text comes from content.<locale>.ts (page copy) or the
+ * i18n dictionaries (component labels), so the whole page follows the language switcher.
  */
 
-export const metadata: Metadata = { title: "Design system · Astrology Planner" };
+const CONTENT: Record<Locale, DesignSystemContent> = { en: designSystemEn, "pt-BR": designSystemPtBR };
 
-const NAV = [
-  ["principles", "Principles"],
-  ["color", "Color"],
-  ["type", "Type"],
-  ["icons", "Icons"],
-  ["shape", "Shape & motion"],
-  ["primitives", "Primitives"],
-  ["astro", "Astro components"],
-  ["calendar", "Calendar"],
-  ["voice", "Voice"],
-] as const;
+/** Section order. The numbers in the section labels follow this list. */
+const SECTIONS = ["principles", "color", "type", "icons", "shape", "primitives", "astro", "calendar", "voice"] as const;
+type SectionId = (typeof SECTIONS)[number];
+
+/** "03 · Type" */
+function eyebrowFor(c: DesignSystemContent, id: SectionId) {
+  return `${String(SECTIONS.indexOf(id) + 1).padStart(2, "0")} · ${c.nav[id]}`;
+}
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/design-system">): Promise<Metadata> {
+  const { locale } = await params;
+  return { title: `${CONTENT[isLocale(locale) ? locale : "en"].title} · Astrology Planner` };
+}
 
 export default async function DesignSystemPage({ params }: PageProps<"/[locale]/design-system">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const sample = getSampleData(locale);
+  const c = CONTENT[locale];
+  const t = getDictionary(locale);
 
   return (
     <div className="flex-1">
-      <Hero />
+      <Hero c={c} />
       <nav className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:px-8">
           {/* Section links scroll; the language and theme controls stay put */}
           <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-            {NAV.map(([id, label]) => (
+            {SECTIONS.map((id) => (
               <a
                 key={id}
                 href={`#${id}`}
                 className="eyebrow shrink-0 rounded-full px-3 py-2 text-[0.62rem] text-muted transition-colors hover:bg-sky-soft/40 hover:text-ink"
               >
-                {label}
+                {c.nav[id]}
               </a>
             ))}
           </div>
@@ -82,19 +89,14 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
       </nav>
 
       <main className="mx-auto max-w-6xl space-y-28 px-4 py-16 sm:px-8">
-        <Principles />
-        <Colors />
-        <Typography />
-        <Iconography />
-        <ShapesMotion />
-        <Primitives sample={sample} />
-        <AstroComponents sample={sample} />
-        <Section
-          id="calendar"
-          eyebrow="08 · Calendar"
-          title="From the year down to the day"
-          intro="Switch the zoom with the tabs. In the month view, tap a day to open it, or hover to preview. Days with an arch on top are the key days of the month."
-        >
+        <Principles c={c} />
+        <Colors c={c} t={t} />
+        <Typography c={c} />
+        <Iconography c={c} />
+        <ShapesMotion c={c} />
+        <Primitives c={c} sample={sample} />
+        <AstroComponents c={c} sample={sample} />
+        <Section id="calendar" eyebrow={eyebrowFor(c, "calendar")} title={c.calendar.title} intro={c.calendar.intro}>
           <CalendarExplorer
             data={{
               year: 2027,
@@ -109,11 +111,11 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
             }}
           />
         </Section>
-        <Voice locale={locale} />
+        <Voice c={c} />
       </main>
 
       <footer className="border-t border-line py-10 text-center">
-        <p className="eyebrow text-muted">Design system v0.1 · sample data from a fictional chart</p>
+        <p className="eyebrow text-muted">{c.footer}</p>
       </footer>
     </div>
   );
@@ -121,7 +123,7 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
 
 /* ================= HERO (oracle deck cover) ================= */
 
-function Hero() {
+function Hero({ c }: { c: DesignSystemContent }) {
   const scattered: { el: ReactNode; cls: string }[] = [
     { el: <Starburst size={30} />, cls: "left-[8%] top-[22%] animate-twinkle" },
     { el: <Crescent size={44} />, cls: "right-[9%] top-[30%] animate-float" },
@@ -150,11 +152,11 @@ function Hero() {
           innerClassName="border-[var(--brand-cream)] bg-[var(--brand-paper)] pb-12 pt-20 text-[var(--brand-night)] dark:border-ornament sm:pt-24"
         >
           <Eye size={42} className="mx-auto text-[var(--brand-cobalt)]" />
-          <p className="eyebrow mt-4 text-[var(--brand-cobalt)]">Design system</p>
+          <p className="eyebrow mt-4 text-[var(--brand-cobalt)]">{c.hero.eyebrow}</p>
           <h1 className="display mt-4 text-[2rem] leading-[1.15] sm:text-[2.4rem]">
-            Astrology
+            {c.hero.title[0]}
             <br />
-            Planner
+            {c.hero.title[1]}
           </h1>
           <div className="my-6 flex items-center justify-center gap-3 text-[var(--brand-cobalt)]">
             <Sparkle size={12} className="animate-twinkle" />
@@ -162,9 +164,9 @@ function Hero() {
             <Sparkle size={12} className="animate-twinkle" style={stagger(3)} />
           </div>
           <p className="eyebrow text-[0.66rem] leading-relaxed">
-            Brand, components
+            {c.hero.tagline[0]}
             <br />
-            and usage patterns
+            {c.hero.tagline[1]}
           </p>
         </Portal>
       </div>
@@ -213,33 +215,26 @@ function DontList({ items }: { items: string[] }) {
 
 /* ================= 01 PRINCIPLES ================= */
 
-function Principles() {
-  const ideas = [
-    { icon: <Sparkle size={22} />, t: "Mystic stationery", d: "The app feels like an oracle deck, with peach paper, engraving blue and fine-line illustrations." },
-    { icon: <Starburst size={22} />, t: "2D and vector", d: "Everything is drawn with fine strokes and solid color. The app uses no 3D, glass gradients or photos." },
-    { icon: <Crescent size={22} />, t: "Portals and arches", d: "The arch frames the most important content on each screen, like the theme of the month or the transit of the day. Each screen has one portal." },
-    { icon: <Eye size={22} />, t: "Gentle motion", d: "Stars twinkle, portals open and cards rise slowly. Nothing bounces or shakes on screen." },
-  ];
-  const never = [
-    "Generic white cards with grey shadows and 8px corners",
-    "Purple-to-pink startup gradients, glassmorphism, 3D icons",
-    "Metric dashboards, pie charts, KPIs",
-    "Productivity-app tone and hype",
-  ];
+const PRINCIPLE_ICONS = [Sparkle, Starburst, Crescent, Eye];
+
+function Principles({ c }: { c: DesignSystemContent }) {
   return (
-    <Section id="principles" eyebrow="01 · Principles" title="An oracle deck" intro="Four ideas guide the visual decisions in the app. When a detail is unclear, come back here.">
+    <Section id="principles" eyebrow={eyebrowFor(c, "principles")} title={c.principles.title} intro={c.principles.intro}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {ideas.map((p, i) => (
-          <OracleCard key={p.t} className="animate-rise" style={stagger(i)}>
-            <span className="text-primary">{p.icon}</span>
-            <h3 className="display mt-4 text-base">{p.t}</h3>
-            <p className="mt-2 text-muted">{p.d}</p>
-          </OracleCard>
-        ))}
+        {c.principles.ideas.map((p, i) => {
+          const Icon = PRINCIPLE_ICONS[i];
+          return (
+            <OracleCard key={p.t} className="animate-rise" style={stagger(i)}>
+              <Icon size={22} className="text-primary" />
+              <h3 className="display mt-4 text-base">{p.t}</h3>
+              <p className="mt-2 text-muted">{p.d}</p>
+            </OracleCard>
+          );
+        })}
       </div>
       <OracleCard tone="ink" className="mt-6" rays>
-        <p className="eyebrow">Never</p>
-        <DontList items={never} />
+        <p className="eyebrow">{c.principles.neverTitle}</p>
+        <DontList items={c.principles.never} />
       </OracleCard>
     </Section>
   );
@@ -247,85 +242,71 @@ function Principles() {
 
 /* ================= 02 COLOR ================= */
 
+/** Raw brand values, shown here on purpose to document the palette. */
 const BRAND_SWATCHES = [
-  { name: "Paper", hex: "#F6DECF", v: "--brand-paper", use: "Main background" },
-  { name: "Cream", hex: "#FDF1E7", v: "--brand-cream", use: "Surfaces, cards" },
-  { name: "Peach", hex: "#ECC6B0", v: "--brand-peach", use: "Sunken surface" },
-  { name: "Night", hex: "#141B5C", v: "--brand-night", use: "Text, strokes, dark card" },
-  { name: "Cobalt", hex: "#2340C4", v: "--brand-cobalt", use: "Primary action, highlight" },
-  { name: "Cornflower", hex: "#6E9BE8", v: "--brand-cornflower", use: "Illustrated backgrounds, ornaments" },
-  { name: "Lavender", hex: "#BBCDF5", v: "--brand-lavender", use: "Illustration fill" },
-  { name: "Abyss", hex: "#0E1340", v: "--brand-abyss", use: "Dark mode background" },
-];
+  { key: "paper", hex: "#F6DECF" },
+  { key: "cream", hex: "#FDF1E7" },
+  { key: "peach", hex: "#ECC6B0" },
+  { key: "night", hex: "#141B5C" },
+  { key: "cobalt", hex: "#2340C4" },
+  { key: "cornflower", hex: "#6E9BE8" },
+  { key: "lavender", hex: "#BBCDF5" },
+  { key: "abyss", hex: "#0E1340" },
+] as const;
 
-function Colors() {
+function Colors({ c, t }: { c: DesignSystemContent; t: Dictionary }) {
   return (
-    <Section
-      id="color"
-      eyebrow="02 · Color"
-      title="Palette"
-      intro="The palette comes from the reference cards: the peach of the paper, the sky blue of the illustrations, night blue and cobalt. Components only use semantic tokens."
-    >
-      <Sub title="Brand colors">
+    <Section id="color" eyebrow={eyebrowFor(c, "color")} title={c.color.title} intro={c.color.intro}>
+      <Sub title={c.color.brandTitle}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {BRAND_SWATCHES.map((s, i) => (
-            <div key={s.name} className="animate-rise" style={stagger(i)}>
-              <div className="portal aspect-[4/5] border border-line" style={{ background: `var(${s.v})` }} />
-              <p className="display mt-2 text-sm">{s.name}</p>
+            <div key={s.key} className="animate-rise" style={stagger(i)}>
+              <div className="portal aspect-[4/5] border border-line" style={{ background: `var(--brand-${s.key})` }} />
+              <p className="display mt-2 text-sm">{c.color.swatches[s.key].name}</p>
               <p className="font-display text-xs tabular-nums text-muted">{s.hex}</p>
-              <p className="text-sm italic text-muted">{s.use}</p>
+              <p className="text-sm italic text-muted">{c.color.swatches[s.key].use}</p>
             </div>
           ))}
         </div>
       </Sub>
 
-      <Sub title="Transit nature (the color code of the app)" className="mt-12">
+      <Sub title={c.color.natureTitle} className="mt-12">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {(
-            [
-              ["favorable", "Sage", "Trines and sextiles: support and flow."],
-              ["tense", "Terracotta", "Squares and oppositions: friction that asks for action."],
-              ["mixed", "Gold", "Conjunctions and quincunxes: it depends on the planet."],
-              ["eclipse", "Amethyst", "Eclipses and nodes: turning points in a cycle."],
-            ] as const
-          ).map(([n, name, d]) => (
+          {NATURES.map((n) => (
             <OracleCard key={n} pad="sm" frame={false} className={NATURE_STYLES[n].tinted}>
               <NatureBadge nature={n} />
-              <p className="display mt-3 text-sm">{name}</p>
-              <p className="text-sm text-ink/85">{d}</p>
+              <p className="display mt-3 text-sm">{c.color.natures[n].name}</p>
+              <p className="text-sm text-ink/85">{c.color.natures[n].d}</p>
             </OracleCard>
           ))}
         </div>
       </Sub>
-      <p className="mt-4 max-w-3xl text-sm italic text-muted">
-        Rule: every tinted surface sits at an OKLab distance of at least 0.06 from the background, so it never blends into the paper. Text on
-        it is always night blue or the color&apos;s own &quot;ink&quot; tone (≥ 4.5:1), never the muted violet-grey.
-      </p>
+      <p className="mt-4 max-w-3xl text-sm italic text-muted">{c.color.tintRule}</p>
 
-      <Sub title="Elements (sign glyphs)" className="mt-12">
+      <Sub title={c.color.elementsTitle} className="mt-12">
         <div className="flex flex-wrap gap-3">
-          {(["fire", "earth", "air", "water"] as const).map((el) => (
+          {ELEMENTS.map((el) => (
             <span key={el} className="flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2">
               <span className="flex gap-1 text-xl">
                 {SIGN_ORDER.filter((s) => SIGNS[s].element === el).map((s) => (
                   <SignGlyph key={s} id={s} colored />
                 ))}
               </span>
-              <span className="eyebrow text-muted">{el}</span>
+              <span className="eyebrow text-muted">{t.elements[el]}</span>
             </span>
           ))}
         </div>
       </Sub>
 
-      <Sub title="Light and dark" className="mt-12">
+      <Sub title={c.color.modesTitle} className="mt-12">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="notched bg-[var(--brand-paper)] p-6 text-[var(--brand-night)]">
-            <p className="eyebrow">Paper · light</p>
-            <p className="mt-2">Peach background, night-blue text, cobalt actions. Text contrast 12:1.</p>
+            <p className="eyebrow">{c.color.light.label}</p>
+            <p className="mt-2">{c.color.light.text}</p>
           </div>
           <div className="notched bg-[var(--brand-abyss)] p-6 text-[var(--brand-paper)]">
-            <p className="eyebrow">Night · dark</p>
-            <p className="mt-2">Inspired by the navy oracle card: abyss background, paper text, cornflower actions. Contrast 13:1.</p>
+            <p className="eyebrow">{c.color.dark.label}</p>
+            <p className="mt-2">{c.color.dark.text}</p>
           </div>
         </div>
       </Sub>
@@ -335,36 +316,29 @@ function Colors() {
 
 /* ================= 03 TYPE ================= */
 
-function Typography() {
+function Typography({ c }: { c: DesignSystemContent }) {
   return (
-    <Section
-      id="type"
-      eyebrow="03 · Type"
-      title="Two typefaces"
-      intro="Titles and labels use a geometric typeface in uppercase, as on the cards. Reading text uses a serif. Astrological glyphs have their own font so they never render as emoji."
-    >
+    <Section id="type" eyebrow={eyebrowFor(c, "type")} title={c.type.title} intro={c.type.intro}>
       <div className="grid gap-6 lg:grid-cols-2">
         <OracleCard pad="lg">
-          <p className="eyebrow text-primary">Display · Jost</p>
-          <p className="display mt-4 text-4xl">The sky of 2027</p>
-          <p className="display mt-3 text-xl">Transits of the month</p>
-          <p className="eyebrow mt-4">Label · watch out</p>
-          <p className="mt-5 text-sm text-muted">
-            Titles: 700, uppercase, 0.08em tracking. Labels: 600, 11–12px, 0.18em tracking. Numbers and dates always use tabular figures.
-          </p>
+          <p className="eyebrow text-primary">{c.type.displayLabel}</p>
+          <p className="display mt-4 text-4xl">{c.type.displaySamples[0]}</p>
+          <p className="display mt-3 text-xl">{c.type.displaySamples[1]}</p>
+          <p className="eyebrow mt-4">{c.type.labelSample}</p>
+          <p className="mt-5 text-sm text-muted">{c.type.displayNote}</p>
         </OracleCard>
         <OracleCard pad="lg">
-          <p className="eyebrow text-primary">Reading · Crimson Pro</p>
+          <p className="eyebrow text-primary">{c.type.readingLabel}</p>
           <p className="mt-4 text-2xl leading-snug">
-            Jupiter crosses your Sun between October and April, and you tend to have <em>more drive</em> to show your work.
+            {c.type.readingSample.before}
+            <em>{c.type.readingSample.em}</em>
+            {c.type.readingSample.after}
           </p>
-          <p className="mt-4 leading-relaxed text-muted">
-            Body text is 17px with 1.55 line height. Italics mark themes and secondary data. Interpretation text is never set in uppercase.
-          </p>
+          <p className="mt-4 leading-relaxed text-muted">{c.type.readingNote}</p>
         </OracleCard>
       </div>
       <OracleCard className="mt-6" pad="lg">
-        <p className="eyebrow text-primary">Glyphs · Noto Sans Symbols</p>
+        <p className="eyebrow text-primary">{c.type.glyphLabel}</p>
         <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
           <span className="text-5xl">
             <TransitFormula transiting="saturn" aspect="trine" natal="sun" />
@@ -375,7 +349,7 @@ function Typography() {
             ))}
           </span>
         </div>
-        <p className="mt-4 text-sm text-muted">Type scale: 12 · 14 · 17 · 20 · 24 · 30 · 40 · 60.</p>
+        <p className="mt-4 text-sm text-muted">{c.type.scale}</p>
       </OracleCard>
     </Section>
   );
@@ -383,81 +357,87 @@ function Typography() {
 
 /* ================= 04 ICONS ================= */
 
-function Iconography() {
-  const phases = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
-  const roles: [ReactNode, string, string, string][] = [
-    [<Crystal key="c" size={16} />, "Crystal", "Positive impacts", "text-favorable"],
-    [<Comet key="m" size={16} />, "Comet", "Negative impacts", "text-tense"],
-    [<Eye key="e" size={16} />, "Eye", "Watch out", "text-mixed"],
-    [<Key key="k" size={16} />, "Key", "Opportunities", "text-primary"],
-    [<Constellation key="n" size={16} />, "Constellation", "Connections with the past", "text-eclipse"],
-    [<Starburst key="b" size={16} />, "Sparkle", "Highlight, intensity", "text-primary"],
-  ];
+const MOON_PHASES = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
+
+const ICON_ROLES = [
+  { key: "crystal", Icon: Crystal, tone: NATURE_STYLES.favorable.text },
+  { key: "comet", Icon: Comet, tone: NATURE_STYLES.tense.text },
+  { key: "eye", Icon: Eye, tone: NATURE_STYLES.mixed.text },
+  { key: "key", Icon: Key, tone: "text-primary" },
+  { key: "constellation", Icon: Constellation, tone: NATURE_STYLES.eclipse.text },
+  { key: "sparkle", Icon: Starburst, tone: "text-primary" },
+] as const;
+
+/** Small bordered tile used to display one glyph. */
+function GlyphTile({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   return (
-    <Section
-      id="icons"
-      eyebrow="04 · Icons"
-      title="Fine line, 2D"
-      intro="Ornaments use a 1.25px stroke, round caps and a single color. Each icon has a fixed role in the reading."
-    >
-      <Sub title="Ornaments">
+    <span className={cn("flex flex-col items-center gap-1 rounded-md border border-line bg-surface py-3", className)} style={style}>
+      {children}
+    </span>
+  );
+}
+
+function Iconography({ c }: { c: DesignSystemContent }) {
+  return (
+    <Section id="icons" eyebrow={eyebrowFor(c, "icons")} title={c.icons.title} intro={c.icons.intro}>
+      <Sub title={c.icons.ornamentsTitle}>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-11">
           {Object.entries(ORNAMENTS).map(([name, Icon], i) => (
-            <div
+            <GlyphTile
               key={name}
-              className="flex flex-col items-center gap-2 rounded-md border border-line bg-surface py-5 text-primary transition-transform duration-500 hover:-translate-y-1 animate-rise"
+              className="gap-2 py-5 text-primary transition-transform duration-500 hover:-translate-y-1 animate-rise"
               style={stagger(i)}
             >
               <Icon size={28} />
               <span className="eyebrow text-[0.55rem] text-muted">{name}</span>
-            </div>
+            </GlyphTile>
           ))}
         </div>
         <div className="mt-5 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          {roles.map(([icon, n, use, tone]) => (
-            <p key={n} className="flex items-center gap-2">
-              <span className={tone}>{icon}</span>
-              <span className="eyebrow text-[0.6rem]">{n}</span>
-              <span className="italic text-muted">= {use}</span>
+          {ICON_ROLES.map(({ key, Icon, tone }) => (
+            <p key={key} className="flex items-center gap-2">
+              <Icon size={16} className={tone} />
+              <span className="eyebrow text-[0.6rem]">{c.icons.roles[key].name}</span>
+              <span className="italic text-muted">= {c.icons.roles[key].use}</span>
             </p>
           ))}
         </div>
       </Sub>
 
-      <Sub title="Planets and points" className="mt-12">
+      <Sub title={c.icons.planetsTitle} className="mt-12">
         <div className="flex flex-wrap gap-2">
           {PLANET_IDS.map((p) => (
-            <span key={p} className="flex min-w-24 flex-col items-center gap-1 rounded-b-md rounded-t-full border border-line bg-surface px-3 pb-2 pt-4">
+            <GlyphTile key={p} className="min-w-24 rounded-b-md rounded-t-full px-3 pb-2 pt-4">
               <PlanetGlyph id={p} className="text-2xl" />
-            </span>
+            </GlyphTile>
           ))}
         </div>
       </Sub>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
-        <Sub title="Signs">
+        <Sub title={c.icons.signsTitle}>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
             {SIGN_ORDER.map((s) => (
-              <span key={s} className="flex flex-col items-center gap-1 rounded-md border border-line bg-surface py-3">
+              <GlyphTile key={s}>
                 <SignGlyph id={s} colored className="text-2xl" />
-              </span>
+              </GlyphTile>
             ))}
           </div>
         </Sub>
-        <Sub title="Aspects">
+        <Sub title={c.icons.aspectsTitle}>
           <div className="grid grid-cols-3 gap-2">
             {ASPECT_IDS.map((a) => (
-              <span key={a} className="flex flex-col items-center gap-1 rounded-md border border-line bg-surface py-3">
+              <GlyphTile key={a}>
                 <AspectGlyph id={a} className="text-2xl" />
-              </span>
+              </GlyphTile>
             ))}
           </div>
         </Sub>
       </div>
 
-      <Sub title="Moon phases (southern hemisphere) and eclipses" className="mt-12">
+      <Sub title={c.icons.moonTitle} className="mt-12">
         <div className="flex flex-wrap items-center gap-5 text-ink">
-          {phases.map((p) => (
+          {MOON_PHASES.map((p) => (
             <MoonPhase key={p} phase={p} size={40} />
           ))}
           <span className="mx-2 h-10 border-l border-line" />
@@ -466,7 +446,7 @@ function Iconography() {
           <EclipseMarker kind="solar" size={40} />
           <EclipseMarker kind="lunar" size={40} />
         </div>
-        <p className="mt-3 text-sm italic text-muted">Hover a glyph to see its name in the active language.</p>
+        <p className="mt-3 text-sm italic text-muted">{c.icons.hoverNote}</p>
       </Sub>
     </Section>
   );
@@ -474,27 +454,22 @@ function Iconography() {
 
 /* ================= 05 SHAPE & MOTION ================= */
 
-function ShapesMotion() {
+function ShapesMotion({ c }: { c: DesignSystemContent }) {
   return (
-    <Section
-      id="shape"
-      eyebrow="05 · Shape & motion"
-      title="Card, portal, sparkle"
-      intro="The brand rests on three shapes. Motion is slow and stops when the system asks for reduced motion."
-    >
+    <Section id="shape" eyebrow={eyebrowFor(c, "shape")} title={c.shape.title} intro={c.shape.intro}>
       <div className="grid gap-6 md:grid-cols-3">
         <div>
           <OracleCard className="h-56" pad="lg" rays>
-            <p className="eyebrow">Oracle card</p>
-            <p className="mt-3 text-muted">Concave corners and an inner hairline. The default content surface.</p>
+            <p className="eyebrow">{c.shape.card.label}</p>
+            <p className="mt-3 text-muted">{c.shape.card.text}</p>
           </OracleCard>
           <p className="mt-2 text-sm italic text-muted">.notched + OracleCard</p>
         </div>
         <div>
           <Portal className="h-56 text-primary" innerClassName="flex items-end justify-center pb-6 text-ink">
-            <p className="eyebrow">Portal</p>
+            <p className="eyebrow">{c.shape.portal.label}</p>
           </Portal>
-          <p className="mt-2 text-sm italic text-muted">Arch with a double hairline. It opens from the bottom up on entry.</p>
+          <p className="mt-2 text-sm italic text-muted">{c.shape.portal.note}</p>
         </div>
         <div>
           <div className="relative h-56 overflow-hidden rounded-lg bg-surface-ink text-ornament">
@@ -502,24 +477,19 @@ function ShapesMotion() {
             <CornerRays size={90} className="absolute left-0 top-0 opacity-60" />
             <Crescent size={48} className="absolute bottom-6 right-6 animate-float" />
           </div>
-          <p className="mt-2 text-sm italic text-muted">Twinkling star field and corner rays.</p>
+          <p className="mt-2 text-sm italic text-muted">{c.shape.starsNote}</p>
         </div>
       </div>
       <OracleCard className="mt-6">
         <div className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["Twinkle", "3.2s, stars and sparkles, staggered"],
-            ["Open portal", "0.9s, revealed from the bottom up"],
-            ["Rise", "0.7s plus 70ms per item, cards and lists"],
-            ["Float", "5s, the moon and single ornaments"],
-          ].map(([n, d]) => (
-            <div key={n}>
-              <p className="eyebrow">{n}</p>
-              <p className="mt-1 text-muted">{d}</p>
+          {c.shape.motion.map((m) => (
+            <div key={m.name}>
+              <p className="eyebrow">{m.name}</p>
+              <p className="mt-1 text-muted">{m.d}</p>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-sm italic text-muted">Default easing: cubic-bezier(0.22, 1, 0.36, 1). Radii: 6 · 12 · 20 · arch.</p>
+        <p className="mt-4 text-sm italic text-muted">{c.shape.easingNote}</p>
       </OracleCard>
     </Section>
   );
@@ -527,32 +497,32 @@ function ShapesMotion() {
 
 /* ================= 06 PRIMITIVES ================= */
 
-function Primitives({ sample }: { sample: SampleData }) {
+function Primitives({ c, sample }: { c: DesignSystemContent; sample: SampleData }) {
+  const b = c.primitives.buttons;
   return (
-    <Section id="primitives" eyebrow="06 · Primitives" title="Building blocks">
+    <Section id="primitives" eyebrow={eyebrowFor(c, "primitives")} title={c.primitives.title}>
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
         <div className="space-y-10">
-          <Sub title="Buttons">
+          <Sub title={c.primitives.buttonsTitle}>
             <div className="flex flex-wrap items-center gap-3">
               <Button>
-                <Sparkle size={13} /> Primary
+                <Sparkle size={13} /> {b.primary}
               </Button>
-              <Button variant="ink">Ink</Button>
-              <Button variant="outline">Outline</Button>
-              <Button variant="ghost">Ghost</Button>
+              <Button variant="ink">{b.ink}</Button>
+              <Button variant="outline">{b.outline}</Button>
+              <Button variant="ghost">{b.ghost}</Button>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <Button size="sm">Small</Button>
-              <Button size="lg">Large</Button>
-              <Button disabled>Disabled</Button>
+              <Button size="sm">{b.small}</Button>
+              <Button size="lg">{b.large}</Button>
+              <Button disabled>{b.disabled}</Button>
             </div>
           </Sub>
-          <Sub title="Badges and tags">
+          <Sub title={c.primitives.badgesTitle}>
             <div className="flex flex-wrap gap-2">
-              <NatureBadge nature="favorable" />
-              <NatureBadge nature="tense" />
-              <NatureBadge nature="mixed" />
-              <NatureBadge nature="eclipse" />
+              {NATURES.map((n) => (
+                <NatureBadge key={n} nature={n} />
+              ))}
               <Tag>9</Tag>
               <Tag>
                 <SignGlyph id="leo" />
@@ -560,11 +530,11 @@ function Primitives({ sample }: { sample: SampleData }) {
               <Tag>×3</Tag>
             </div>
           </Sub>
-          <Sub title="Tabs, tooltip and sheet">
-            <OverlaysDemo sample={sample} />
+          <Sub title={c.primitives.overlaysTitle}>
+            <OverlaysDemo sample={sample} labels={c.primitives} />
           </Sub>
         </div>
-        <Sub title="Birth details form">
+        <Sub title={c.primitives.formTitle}>
           <OracleCard pad="lg">
             <BirthFormDemo cities={sample.cities} />
           </OracleCard>
@@ -576,41 +546,33 @@ function Primitives({ sample }: { sample: SampleData }) {
 
 /* ================= 07 ASTRO COMPONENTS ================= */
 
-function AstroComponents({ sample }: { sample: SampleData }) {
+function AstroComponents({ c, sample }: { c: DesignSystemContent; sample: SampleData }) {
   return (
-    <Section
-      id="astro"
-      eyebrow="07 · Astro components"
-      title="The reading"
-      intro="These components carry the interpretation. Every transit follows the same structure: formula, nature, intensity, period, the four reading blocks and the connections with its cycle."
-    >
+    <Section id="astro" eyebrow={eyebrowFor(c, "astro")} title={c.astro.title} intro={c.astro.intro}>
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
-        <Sub title="Transit card (full)">
+        <Sub title={c.astro.fullTitle}>
           <TransitCard t={sample.byId["jup-sun"]} />
         </Sub>
         <div className="space-y-10">
-          <Sub title="Transit card (compact)">
+          <Sub title={c.astro.compactTitle}>
             <CompactListDemo sample={sample} />
-            <p className="mt-3 text-sm italic text-muted">
-              Used in lists and summaries. It shows the title, the date and the intensity, and opens the full reading on tap.
-            </p>
+            <p className="mt-3 text-sm italic text-muted">{c.astro.compactNote}</p>
           </Sub>
-          <Sub title="Intensity">
+          <Sub title={c.astro.intensityTitle}>
             <div className="flex flex-wrap gap-5">
-              <IntensityMeter value={2} nature="favorable" />
-              <IntensityMeter value={3} nature="mixed" />
-              <IntensityMeter value={5} nature="tense" />
-              <IntensityMeter value={4} nature="eclipse" />
+              {NATURES.map((n, i) => (
+                <IntensityMeter key={n} value={[4, 5, 3, 4][i]} nature={n} />
+              ))}
             </div>
           </Sub>
-          <Sub title="Cycle timeline (Leo–Aquarius eclipses)">
+          <Sub title={c.astro.cycleTitle}>
             <OracleCard>
               <CycleTimeline hits={sample.byId["eclipse-aug"].connections} nature="eclipse" />
             </OracleCard>
           </Sub>
         </div>
       </div>
-      <Sub title="Natal chart" className="mt-14">
+      <Sub title={c.astro.chartTitle} className="mt-14">
         <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
           <OracleCard pad="md" className="flex justify-center">
             <ChartWheel chart={sample.chart} />
@@ -624,87 +586,22 @@ function AstroComponents({ sample }: { sample: SampleData }) {
 
 /* ================= 09 VOICE ================= */
 
-const VOICE_RULES: { t: string; d: string; ex: Record<Locale, string> }[] = [
-  {
-    t: "Bullets are full sentences",
-    d: "Bullets let people scan the reading. Each one holds one idea, with a subject and a verb, in two lines at most.",
-    ex: {
-      en: "Deadlines and budgets tend to be planned too optimistically.",
-      "pt-BR": "Prazos e orçamentos tendem a ser calculados com otimismo demais.",
-    },
-  },
-  {
-    t: "Context next to the date",
-    d: "When the text mentions a moment, it says right there what happens in it. Nobody has to scroll back to the start of the paragraph.",
-    ex: {
-      en: "On April 14, Jupiter touches your Sun for the last time, and what you started in October tends to take hold.",
-      "pt-BR": "Em 14 de abril, Júpiter toca o seu Sol pela última vez, e o que você começou em outubro tende a se firmar.",
-    },
-  },
-  {
-    t: "Tendency, never certainty",
-    d: "The astrologer talks about what usually happens. Words like tends to, usually and may leave room for real life.",
-    ex: {
-      en: "Irritation and tiredness tend to show up more often.",
-      "pt-BR": "Irritação e cansaço tendem a aparecer com mais frequência.",
-    },
-  },
-  {
-    t: "A concrete situation",
-    d: "The text describes the situation where the transit shows up, with everyday examples.",
-    ex: {
-      en: "If there is a project with your name on it that you keep postponing, start it now.",
-      "pt-BR": "Se existe um projeto com o seu nome que você vem adiando, comece agora.",
-    },
-  },
-  {
-    t: "No assumed gender",
-    d: "The app does not know the reader's gender. Sentences are written so they work for anyone, which matters most in Portuguese.",
-    ex: {
-      en: "Tiredness and a sense of losing control are common in these days.",
-      "pt-BR": "Cansaço e sensação de perder o controle são comuns nesses dias.",
-    },
-  },
-  {
-    t: "Technical terms, translated",
-    d: "A house, aspect or retrograde always comes with what it means in the person's life.",
-    ex: {
-      en: "In your chart Mars sits in the 11th house, so the friction tends to show up in teams and groups.",
-      "pt-BR": "No seu mapa, Marte está na casa 11, então as tensões tendem a aparecer em equipes e grupos.",
-    },
-  },
-];
-
-const BANNED = [
-  "Corrective framing (“it’s not X, it’s Y”, “less X, more Y”)", // voice-ignore
-  "A punchline closing the paragraph",
-  "Paired antitheses and rhythm-only triplets",
-  "A colon that reveals the conclusion",
-  "Titles with a catchy subtitle",
-  "Exclamations, emojis, “journey”, “unlock”", // voice-ignore
-];
-
-function Voice({ locale }: { locale: Locale }) {
+function Voice({ c }: { c: DesignSystemContent }) {
   return (
-    <Section
-      id="voice"
-      eyebrow="09 · Voice"
-      title="How an astrologer writes"
-      intro="App copy sounds like an experienced astrologer writing to a client she knows. She explains what she sees in the chart, gives dates and suggests what to do. The full guide is in docs/voice.md."
-    >
+    <Section id="voice" eyebrow={eyebrowFor(c, "voice")} title={c.voice.title} intro={c.voice.intro}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {VOICE_RULES.map((r, i) => (
+        {c.voice.rules.map((r, i) => (
           <OracleCard key={r.t} className="animate-rise" style={stagger(i)}>
             <h3 className="display text-sm">{r.t}</h3>
             <p className="mt-2 text-muted">{r.d}</p>
-            <p className="mt-4 border-l-2 border-primary/50 pl-3 font-serif italic">{r.ex[locale]}</p>
+            <p className="mt-4 border-l-2 border-primary/50 pl-3 font-serif italic">{r.ex}</p>
           </OracleCard>
         ))}
       </div>
       <OracleCard tone="ink" className="mt-6">
-        <p className="eyebrow">Patterns the app never uses</p>
-        <DontList items={BANNED} />
-        <p className="mt-4 text-sm italic opacity-80">Run npm run voice to scan the project copy for these patterns.</p>
+        <p className="eyebrow">{c.voice.bannedTitle}</p>
+        <DontList items={c.voice.banned} />
+        <p className="mt-4 text-sm italic opacity-80">{c.voice.checkerNote}</p>
       </OracleCard>
     </Section>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { Crimson_Pro, Jost, Noto_Sans_Symbols } from "next/font/google";
 import { LOCALES, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -32,10 +33,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       suppressHydrationWarning
       className={`${jost.variable} ${crimson.variable} ${symbols.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="flex min-h-full flex-col">
+        {/* beforeInteractive: injected into the initial HTML, never re-rendered on client navigations */}
+        <Script id="theme" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
         <I18nProvider locale={locale}>{children}</I18nProvider>
       </body>
     </html>

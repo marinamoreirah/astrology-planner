@@ -66,7 +66,13 @@ export function BirthFormDemo({ cities }: { cities: SampleData["cities"] }) {
   );
 }
 
-export function OverlaysDemo({ sample }: { sample: SampleData }) {
+export function OverlaysDemo({
+  sample,
+  labels,
+}: {
+  sample: SampleData;
+  labels: { archedTabs: string; tooltipButton: string; drawerButton: string };
+}) {
   const { t } = useI18n();
   const eclipse = sample.byId["eclipse-aug"];
   const jupiter = sample.byId["jup-sun"];
@@ -74,7 +80,7 @@ export function OverlaysDemo({ sample }: { sample: SampleData }) {
   return (
     <div className="space-y-8">
       <div>
-        <p className="eyebrow mb-3 text-muted">Arched tabs</p>
+        <p className="eyebrow mb-3 text-muted">{labels.archedTabs}</p>
         <Tabs defaultValue="year">
           <TabsList>
             <TabsTrigger value="year">{t.calendar.year}</TabsTrigger>
@@ -91,7 +97,7 @@ export function OverlaysDemo({ sample }: { sample: SampleData }) {
       <div className="flex flex-wrap items-center gap-4">
         <Tooltip content={`${jupiter.title} · ${t.calendar.exactTooltip(fmtShort(t, "2027-04-14"))}`}>
           <Button variant="outline" size="sm">
-            Hover me (tooltip)
+            {labels.tooltipButton}
           </Button>
         </Tooltip>
         <Drawer
@@ -101,7 +107,7 @@ export function OverlaysDemo({ sample }: { sample: SampleData }) {
           title={eclipse.title}
           trigger={
             <Button variant="ink" size="sm">
-              Open sheet (drawer)
+              {labels.drawerButton}
             </Button>
           }
         >
