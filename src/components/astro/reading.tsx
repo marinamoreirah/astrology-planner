@@ -96,19 +96,8 @@ function ReadingBlock({ icon, title, items, tone }: { icon: ReactNode; title: st
 
 /* ---------------- TransitCard: the full transit card ---------------- */
 
-export function TransitCard({
-  t: transit,
-  compact = false,
-  className,
-  style,
-}: {
-  t: TransitReading;
-  compact?: boolean;
-  className?: string;
-  style?: CSSProperties;
-}) {
+export function TransitCard({ t: transit, className, style }: { t: TransitReading; className?: string; style?: CSSProperties }) {
   const { t } = useI18n();
-  if (compact) return <TransitCardCompact t={transit} className={className} style={style} />;
   return (
     <OracleCard className={cn("animate-rise", className)} style={style} pad="md">
       <div className="flex flex-col-reverse items-start justify-between gap-3 sm:flex-row">
