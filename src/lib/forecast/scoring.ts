@@ -35,6 +35,12 @@ const STATION_BONUS = 1.5;
 const YEAR_LORD_BONUS = 1.5; // the lord of the year in annual profections, transiting or transited
 const AGREEMENT_BONUS = 1.3; // a natal point that other techniques of the year also emphasize
 const MAX_EMPHASIS = 2.5; // bonuses alone can never lift a minor transit to the top
+/**
+ * Points whose position depends on a birth time that is not known exactly: the angles with an approximate
+ * time (they move a degree every four minutes), the Moon with an unknown one (up to 6.5° either side of noon).
+ * Their transits still show, at half weight.
+ */
+const UNCERTAIN_FACTOR = 0.5;
 
 /** Eclipses and lunations count only as conjunctions to a natal point. */
 const ECLIPSE_WEIGHT = 6;
@@ -51,10 +57,13 @@ export type ScoreContext = {
   yearLord?: PlanetId;
   /** Natal points emphasized by the solar return or progressions (milestone 2, part 3). */
   emphasized?: PlanetId[];
+  /** Natal points placed by an uncertain birth time. */
+  uncertain?: PlanetId[];
   stations: Station[];
 };
 
-const natalWeight = (id: PlanetId, ctx: ScoreContext) => (id === ctx.ascRuler ? ASC_RULER_WEIGHT : (NATAL_WEIGHT[id] ?? 1));
+const natalWeight = (id: PlanetId, ctx: ScoreContext) =>
+  (id === ctx.ascRuler ? ASC_RULER_WEIGHT : (NATAL_WEIGHT[id] ?? 1)) * (ctx.uncertain?.includes(id) ? UNCERTAIN_FACTOR : 1);
 
 export function scoreTransit(cycle: TransitCycle, ctx: ScoreContext): number {
   const proximity = 1 - cycle.closest / orbFor(cycle.transiting, cycle.natal);

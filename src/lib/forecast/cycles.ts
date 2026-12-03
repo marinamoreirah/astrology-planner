@@ -1,4 +1,5 @@
 import type { LunationEvent } from "@/lib/astro/lunations";
+import type { PlanetId } from "@/lib/astro/symbols";
 import { arc, crossings, track, type Track } from "@/lib/astro/search";
 import type { TransitCycle, TransitingId } from "@/lib/astro/transits";
 
@@ -24,13 +25,19 @@ const CYCLING: TransitingId[] = ["jupiter", "saturn", "northNode"];
 const ECLIPSE_AXIS_ORB = 5;
 const LUNATION_ORB = 2;
 
-export function linkCycles(cycles: TransitCycle[], lunations: LunationEvent[], natal: { id: string; longitude: number }[], birth: Date) {
-  const tracks = new Map<TransitingId, Track>();
-  const trackOf = (id: TransitingId, end: Date) => {
-    if (!tracks.has(id)) tracks.set(id, track(id, birth, end));
-    return tracks.get(id)!;
-  };
+export function linkCycles(cycles: TransitCycle[], lunations: LunationEvent[], natal: { id: PlanetId; longitude: number }[], birth: Date) {
   const end = new Date(Math.max(...cycles.map((c) => c.end.getTime()), birth.getTime()));
+  // Each planet is tracked once from birth, and each of its conjunctions to a natal point is searched once
+  const tracks = new Map<TransitingId, Track>();
+  const conjunctions = new Map<string, Date[]>();
+  const conjunctionsOf = (id: TransitingId, natalId: PlanetId, longitude: number) => {
+    const key = `${id}-${natalId}`;
+    if (!conjunctions.has(key)) {
+      if (!tracks.has(id)) tracks.set(id, track(id, birth, end));
+      conjunctions.set(key, crossings(tracks.get(id)!, longitude));
+    }
+    return conjunctions.get(key)!;
+  };
 
   return new Map(
     cycles.map((cycle) => {
@@ -38,7 +45,7 @@ export function linkCycles(cycles: TransitCycle[], lunations: LunationEvent[], n
       const natalLon = natal.find((p) => p.id === cycle.natal)?.longitude;
 
       if (CYCLING.includes(cycle.transiting) && natalLon !== undefined) {
-        const opening = crossings(trackOf(cycle.transiting, end), natalLon).filter((d) => d < cycle.start).at(-1);
+        const opening = conjunctionsOf(cycle.transiting, cycle.natal, natalLon).filter((d) => d < cycle.start).at(-1);
         if (opening) links.push({ kind: "opening", date: opening });
       }
       for (const l of lunations) {

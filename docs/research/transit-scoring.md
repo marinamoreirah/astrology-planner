@@ -23,6 +23,7 @@ Input for `lib/forecast/scoring.ts` (milestone 2, part 2). These are practitione
 | Eclipses | flat weight 6 | conjunction to a natal point within 3° (5° for luminaries and angles) scores like a slow transit; other eclipses show on the calendar without score |
 | Passes | +20% per extra pass | keep (three passes ×1.4) |
 | Profection lord | +50% | keep, applied to transits to or from the lord |
+| Uncertain birth time | not handled | angles (approximate time) and the Moon (unknown time) at half weight |
 | Agreement | +30% solar return angular, +30% progression | keep as "agreement" bonuses, capped so one transit cannot dominate on bonuses alone |
 
 ## Decided

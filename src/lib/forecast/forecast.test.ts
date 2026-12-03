@@ -59,6 +59,10 @@ describe("scoring transits", () => {
     expect(score({}, { yearLord: "sun" })).toBeCloseTo(score({}) * 1.5);
   });
 
+  it("halves points placed by an uncertain birth time", () => {
+    expect(score({ natal: "moon" }, { uncertain: ["moon"] })).toBeCloseTo(score({ natal: "moon" }) / 2);
+  });
+
   it("caps the bonuses so emphasis alone cannot dominate", () => {
     const station: Station = { body: "saturn", date: utc("2027-02-10"), kind: "retrograde", longitude: 100 };
     const all = score({ exact: [utc("2027-01-10"), utc("2027-02-01"), utc("2027-02-20")] }, { stations: [station], yearLord: "saturn", emphasized: ["sun"] });
