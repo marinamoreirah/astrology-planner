@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Choice, DateInput, Field, Input, Select, Textarea, TimeInput } from "@/components/ui/field";
-import { CityAutocomplete, type City } from "@/components/ui/city-autocomplete";
+import { CityAutocomplete } from "@/components/ui/city-autocomplete";
+import type { City } from "@/lib/people/types";
 import { Drawer, Tabs, TabsContent, TabsList, TabsTrigger, Tooltip } from "@/components/ui/overlays";
 import { Sparkle } from "@/components/ornaments/ornaments";
 import { TransitCard, TransitCardCompact } from "@/components/astro/reading";

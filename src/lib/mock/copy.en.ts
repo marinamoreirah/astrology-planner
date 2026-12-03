@@ -3,6 +3,28 @@ import type { SampleCopy } from "./sample-data";
 // English sample copy. Follows docs/voice.md: full-sentence bullets, context next to every date.
 export const sampleCopyEn: SampleCopy = {
   chartName: "Sample chart",
+  goals: "Publish my first book and move to a team with more autonomy.",
+
+  yearSummary: {
+    title: "2027",
+    theme: "Showing your own work",
+    body:
+      "Jupiter crosses your Sun from October 2026 to April 2027, and Saturn supports it with a trine from March to December. Together they favor projects with your name on them, as long as you plan them with time. The pressure comes from Pluto, which squares your Mars for the whole year and stirs up disputes in teams and groups. In August, a total solar eclipse near your Sun closes a cycle that began in 2026.",
+    keyDates: [
+      { date: "2027-03-08", label: "Pluto square your Mars, first exact pass", nature: "tense" },
+      { date: "2027-04-14", label: "Jupiter's last pass over your Sun", nature: "favorable" },
+      { date: "2027-08-02", label: "Total solar eclipse near your Sun", nature: "eclipse" },
+      { date: "2027-10-18", label: "Saturn's last trine to your Sun", nature: "favorable" },
+    ],
+    focus: [
+      "Start a course or a project with your name on it before April.",
+      "Put agreements in writing while Saturn supports your Sun.",
+    ],
+    avoid: [
+      "Signing contracts in the first days of August, around the eclipse.",
+      "Settling group disputes in the heat of the moment, especially in March and July.",
+    ],
+  },
 
   transits: {
     "jup-sun": {

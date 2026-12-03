@@ -4,9 +4,9 @@ import { useId, useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Input } from "./field";
+import type { City } from "@/lib/people/types";
 import { useI18n } from "@/i18n/provider";
 
-export type City = { name: string; region: string; country: string; lat: number; lon: number; tz: string };
 
 /**
  * Birth city search. From milestone 1 the list comes from the offline GeoNames dataset;

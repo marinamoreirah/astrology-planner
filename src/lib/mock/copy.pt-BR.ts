@@ -3,6 +3,28 @@ import type { SampleCopy } from "./sample-data";
 // Brazilian Portuguese sample copy. Follows docs/voice.md (Portuguese section).
 export const sampleCopyPtBR: SampleCopy = {
   chartName: "mapa de exemplo",
+  goals: "Publicar meu primeiro livro e ir para um time com mais autonomia.",
+
+  yearSummary: {
+    title: "2027",
+    theme: "Mostrar o próprio trabalho",
+    body:
+      "Júpiter passa pelo seu Sol de outubro de 2026 a abril de 2027, e Saturno apoia com um trígono de março a dezembro. Juntos, eles favorecem projetos que levam o seu nome, desde que planejados com tempo. A pressão vem de Plutão, em quadratura com o seu Marte durante o ano todo, mexendo com disputas em equipes e grupos. Em agosto, um eclipse solar total perto do seu Sol fecha um ciclo que começou em 2026.",
+    keyDates: [
+      { date: "2027-03-08", label: "Plutão em quadratura com o seu Marte, primeira passagem exata", nature: "tense" },
+      { date: "2027-04-14", label: "Última passagem de Júpiter pelo seu Sol", nature: "favorable" },
+      { date: "2027-08-02", label: "Eclipse solar total perto do seu Sol", nature: "eclipse" },
+      { date: "2027-10-18", label: "Último trígono de Saturno com o seu Sol", nature: "favorable" },
+    ],
+    focus: [
+      "Começar um curso ou um projeto com o seu nome antes de abril.",
+      "Formalizar acordos enquanto Saturno apoia o seu Sol.",
+    ],
+    avoid: [
+      "Assinar contratos nos primeiros dias de agosto, perto do eclipse.",
+      "Resolver disputas de grupo no calor do momento, principalmente em março e julho.",
+    ],
+  },
 
   transits: {
     "jup-sun": {
