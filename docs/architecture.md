@@ -38,12 +38,14 @@ Interpreting every day of a year at once would be slow and expensive, so reading
 - When a plan is created: the yearly synthesis and the 12 months.
 - On demand: a week or a day, the first time someone opens it.
 - Everything is cached in the local database, keyed by person, level, period, locale and engine version. Opening a cached day costs nothing.
+- Switching the interface language never regenerates readings; generating them in another language is an explicit, priced action ([ADR 0005](decisions/0005-reading-language-per-plan.md)).
 
 ## Data model (milestone 1)
 - `people`: name, birth date and time, time precision (exact, approximate, unknown), place, time zone, goals for the year.
 - `charts`: computed natal chart per person and engine version.
+- `plans`: one per person and year, with the language its readings are written in ([ADR 0005](decisions/0005-reading-language-per-plan.md)).
 - `forecasts`: scored events and cycles for a year.
-- `interpretations`: cached LLM output per level and period.
+- `interpretations`: cached LLM output per plan, level, period and language.
 
 A person can have several plans (one per year). Export and import as JSON is planned for backups.
 
