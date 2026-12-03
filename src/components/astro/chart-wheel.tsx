@@ -99,17 +99,18 @@ export function ChartWheel({ chart, className, size = 520 }: { chart: NatalChart
           </g>
         );
       })}
-      {/* ASC / MC */}
-      {(["asc", "mc"] as const).map((id) => {
-        const l = lonOf[id];
-        if (l === undefined) return null;
+      {/* The four angles: ASC and MC, with DSC and IC drawn opposite them */}
+      {([["asc", "AC", 0], ["mc", "MC", 0], ["asc", "DC", 180], ["mc", "IC", 180]] as const).map(([id, label, offset]) => {
+        const base = lonOf[id];
+        if (base === undefined) return null;
+        const l = (base + offset) % 360;
         const p = pt(l, R.outer + 0);
         const q = pt(l, R.outer - 22);
         return (
-          <g key={id}>
+          <g key={label}>
             <line x1={pt(l, R.sign).x} y1={pt(l, R.sign).y} x2={p.x} y2={p.y} stroke="var(--primary)" strokeWidth="2" />
             <text x={q.x} y={q.y} dx={id === "asc" ? 0 : 14} textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill="var(--primary)" className="font-display">
-              {PLANET_GLYPHS[id]}
+              {label}
             </text>
           </g>
         );
