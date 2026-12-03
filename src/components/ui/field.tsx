@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 const control =
   "w-full rounded-md border border-line bg-surface px-4 text-ink placeholder:text-faint " +
   "font-serif text-[1.05rem] transition-[border-color,box-shadow] duration-200 " +
-  "hover:border-line-strong/60 focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_22%,transparent)] " +
+  "hover:border-line-strong/60 focus:outline-none focus:border-primary focus:shadow-focus " +
   "aria-[invalid=true]:border-tense disabled:opacity-50";
 
 export function Field({
@@ -40,16 +40,31 @@ export function Field({
   );
 }
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, "h-12", className)} {...props} />;
+type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+  /** Small icon shown inside the field, on the left (e.g. a map pin for places). */
+  leadingIcon?: ReactNode;
+};
+
+export function Input({ className, leadingIcon, ...props }: InputProps) {
+  const input = <input className={cn(control, "h-12", leadingIcon && "pl-10", className)} {...props} />;
+  if (!leadingIcon) return input;
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted [&_svg]:size-4">{leadingIcon}</span>
+      {input}
+    </div>
+  );
 }
 
 /** Date and time use native pickers (best mobile UX) with brand styling. */
-export function DateInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
-  return <Input type="date" {...props} className={cn("tabular-nums [&::-webkit-calendar-picker-indicator]:opacity-60", props.className)} />;
+const picker = "tabular-nums [&::-webkit-calendar-picker-indicator]:opacity-60";
+
+export function DateInput({ className, ...props }: Omit<InputProps, "type">) {
+  return <Input type="date" className={cn(picker, className)} {...props} />;
 }
-export function TimeInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
-  return <Input type="time" {...props} className={cn("tabular-nums [&::-webkit-calendar-picker-indicator]:opacity-60", props.className)} />;
+
+export function TimeInput({ className, ...props }: Omit<InputProps, "type">) {
+  return <Input type="time" className={cn(picker, className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
