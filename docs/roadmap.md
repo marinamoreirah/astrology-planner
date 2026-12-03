@@ -19,8 +19,8 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - Tests against reference charts (planets within 1′, angles within 0.1°) and against Brazilian daylight-saving history.
 
 ## Milestone 2: the year's events
-- Transit search with exact times and multiple passes, stations, ingresses.
-- Lunations and eclipses (checked against NASA tables, e.g. the total solar eclipse of 2027-08-02).
+- ✅ Transit search with exact times and multiple passes, stations, ingresses (`lib/astro/search.ts`, `transits.ts`, `sky.ts`).
+- ✅ Lunations and eclipses (checked against NASA tables, e.g. the total solar eclipse of 2027-08-02) (`lib/astro/lunations.ts`).
 - Secondary progressions, solar return, annual profection.
 - Scoring and cycle linking (2024–2028 window).
 - Year view and calendar fed by real data, before any LLM text.
