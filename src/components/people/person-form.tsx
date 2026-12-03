@@ -51,6 +51,7 @@ export function PersonForm({
       </div>
       <Field label={t.form.timePrecision} htmlFor="person-precision">
         <Choice
+          id="person-precision"
           name="timePrecision"
           value={precision}
           onChange={setPrecision}

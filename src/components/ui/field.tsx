@@ -25,7 +25,7 @@ export function Field({
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={htmlFor} className="eyebrow text-muted">
+      <label id={`${htmlFor}-label`} htmlFor={htmlFor} className="eyebrow text-muted">
         {label}
       </label>
       {children}
@@ -84,25 +84,28 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
 
 /** Pick one of a few options (e.g. birth time precision). */
 export function Choice<T extends string>({
+  id,
   name,
   value,
   onChange,
   options,
 }: {
+  /** Same id as the Field's htmlFor: the Field label then names the group. */
+  id: string;
   name: string;
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string; hint?: string }[];
 }) {
   return (
-    <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
+    <div id={id} role="radiogroup" aria-labelledby={`${id}-label`} className="grid gap-2 sm:grid-cols-3">
       {options.map((o) => {
         const active = o.value === value;
         return (
           <label
             key={o.value}
             className={cn(
-              "cursor-pointer rounded-md border px-4 py-3 transition-colors duration-200",
+              "cursor-pointer rounded-md border px-4 py-3 transition-colors duration-200 has-[:focus-visible]:border-primary has-[:focus-visible]:shadow-focus",
               active ? "border-primary bg-primary/8 text-ink" : "border-line bg-surface text-muted hover:border-line-strong/60",
             )}
           >

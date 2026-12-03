@@ -2,7 +2,7 @@
 
 import { Dialog, Tabs as RTabs, Tooltip as RTooltip } from "radix-ui";
 import { X } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import { cn } from "@/lib/cn";
 import { Sparkle } from "@/components/ornaments/ornaments";
 import { useI18n } from "@/i18n/provider";
@@ -81,6 +81,7 @@ export function Modal({
   eyebrow,
   children,
   trigger,
+  returnFocusTo,
 }: {
   open?: boolean;
   onOpenChange?: (o: boolean) => void;
@@ -88,6 +89,8 @@ export function Modal({
   eyebrow?: string;
   children: ReactNode;
   trigger?: ReactNode;
+  /** Element to focus when the modal closes, for modals opened without a Trigger. */
+  returnFocusTo?: RefObject<HTMLElement | null>;
 }) {
   const { t } = useI18n();
   return (
@@ -101,6 +104,11 @@ export function Modal({
             // Focus the window itself (not the close button) so no focus ring flashes on open
             e.preventDefault();
             (e.currentTarget as HTMLElement | null)?.focus();
+          }}
+          onCloseAutoFocus={(e) => {
+            if (!returnFocusTo?.current) return;
+            e.preventDefault();
+            returnFocusTo.current.focus();
           }}
           className={cn(
             "fixed z-50 flex flex-col bg-bg text-ink outline-none data-[state=open]:animate-[rise_.45s_var(--ease-gentle)]",

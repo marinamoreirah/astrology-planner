@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { useI18n } from "@/i18n/provider";
 import type { TransitReading } from "@/lib/astro/types";
 import { stagger } from "@/lib/motion";
@@ -10,16 +10,28 @@ import { IntensityMeter, TransitCardCompact, TransitDetails } from "./reading";
 
 /** Compact transit cards; each one opens its full reading in a modal. */
 export function TransitList({ transits, year }: { transits: TransitReading[]; year?: number }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const open = transits.find((tr) => tr.id === openId);
+  // The selected transit stays set after closing, so the modal can animate out with its content
+  const [selected, setSelected] = useState<TransitReading | null>(null);
+  const [open, setOpen] = useState(false);
+  const openedFrom = useRef<HTMLElement | null>(null);
   return (
     <>
       <div className="space-y-3">
         {transits.map((tr, i) => (
-          <TransitCardCompact key={tr.id} t={tr} year={year} onOpen={() => setOpenId(tr.id)} style={stagger(i)} />
+          <TransitCardCompact
+            key={tr.id}
+            t={tr}
+            year={year}
+            style={stagger(i)}
+            onOpen={() => {
+              openedFrom.current = document.activeElement as HTMLElement | null;
+              setSelected(tr);
+              setOpen(true);
+            }}
+          />
         ))}
       </div>
-      {open && <TransitReadingModal transit={open} open onOpenChange={(o) => !o && setOpenId(null)} />}
+      {selected && <TransitReadingModal transit={selected} open={open} onOpenChange={setOpen} returnFocusTo={openedFrom} />}
     </>
   );
 }
@@ -30,11 +42,13 @@ export function TransitReadingModal({
   open,
   onOpenChange,
   trigger,
+  returnFocusTo,
 }: {
   transit: TransitReading;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   trigger?: ReactNode;
+  returnFocusTo?: RefObject<HTMLElement | null>;
 }) {
   const { t } = useI18n();
   return (
@@ -42,6 +56,7 @@ export function TransitReadingModal({
       open={open}
       onOpenChange={onOpenChange}
       trigger={trigger}
+      returnFocusTo={returnFocusTo}
       eyebrow={t.reading.transitLine(t.planets[transit.transiting], transit.aspect, t.planets[transit.natal], transit.natalHouse)}
       title={transit.title}
     >
