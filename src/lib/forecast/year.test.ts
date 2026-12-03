@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { MakeTime } from "astronomy-engine";
+import { eclipticLongitude } from "@/lib/astro/ephemeris";
+import { profection, progressedAspects, solarReturn } from "@/lib/astro/techniques";
+import { getDictionary } from "@/i18n/dictionaries";
+import type { Person } from "@/lib/people/types";
+import { planView } from "./plan-view";
+import { yearForecast } from "./year";
+
+const recife = { name: "Recife", region: "Pernambuco", country: "BR", lat: -8.05, lon: -34.88, tz: "America/Recife" };
+const person = (over: Partial<Person> = {}): Person => ({
+  id: "p",
+  name: "Test",
+  birthDate: "1992-10-05",
+  birthTime: "00:20",
+  timePrecision: "exact",
+  city: recife,
+  houseSystem: "placidus",
+  goals: "",
+  planYears: [2027],
+  ...over,
+});
+
+describe("techniques", () => {
+  it("moves the profection one sign per year from the Ascendant", () => {
+    const birth = new Date("1990-01-15T12:00:00Z");
+    // Ascendant in Aries (10°): age 0 is the 1st house in Aries, age 13 the 2nd house in Taurus
+    expect(profection(birth, 10, new Date("1990-06-01T00:00:00Z"))).toMatchObject({ house: 1, sign: "aries", lord: "mars" });
+    expect(profection(birth, 10, new Date("2003-06-01T00:00:00Z"))).toMatchObject({ house: 2, sign: "taurus", lord: "venus" });
+  });
+
+  it("finds the solar return when the Sun is back on its natal degree, near the birthday", () => {
+    const natalSun = 192.15;
+    const sr = solarReturn(natalSun, 2027, recife.lat, recife.lon, "placidus")!;
+    expect(sr.date.toISOString().slice(5, 10)).toMatch(/^10-0[456]$/);
+    expect(eclipticLongitude("sun", MakeTime(sr.date))).toBeCloseTo(natalSun, 2);
+  });
+
+  it("finds progressed aspects within one degree", () => {
+    const birth = new Date("1992-10-05T03:20:00Z");
+    for (const p of progressedAspects(birth, [{ id: "sun", longitude: 192 }, { id: "moon", longitude: 299 }], new Date("2027-07-01T00:00:00Z"))) {
+      expect(p.orb).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe("year forecast", () => {
+  const f = yearForecast(person(), 2027);
+
+  it("keeps the transits active in the year, including those exact only the next year, strongest first", () => {
+    expect(f.transits.length).toBeGreaterThan(0);
+    f.transits.forEach((s) => expect(s.cycle.start.getUTCFullYear() <= 2027 && s.cycle.end.getUTCFullYear() >= 2027).toBe(true));
+    expect(f.transits.some((s) => s.cycle.exact.every((d) => d.getUTCFullYear() === 2028))).toBe(true);
+    f.transits.slice(1).forEach((s, i) => expect(s.score).toBeLessThanOrEqual(f.transits[i].score));
+    expect(f.transits[0].intensity).toBe(5);
+  });
+
+  it("casts the year's background techniques when the birth time is known", () => {
+    expect(f.profection).toMatchObject({ house: 11, lord: "venus" });
+    expect(f.solarReturn?.date.getUTCFullYear()).toBe(2027);
+  });
+
+  it("leaves out the profection and the solar return without a birth time", () => {
+    const unknown = yearForecast(person({ timePrecision: "unknown", birthTime: "" }), 2027);
+    expect(unknown.profection).toBeNull();
+    expect(unknown.solarReturn).toBeNull();
+    expect(unknown.transits.some((s) => s.cycle.natal === "asc")).toBe(false);
+  });
+});
+
+describe("plan view", () => {
+  const view = planView(yearForecast(person(), 2027), "America/Recife", getDictionary("pt-BR"));
+
+  it("puts every exact transit of the year on its day in the calendar", () => {
+    const byDate = new Map(view.calendar.days.map((d) => [d.date, d]));
+    for (const r of view.calendar.transits) {
+      for (const date of r.exact.filter((d) => d.startsWith("2027"))) expect(byDate.get(date)?.transitIds).toContain(r.id);
+    }
+  });
+
+  it("titles each transit from its facts and leaves the readings for the LLM", () => {
+    expect(view.keyTransits[0].title).toMatch(/^Saturno em /);
+    expect(view.keyTransits[0].summary).toBe("");
+    expect(view.summary.theme).toBe("Ano de casa 11, regido por Vênus");
+  });
+
+  it("marks the 2027 eclipses on the year timeline", () => {
+    expect(view.calendar.eclipses.filter((e) => e.kind === "solar").map((e) => e.date)).toEqual(["2027-02-06", "2027-08-02"]);
+  });
+});

@@ -18,12 +18,12 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - Chart page: wheel, positions table, aspects.
 - Tests against reference charts (planets within 1′, angles within 0.1°) and against Brazilian daylight-saving history.
 
-## Milestone 2: the year's events
+## Milestone 2: the year's events ✅
 - ✅ Transit search with exact times and multiple passes, stations, ingresses (`lib/astro/search.ts`, `transits.ts`, `sky.ts`).
 - ✅ Lunations and eclipses (checked against NASA tables, e.g. the total solar eclipse of 2027-08-02) (`lib/astro/lunations.ts`).
-- Secondary progressions, solar return, annual profection.
+- ✅ Secondary progressions, solar return, annual profection (`lib/astro/techniques.ts`).
 - ✅ Scoring and cycle linking (2024–2028 window), grounded in [research/transit-scoring.md](research/transit-scoring.md) (`lib/forecast/scoring.ts`, `cycles.ts`).
-- Year view and calendar fed by real data, before any LLM text.
+- ✅ Year view and calendar fed by real data, before any LLM text (`lib/forecast/year.ts`, `plan-view.ts`). Cards show the facts; the written readings and the month and week summaries arrive with milestone 3.
 
 ## Milestone 3: interpretation
 - Provider interface for Anthropic and OpenAI; model configurable in `.env.local`.

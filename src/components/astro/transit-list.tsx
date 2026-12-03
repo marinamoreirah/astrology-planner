@@ -10,30 +10,33 @@ import { IntensityMeter, TransitCardCompact, TransitDetails } from "./reading";
 
 /** Compact transit cards; each one opens its full reading in a modal. */
 export function TransitList({ transits, year }: { transits: TransitReading[]; year?: number }) {
-  // The selected transit stays set after closing, so the modal can animate out with its content
-  const [selected, setSelected] = useState<TransitReading | null>(null);
-  const [open, setOpen] = useState(false);
-  const openedFrom = useRef<HTMLElement | null>(null);
+  const reading = useReadingModal();
   return (
     <>
       <div className="space-y-3">
         {transits.map((tr, i) => (
-          <TransitCardCompact
-            key={tr.id}
-            t={tr}
-            year={year}
-            style={stagger(i)}
-            onOpen={() => {
-              openedFrom.current = document.activeElement as HTMLElement | null;
-              setSelected(tr);
-              setOpen(true);
-            }}
-          />
+          <TransitCardCompact key={tr.id} t={tr} year={year} style={stagger(i)} onOpen={() => reading.show(tr)} />
         ))}
       </div>
-      {selected && <TransitReadingModal transit={selected} open={open} onOpenChange={setOpen} returnFocusTo={openedFrom} />}
+      {reading.modal}
     </>
   );
+}
+
+/** Opens a transit's full reading in a modal and returns focus to whatever opened it. */
+export function useReadingModal() {
+  // The selected transit stays set after closing, so the modal can animate out with its content
+  const [selected, setSelected] = useState<TransitReading | null>(null);
+  const [open, setOpen] = useState(false);
+  const openedFrom = useRef<HTMLElement | null>(null);
+  return {
+    show: (tr: TransitReading) => {
+      openedFrom.current = document.activeElement as HTMLElement | null;
+      setSelected(tr);
+      setOpen(true);
+    },
+    modal: selected && <TransitReadingModal transit={selected} open={open} onOpenChange={setOpen} returnFocusTo={openedFrom} />,
+  };
 }
 
 /** The full reading of a transit in a modal: the modal header names the transit, the body is TransitDetails. */

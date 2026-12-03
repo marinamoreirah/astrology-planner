@@ -11,7 +11,7 @@ Guide for coding agents (Claude Code, Cursor, Codex, Copilot, Gemini and others)
 Everything runs on the user's machine. Interpretations are written by an LLM (Anthropic or OpenAI) using the user's own API key. The UI is available in English and Brazilian Portuguese.
 
 ## Current status
-See [docs/roadmap.md](docs/roadmap.md). Milestone 0 (design system, i18n, project setup), the screens-and-flows prototype and milestone 1 (people and natal chart) are done. People are stored in SQLite and charts come from the engine; the year plan still shows sample events. Year events and the LLM layer are not built yet. Do not start a milestone without the maintainer's go-ahead.
+See [docs/roadmap.md](docs/roadmap.md). Milestone 0 (design system, i18n, project setup), the screens-and-flows prototype milestones 1 (people and natal chart) and 2 (the year's events) are done. People are stored in SQLite; charts, transits, Moons and the year's techniques come from the engine, and the plan page shows them as facts. The LLM layer (written readings) is not built yet. Do not start a milestone without the maintainer's go-ahead.
 
 ## Helping someone set up (agent playbook)
 Follow these steps in order when a person asks you to install, configure or run the project. Explain each step briefly in the person's language.
@@ -54,12 +54,12 @@ src/
   components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
   components/app/        App shell: AppHeader, Notice, EmptyState, PageSkeleton
   components/people/     PersonForm, PersonCard
-  lib/data.ts            The only data access point for pages (database + engine; year events are still sample data)
+  lib/data.ts            The only data access point for pages (database + engine + forecast)
   lib/db/                SQLite connection and migrations (better-sqlite3)
   lib/people/            Person types, validation, repository and server actions
   lib/places/            Offline city search over src/data/cities.json
   lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
-  lib/forecast/          Scoring and cycle links; weights explained in docs/research/transit-scoring.md
+  lib/forecast/          Scoring, cycle links, the year forecast (year.ts) and its page view (plan-view.ts); weights in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
 scripts/                 setup, doctor, voice-check, build-cities (regenerates the GeoNames extract)
