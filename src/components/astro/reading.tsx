@@ -10,7 +10,7 @@ import { fmtRange, fmtShort } from "@/lib/format";
 import { NatureBadge } from "@/components/ui/badge";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { OracleCard, Portal } from "@/components/ui/card";
-import { Comet, Constellation, Crystal, Eye, Key, Sparkle, StarField, r3 } from "@/components/ornaments/ornaments";
+import { Comet, Constellation, Crystal, Eye, Key, Sparkle, r3 } from "@/components/ornaments/ornaments";
 import { PlanetGlyph, TransitFormula } from "./glyphs";
 import { stagger } from "@/lib/motion";
 
@@ -253,12 +253,11 @@ export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "mont
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(260px,320px)_1fr] lg:items-start">
       <div className="relative mx-auto w-full max-w-[340px] text-primary">
-        <Portal innerClassName="relative flex min-h-[380px] flex-col items-center justify-center gap-3 overflow-hidden">
-          <StarField count={12} className="text-ornament opacity-70" />
-          <Eye size={30} className="relative text-ornament" />
-          <p className="relative eyebrow text-muted">{level === "month" ? t.summary.month : t.summary.week}</p>
-          <h3 className="relative display text-2xl text-ink">{s.title}</h3>
-          <p className="relative font-serif text-xl italic text-primary">{s.theme}</p>
+        <Portal stars={{ count: 12 }} innerClassName="flex min-h-[380px] flex-col items-center justify-center gap-3">
+          <Eye size={30} className="text-ornament" />
+          <p className="eyebrow text-muted">{level === "month" ? t.summary.month : t.summary.week}</p>
+          <h3 className="display text-2xl text-ink">{s.title}</h3>
+          <p className="font-serif text-xl italic text-primary">{s.theme}</p>
         </Portal>
       </div>
       <OracleCard className="animate-rise">

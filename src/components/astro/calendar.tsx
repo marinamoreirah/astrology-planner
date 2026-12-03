@@ -10,7 +10,7 @@ import { NATURE_STYLES } from "@/lib/nature-styles";
 import { NATURES } from "@/lib/astro/symbols";
 import { Tabs, TabsContent, TabsList, TabsTrigger, Tooltip } from "@/components/ui/overlays";
 import { Portal } from "@/components/ui/card";
-import { Sparkle, StarField } from "@/components/ornaments/ornaments";
+import { Sparkle } from "@/components/ornaments/ornaments";
 import { TransitFormula } from "./glyphs";
 import { LunationChip, MoonPhase } from "./moon-phase";
 import { EclipseMarker, IntensityMeter, PeriodSummaryCard, TransitCard } from "./reading";
@@ -275,13 +275,12 @@ export function DayDetail({
   return (
     <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
       <div className="mx-auto w-full max-w-[300px] lg:sticky lg:top-6 lg:self-start">
-        <Portal key={iso} className="text-primary" innerClassName="relative flex flex-col items-center gap-2 overflow-hidden">
-          <StarField count={10} seed={d} className="text-ornament opacity-60" />
-          <span className="eyebrow relative text-muted">{t.dates.weekdays[weekday]}</span>
-          <span className="display relative text-6xl text-ink">{d}</span>
-          <span className="relative font-serif italic text-muted">{fmtDayMonthYear(t, iso)}</span>
+        <Portal key={iso} stars={{ count: 10, seed: d }} className="text-primary" innerClassName="flex flex-col items-center gap-2">
+          <span className="eyebrow text-muted">{t.dates.weekdays[weekday]}</span>
+          <span className="display text-6xl text-ink">{d}</span>
+          <span className="font-serif italic text-muted">{fmtDayMonthYear(t, iso)}</span>
           {entry?.lunation && (
-            <div className="relative mt-3 flex flex-col items-center gap-2 text-ink">
+            <div className="mt-3 flex flex-col items-center gap-2 text-ink">
               <MoonPhase phase={entry.lunation.phase} size={56} eclipse={!!entry.lunation.eclipse} className="animate-float" />
               <span className="eyebrow text-[0.62rem]">
                 {entry.lunation.eclipse ? `${t.eclipse.prefix} · ` : ""}

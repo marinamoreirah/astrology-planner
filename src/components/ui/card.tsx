@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { CornerRays } from "@/components/ornaments/ornaments";
+import { CornerRays, StarField } from "@/components/ornaments/ornaments";
 
 /**
  * OracleCard: concave corners plus an inner hairline, like an oracle card.
@@ -55,15 +55,20 @@ export function Portal({
   className,
   innerClassName,
   animate = true,
+  stars,
 }: {
   children: ReactNode;
   className?: string;
   innerClassName?: string;
   animate?: boolean;
+  /** Twinkling stars behind the content. `seed` varies the layout between portals. */
+  stars?: { count: number; seed?: number };
 }) {
   return (
     <div className={cn("portal relative border border-current p-[5px]", animate && "animate-portal", className)}>
-      <div className={cn("portal h-full border border-current px-6 pb-8 pt-14 text-center", innerClassName)}>
+      {/* isolate + -z-10: the stars paint above the background and below every child */}
+      <div className={cn("portal h-full border border-current px-6 pb-8 pt-14 text-center", stars && "relative isolate overflow-hidden", innerClassName)}>
+        {stars && <StarField count={stars.count} seed={stars.seed} className="-z-10 text-ornament opacity-70" />}
         {children}
       </div>
     </div>
