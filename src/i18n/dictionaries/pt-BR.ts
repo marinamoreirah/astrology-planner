@@ -24,8 +24,71 @@ export const ptBR: Dictionary = {
   app: {
     name: "Astrology Planner",
     tagline: "O seu ano no céu, dia a dia.",
-    underConstruction: "Em construção. O design system está em revisão.",
-    viewDesignSystem: "Ver design system",
+    nav: { people: "Pessoas", settings: "Configurações" },
+    sampleNotice: "Protótipo: todas as telas usam um mapa fictício de exemplo. Salvar e calcular de verdade chegam nas próximas fatias.",
+  },
+
+  notFound: {
+    title: "Nada por aqui",
+    body: "Esta página não existe, ou a pessoa ou o planejamento foram removidos.",
+    back: "Voltar para pessoas",
+  },
+
+  people: {
+    title: "Pessoas",
+    intro: "Cada pessoa tem um mapa natal e um planejamento por ano.",
+    add: "Adicionar pessoa",
+    empty: {
+      title: "Ninguém por aqui ainda",
+      body: "Adicione a primeira pessoa com data, hora e cidade de nascimento para calcular o mapa.",
+    },
+    born: (date, city) => `Nasceu em ${date}, em ${city}`,
+    plansCount: (n) => (n === 1 ? "1 planejamento" : `${n} planejamentos`),
+  },
+
+  person: {
+    newTitle: "Nova pessoa",
+    editTitle: "Editar pessoa",
+    edit: "Editar",
+    save: "Salvar",
+    cancel: "Cancelar",
+    chartTitle: "Mapa natal",
+    plansTitle: "Planejamentos",
+    openPlan: "Abrir planejamento",
+    planHint: "Trânsitos, Luas e o calendário do ano.",
+    timeNote: {
+      exact: "Hora de nascimento exata",
+      approximate: "Hora aproximada: casas e ângulos ficam menos confiáveis.",
+      unknown: "Hora desconhecida: o mapa é feito para o meio-dia e as casas ficam de fora.",
+    },
+  },
+
+  plan: {
+    title: (year) => `Planejamento ${year}`,
+    keyTransits: "Trânsitos-chave do ano",
+    calendar: "Calendário",
+    back: (name) => `Voltar para ${name}`,
+  },
+
+  settings: {
+    title: "Configurações",
+    appearance: "Aparência",
+    language: "Idioma",
+    theme: "Tema",
+    themeHint: "Segue o sistema até você escolher um.",
+    llm: {
+      title: "Interpretações",
+      provider: (name) => `Provedor: ${name}`,
+      keySet: "Chave de API configurada.",
+      keyMissing: "Ainda sem chave de API. As leituras vão precisar de uma a partir do marco 3.",
+      howTo: "Para trocar, rode npm run setup no seu terminal. A chave nunca aparece no app.",
+    },
+    data: {
+      title: "Seus dados",
+      body: "Tudo fica guardado neste computador. Exportar e importar como arquivo chegam num marco seguinte.",
+      export: "Exportar",
+      import: "Importar",
+    },
   },
 
   planets: {
@@ -123,6 +186,7 @@ export const ptBR: Dictionary = {
   },
 
   summary: {
+    year: "Tema do ano",
     month: "Resumo do mês",
     week: "Resumo da semana",
     keyDates: "Datas-chave",
@@ -166,16 +230,23 @@ export const ptBR: Dictionary = {
     birthCity: "Cidade de nascimento",
     cityPlaceholder: "Digite a cidade de nascimento",
     timeZone: "fuso",
-    houseSystem: "Sistema de casas",
-    placidus: "Placidus",
-    wholeSign: "Signos inteiros",
+    houseSystem: "Como dividir as casas",
+    houseSystemHint: "As casas dividem o mapa em 12 áreas da vida, como trabalho, lar e relacionamentos. Se tiver dúvida, deixe a recomendada.",
+    houseSystems: {
+      placidus: {
+        label: "Placidus (recomendado)",
+        hint: "O método mais usado pelas astrólogas hoje. O tamanho das casas varia com o lugar e a hora do nascimento.",
+      },
+      wholeSign: {
+        label: "Signos inteiros",
+        hint: "O método mais antigo: cada signo é uma casa inteira. Uma boa escolha quando a hora de nascimento é incerta.",
+      },
+    },
     goals: "O que você quer para 2027?",
     goalsPlaceholder: "Por exemplo: mudar de área, publicar um livro, cuidar melhor da saúde...",
     goalsHint: "Com isso, a leitura consegue falar da sua vida.",
-    errorExample: "Exemplo de erro",
     errorMessage: "Informe uma data entre 1900 e 2026.",
     submit: "Calcular meu mapa",
-    clear: "Limpar",
   },
 
   ui: {

@@ -45,6 +45,7 @@ Calculation, forecasting and interpretation are separate layers. Planet position
 ## Documentation
 - [AGENTS.md](AGENTS.md): setup playbook, conventions and commands (for agents and humans)
 - [docs/architecture.md](docs/architecture.md): layers, data flow and folders
+- [docs/flows.md](docs/flows.md): every screen and how they connect
 - [docs/roadmap.md](docs/roadmap.md): milestones and status
 - [docs/design-system.md](docs/design-system.md): colors, type, shapes, motion and components
 - [docs/voice.md](docs/voice.md): how the app writes, in English and Portuguese

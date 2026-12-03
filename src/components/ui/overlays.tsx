@@ -2,7 +2,7 @@
 
 import { Dialog, Tabs as RTabs, Tooltip as RTooltip } from "radix-ui";
 import { X } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import { cn } from "@/lib/cn";
 import { Sparkle } from "@/components/ornaments/ornaments";
 import { useI18n } from "@/i18n/provider";
@@ -66,22 +66,22 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
   );
 }
 
-/* ---------------- Drawer: folha em portal ---------------- */
+/* ---------------- Modal ---------------- */
 /*
- * Mobile: slides up from the bottom, slightly rounded top, left-aligned header.
- * Desktop: sheet on the right with a semicircular top. Content respects the arch geometry:
- * close button at the apex, header centered inside the semicircle, body only below the arch.
+ * Mobile: a sheet that slides up from the bottom, header aligned left.
+ * From md up: a centered window with a semicircular top, like a portal. The header (close button at
+ * the apex, centered title) is 3/4 of the arch radius tall; at that height the curve is already 97%
+ * of the window's width, so the body never touches it.
  */
 
-const DRAWER_W = 460; // largura desktop → raio do arco = 230px
-
-export function Drawer({
+export function Modal({
   open,
   onOpenChange,
   title,
   eyebrow,
   children,
   trigger,
+  returnFocusTo,
 }: {
   open?: boolean;
   onOpenChange?: (o: boolean) => void;
@@ -89,6 +89,8 @@ export function Drawer({
   eyebrow?: string;
   children: ReactNode;
   trigger?: ReactNode;
+  /** Element to focus when the modal closes, for modals opened without a Trigger. */
+  returnFocusTo?: RefObject<HTMLElement | null>;
 }) {
   const { t } = useI18n();
   return (
@@ -99,38 +101,43 @@ export function Drawer({
         <Dialog.Content
           tabIndex={-1}
           onOpenAutoFocus={(e) => {
-            // Focus the sheet itself (not the close button) so no focus ring flashes on open
+            // Focus the window itself (not the close button) so no focus ring flashes on open
             e.preventDefault();
             (e.currentTarget as HTMLElement | null)?.focus();
           }}
-          style={{ ["--drawer-w" as string]: `${DRAWER_W}px` }}
+          onCloseAutoFocus={(e) => {
+            if (!returnFocusTo?.current) return;
+            e.preventDefault();
+            returnFocusTo.current.focus();
+          }}
           className={cn(
-            "fixed z-50 flex flex-col bg-bg text-ink shadow-2xl outline-none",
-            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[40px] data-[state=open]:animate-[rise_.45s_var(--ease-gentle)]",
-            "sm:inset-y-3 sm:left-auto sm:right-3 sm:max-h-none sm:w-[var(--drawer-w)] sm:rounded-b-lg sm:rounded-t-[calc(var(--drawer-w)/2)]",
+            "fixed z-50 flex flex-col bg-bg text-ink outline-none data-[state=open]:animate-[rise_.45s_var(--ease-gentle)]",
+            // Mobile: bottom sheet
+            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[32px] shadow-2xl",
+            // md and up: centered arched window. inset-0 + m-auto + h-fit centers it without transforms, which the animation uses
+            "md:portal md:inset-0 md:m-auto md:h-fit md:max-h-[90dvh] md:w-[min(92vw,600px)] md:rounded-b-lg",
           )}
         >
-          {/* Inner hairline following the arch (desktop only) */}
+          {/* Inner hairline following the arch */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-[7px] hidden rounded-b-[14px] rounded-t-[calc(var(--drawer-w)/2-7px)] border border-line-strong/35 sm:block"
+            className="portal pointer-events-none absolute inset-[7px] hidden rounded-b-[14px] border border-line-strong/35 md:block"
           />
-          <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden" />
+          <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line md:hidden" />
 
-          <div className="relative flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5 sm:h-[calc(var(--drawer-w)/2+10px)] sm:flex-col sm:items-center sm:justify-start sm:gap-0 sm:px-16 sm:pb-0 sm:pt-7 sm:text-center">
-            <Dialog.Close className="order-last grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:rotate-90 hover:border-line-strong hover:text-ink focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none sm:order-first sm:mb-8">
+          <div className="relative flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5 md:min-h-[calc(min(92vw,600px)*0.375)] md:flex-col md:items-center md:gap-3 md:px-24 md:pb-6 md:pt-5 md:text-center">
+            <Dialog.Close className="order-last grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:rotate-90 hover:border-line-strong hover:text-ink focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none md:order-first">
               <X className="size-4" />
               <span className="sr-only">{t.ui.close}</span>
             </Dialog.Close>
             <div className="min-w-0">
               {eyebrow && <p className="eyebrow text-primary">{eyebrow}</p>}
-              <Dialog.Title className="display mt-1.5 text-xl sm:text-2xl">{title}</Dialog.Title>
-              <Sparkle size={12} className="mx-auto mt-4 hidden animate-twinkle text-primary sm:block" />
+              <Dialog.Title className="display mt-1.5 text-xl md:text-2xl">{title}</Dialog.Title>
+              <Sparkle size={12} className="mx-auto mt-3 hidden animate-twinkle text-primary md:block" />
             </div>
           </div>
           <Dialog.Description className="sr-only">{title}</Dialog.Description>
-          {/* On desktop the header fills exactly the semicircle, so the body starts where the sides are straight */}
-          <div className="relative flex-1 overflow-y-auto px-6 pb-8 sm:px-8">{children}</div>
+          <div className="relative flex-1 overflow-y-auto px-6 pb-8 md:px-10">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

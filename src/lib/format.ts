@@ -36,3 +36,14 @@ export function fmtDayMonthYear(t: Dictionary, iso: string) {
   const { y, m, d } = parseISO(iso);
   return t.dates.dayMonthYear(m, d, y);
 }
+
+/** Adds whole days to an ISO date, crossing month and year boundaries. */
+export function addDays(iso: string, days: number) {
+  const { y, m, d } = parseISO(iso);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** The Sunday that starts the week containing `iso` (weeks start on Sunday, like the month grid). */
+export function weekStartOf(iso: string) {
+  return addDays(iso, -parseISO(iso).weekday);
+}

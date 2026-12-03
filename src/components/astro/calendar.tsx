@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/i18n/provider";
 import type { DayEntry, PeriodSummary, TransitReading } from "@/lib/astro/types";
-import { dayOfYear, fmtDayMonthYear, fmtShort, isoOf, parseISO } from "@/lib/format";
+import { addDays, dayOfYear, fmtDayMonthYear, fmtLong, fmtShort, isoOf, parseISO, weekStartOf } from "@/lib/format";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { NATURES } from "@/lib/astro/symbols";
 import { Tabs, TabsContent, TabsList, TabsTrigger, Tooltip } from "@/components/ui/overlays";
@@ -32,17 +32,22 @@ export type CalendarData = {
   eclipses: { date: string; label: string; kind: "solar" | "lunar" }[];
 };
 
-/** Calendar with zoom levels year → month → week → day. */
+/** Calendar with zoom levels year → month → week → day. The selected day drives every view. */
 export function CalendarExplorer({ data }: { data: CalendarData }) {
   const { t } = useI18n();
   const [zoom, setZoom] = useState<Zoom>("month");
-  const [selected, setSelected] = useState(isoOf(data.year, data.month, 2));
+  const [selected, setSelected] = useState(isoOf(data.year, data.month, 1));
   const byId = useMemo(() => Object.fromEntries(data.transits.map((tr) => [tr.id, tr])), [data.transits]);
   const byDate = useMemo(() => Object.fromEntries(data.days.map((d) => [d.date, d])), [data.days]);
 
-  const openDay = (iso: string) => {
+  const { m: month } = parseISO(selected);
+  const weekStart = weekStartOf(selected);
+  const yearStart = isoOf(data.year, 1, 1);
+  const yearEnd = isoOf(data.year, 12, 31);
+
+  const open = (iso: string, level: Zoom) => {
     setSelected(iso);
-    setZoom("day");
+    setZoom(level);
   };
 
   return (
@@ -55,17 +60,22 @@ export function CalendarExplorer({ data }: { data: CalendarData }) {
       </TabsList>
 
       <TabsContent value="year">
-        <YearTimeline year={data.year} bars={data.yearBars} eclipses={data.eclipses} onPickMonth={() => setZoom("month")} />
+        <YearTimeline
+          year={data.year}
+          bars={data.yearBars}
+          eclipses={data.eclipses}
+          onPickMonth={(m) => open(isoOf(data.year, m, 1), "month")}
+        />
       </TabsContent>
 
       <TabsContent value="month" className="space-y-8">
-        <PeriodSummaryCard s={data.monthSummary} level="month" />
-        <MonthGrid year={data.year} month={data.month} byDate={byDate} byId={byId} selected={selected} onPick={openDay} />
+        {month === data.month && <PeriodSummaryCard s={data.monthSummary} level="month" />}
+        <MonthGrid year={data.year} month={month} byDate={byDate} byId={byId} selected={selected} onPick={(iso) => open(iso, "day")} />
       </TabsContent>
 
       <TabsContent value="week" className="space-y-8">
-        <PeriodSummaryCard s={data.weekSummary} level="week" />
-        <WeekList start={data.weekStart} byDate={byDate} byId={byId} onPick={openDay} />
+        {weekStart === data.weekStart && <PeriodSummaryCard s={data.weekSummary} level="week" />}
+        <WeekList start={weekStart} byDate={byDate} byId={byId} onPick={(iso) => open(iso, "day")} />
       </TabsContent>
 
       <TabsContent value="day">
@@ -73,17 +83,14 @@ export function CalendarExplorer({ data }: { data: CalendarData }) {
           iso={selected}
           entry={byDate[selected]}
           byId={byId}
-          onShift={(d) => setSelected(shiftDay(selected, d, data.year, data.month))}
+          onShift={(delta) => {
+            const next = addDays(selected, delta);
+            if (next >= yearStart && next <= yearEnd) setSelected(next);
+          }}
         />
       </TabsContent>
     </Tabs>
   );
-}
-
-function shiftDay(iso: string, delta: number, year: number, month: number) {
-  const { d } = parseISO(iso);
-  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return isoOf(year, month, Math.min(last, Math.max(1, d + delta)));
 }
 
 /* ---------------- MONTH ---------------- */
@@ -128,10 +135,18 @@ export function MonthGrid({
           const e = byDate[iso];
           const ts = (e?.transitIds ?? []).map((id) => byId[id]).filter(Boolean);
           const isSel = iso === selected;
+          // What happens on the day: shown in the tooltip and read out by screen readers
+          const events = [
+            e?.lunation ? `${e.lunation.eclipse ? `${t.eclipse.prefix} · ` : ""}${t.lunations[e.lunation.kind]}` : null,
+            ...ts.map((tr) => tr.title),
+            e?.note,
+          ].filter(Boolean) as string[];
           const cell = (
             <button
               key={iso}
               onClick={() => onPick?.(iso)}
+              aria-label={[fmtLong(t, iso), ...events].join(". ")}
+              aria-current={isSel ? "date" : undefined}
               style={stagger(i % 7)}
               className={cn(
                 "group relative flex aspect-[4/5] flex-col items-center justify-between rounded-md border p-1 pb-1.5 text-center transition-all duration-300 sm:aspect-auto sm:h-[92px] sm:p-2",
@@ -164,18 +179,13 @@ export function MonthGrid({
               </span>
             </button>
           );
-          if (!e) return cell;
-          const tip = [
-            e.lunation ? `${e.lunation.eclipse ? `${t.eclipse.prefix} · ` : ""}${t.lunations[e.lunation.kind]}` : null,
-            ...ts.map((tr) => tr.title),
-            e.note,
-          ].filter(Boolean) as string[];
+          if (!events.length) return cell;
           return (
             <Tooltip
               key={iso}
               content={
                 <ul className="space-y-1">
-                  {tip.map((x) => (
+                  {events.map((x) => (
                     <li key={x}>{x}</li>
                   ))}
                 </ul>
@@ -218,8 +228,7 @@ export function WeekList({
   onPick?: (iso: string) => void;
 }) {
   const { t } = useI18n();
-  const s = parseISO(start);
-  const days = Array.from({ length: 7 }, (_, i) => isoOf(s.y, s.m, s.d + i));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   return (
     <ol className="divide-y divide-dashed divide-line overflow-hidden rounded-lg border border-line bg-surface">
       {days.map((iso, i) => {
@@ -308,9 +317,11 @@ export function DayDetail({
       </div>
       <div className="space-y-5">
         {entry?.note && <p className="font-serif text-lg italic text-muted">{entry.note}</p>}
-        {ts.length ? (
-          ts.map((tr, i) => <TransitCard key={tr.id} t={tr} style={stagger(i)} />)
-        ) : (
+        {ts.map((tr, i) => (
+          <TransitCard key={tr.id} t={tr} style={stagger(i)} />
+        ))}
+        {/* Only a day with no transit, Moon phase or note is a quiet day */}
+        {!ts.length && !entry?.lunation && !entry?.note && (
           <p className="rounded-lg border border-dashed border-line p-8 text-center italic text-muted">{t.calendar.quietDay}</p>
         )}
       </div>

@@ -51,7 +51,7 @@ The Moon is drawn for the **southern hemisphere** by default (waxing crescent li
 - `.portal` becomes a semicircle only when the element is taller than half its width. For wide, short elements (tabs) use `.portal-wide`, a half ellipse that never leaves a flat segment on top.
 - Radii: 6 / 12 / 20 / arch. Buttons are pills.
 - **Continuity:** an arch always grows out of a line, with no closing border and no second frame. Active tab = an arch with no bottom border, rising from the baseline. Keyboard focus recolors the stroke itself to cobalt.
-- **Content respects the arch:** inside a semicircle, content is centered (like the hero). Nothing left-aligned touches the curve, and rectangular blocks start only where the arch ends (in the drawer: the header is exactly one radius tall and the close button sits at the apex).
+- **Content respects the arch:** inside a semicircle, content is centered (like the hero). Nothing left-aligned touches the curve, and rectangular blocks start only where the arch ends (for example the hero portal).
 - Corner rays (`CornerRays`) and the star field (`StarField`) appear only in featured areas.
 
 ## Motion
@@ -63,13 +63,15 @@ Reuse before you build. Before writing new markup, check whether one of these al
 - `src/components/ornaments`: vector ornaments and `StarField`.
 - `src/components/ui`:
   - `Button` (variants primary, ink, outline, ghost; `asChild` for links).
-  - `Field` wraps any control with a label, hint and error. Controls: `Input` (with `leadingIcon`), `DateInput`, `TimeInput`, `Select`, `Textarea`, `Choice`, and `CityAutocomplete`, which is built on `Input`.
-  - `OracleCard` (tones paper and ink, optional corner rays), `Portal` (optional `stars`), `SectionTitle`.
-  - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Drawer`, `ThemeToggle`, `LocaleSwitcher`.
+  - `Field` wraps any control with a label, hint and error. Controls: `Input` (with `leadingIcon`), `DateInput`, `TimeInput`, `Textarea`, `Choice` (option cards with a short explanation each), and `CityAutocomplete`, which is built on `Input`.
+  - `OracleCard` (tones paper and ink, optional corner rays), `Portal` (optional `stars`), `ArchMedallion` (small arched glyph tile), `SectionTitle`.
+  - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Modal` (bottom sheet on mobile; from md up a centered window, up to 600px wide, with a semicircular top), `ThemeToggle`, `LocaleSwitcher`.
+- `src/components/app`: `AppHeader`, `Notice` (info, warning), `EmptyState`, `PageSkeleton`.
+- `src/components/people`: `PersonForm` (create and edit), `PersonCard`.
 - `src/components/astro`:
   - Glyphs: `PlanetGlyph`, `SignGlyph`, `AspectGlyph`, `TransitFormula`.
   - Moon: `MoonPhase`, `LunationChip`, `EclipseMarker`.
-  - Readings: `TransitCard`, `TransitCardCompact`, `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard`.
+  - Readings: `TransitCard`, `TransitCardCompact`, `TransitList` (compact cards that open the full reading), `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard` (year, month, week).
   - Calendar: `CalendarExplorer`, built from `YearTimeline`, `MonthGrid`, `WeekList` and `DayDetail`.
   - Chart: `ChartWheel`, `PositionsTable`.
 

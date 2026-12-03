@@ -9,7 +9,7 @@ import type { Nature, PlanetId } from "@/lib/astro/symbols";
 import { fmtRange, fmtShort } from "@/lib/format";
 import { NatureBadge } from "@/components/ui/badge";
 import { NATURE_STYLES } from "@/lib/nature-styles";
-import { OracleCard, Portal } from "@/components/ui/card";
+import { ArchMedallion, OracleCard, Portal } from "@/components/ui/card";
 import { Comet, Constellation, Crystal, Eye, Key, Sparkle, r3 } from "@/components/ornaments/ornaments";
 import { PlanetGlyph, TransitFormula } from "./glyphs";
 import { stagger } from "@/lib/motion";
@@ -39,19 +39,13 @@ export function IntensityMeter({
 
 /* ---------------- Medallion: the transiting planet inside a tinted arch ---------------- */
 
-const MEDALLION_SIZES = {
-  sm: { box: "h-[52px] w-11 pt-1.5", glyph: "text-[1.45rem]" },
-  md: { box: "h-[68px] w-14 pt-2", glyph: "text-[1.9rem]" },
-} as const;
-
 /** Arch tinted by the transit's nature. Decorative: the card title already names the planet. */
-export function TransitMedallion({ planet, nature, size = "md" }: { planet: PlanetId; nature: Nature; size?: keyof typeof MEDALLION_SIZES }) {
-  const s = MEDALLION_SIZES[size];
+export function TransitMedallion({ planet, nature, size = "md" }: { planet: PlanetId; nature: Nature; size?: "sm" | "md" }) {
   return (
-    <span aria-hidden className={cn("portal relative grid shrink-0 place-items-center border", s.box, NATURE_STYLES[nature].tinted)}>
-      <PlanetGlyph id={planet} title={false} className={s.glyph} />
+    <ArchMedallion size={size} className={NATURE_STYLES[nature].tinted}>
+      <PlanetGlyph id={planet} title={false} />
       {size === "md" && <Sparkle size={9} className="absolute right-1.5 top-4 animate-twinkle" />}
-    </span>
+    </ArchMedallion>
   );
 }
 
@@ -144,7 +138,17 @@ export function TransitCard({ t: transit, className, style }: { t: TransitReadin
         </div>
       </div>
 
-      <p className="mt-3 text-sm tabular-nums text-muted">
+      <TransitDetails t={transit} className="mt-3" />
+    </OracleCard>
+  );
+}
+
+/** The body of a reading: period, summary, the four reading blocks and the cycle. Shared by the card and the modal. */
+export function TransitDetails({ t: transit, className }: { t: TransitReading; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <div className={className}>
+      <p className="text-sm tabular-nums text-muted">
         {t.reading.periodLine(
           fmtRange(t, transit.start, transit.end),
           transit.exact.map((d) => fmtShort(t, d)).join(", "),
@@ -167,7 +171,7 @@ export function TransitCard({ t: transit, className, style }: { t: TransitReadin
           <CycleTimeline hits={transit.connections} nature={transit.nature} />
         </div>
       )}
-    </OracleCard>
+    </div>
   );
 }
 
@@ -248,14 +252,14 @@ export function TransitCardCompact({
 
 /* ---------------- Period summary (month / week) inside a portal ---------------- */
 
-export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "month" | "week" }) {
+export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "year" | "month" | "week" }) {
   const { t } = useI18n();
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(260px,320px)_1fr] lg:items-start">
       <div className="relative mx-auto w-full max-w-[340px] text-primary">
         <Portal stars={{ count: 12 }} innerClassName="flex min-h-[380px] flex-col items-center justify-center gap-3">
           <Eye size={30} className="text-ornament" />
-          <p className="eyebrow text-muted">{level === "month" ? t.summary.month : t.summary.week}</p>
+          <p className="eyebrow text-muted">{t.summary[level]}</p>
           <h3 className="display text-2xl text-ink">{s.title}</h3>
           <p className="font-serif text-xl italic text-primary">{s.theme}</p>
         </Portal>

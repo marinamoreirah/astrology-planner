@@ -1,4 +1,4 @@
-import type { City } from "@/components/ui/city-autocomplete";
+import type { City, Person } from "@/lib/people/types";
 import type { Locale } from "@/i18n/config";
 import type { DayEntry, Lunation, NatalChartView, PeriodSummary, TransitReading } from "@/lib/astro/types";
 import { sampleCopyEn } from "./copy.en";
@@ -11,6 +11,9 @@ import { sampleCopyPtBR } from "./copy.pt-BR";
  */
 
 /* ---------------- Locale-independent structure ---------------- */
+
+export const SAMPLE_PERSON_ID = "sample";
+export const SAMPLE_YEAR = 2027;
 
 export const SAMPLE_CITIES: City[] = [
   { name: "São Paulo", region: "SP", country: "BR", lat: -23.55, lon: -46.63, tz: "America/Sao_Paulo" },
@@ -158,6 +161,9 @@ export type TransitCopy = Pick<TransitReading, "title" | "summary" | "positives"
 
 export type SampleCopy = {
   chartName: string;
+  /** The sample person's own words about the year. */
+  goals: string;
+  yearSummary: PeriodSummary;
   transits: Record<SampleTransitId, TransitCopy>;
   /** Keyed by lunation date. */
   lunationTouches: Record<string, string>;
@@ -191,12 +197,26 @@ export function getSampleData(locale: Locale) {
     note: hasNote ? copy.dayNotes[d.date] : undefined,
   }));
 
+  const person: Person = {
+    id: SAMPLE_PERSON_ID,
+    name: "Sam",
+    birthDate: "1990-08-06",
+    birthTime: "14:35",
+    timePrecision: "exact",
+    city: SAMPLE_CITIES[0],
+    houseSystem: "placidus",
+    goals: copy.goals,
+    planYears: [2027],
+  };
+
   return {
+    person,
     chart: { name: copy.chartName, ...CHART } satisfies NatalChartView,
     cities: SAMPLE_CITIES,
     transits,
     byId: Object.fromEntries(transits.map((t) => [t.id, t])) as Record<SampleTransitId, TransitReading>,
     days,
+    yearSummary: copy.yearSummary,
     monthSummary: copy.monthSummary,
     weekSummary: copy.weekSummary,
     weekStart: "2027-08-15",

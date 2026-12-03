@@ -8,3 +8,4 @@ Short records of decisions that shape the project. Add a new numbered file when 
 | [0002](0002-ephemeris-astronomy-engine.md) | `astronomy-engine` for ephemerides | Accepted |
 | [0003](0003-llm-provider-agnostic.md) | Bring your own LLM: Anthropic or OpenAI | Accepted |
 | [0004](0004-i18n-locale-routing.md) | Locale route segment with typed dictionaries | Accepted |
+| [0005](0005-reading-language-per-plan.md) | The language of the readings belongs to the plan | Accepted |

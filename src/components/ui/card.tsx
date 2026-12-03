@@ -75,6 +75,28 @@ export function Portal({
   );
 }
 
+const ARCH_SIZES = {
+  sm: "h-[52px] w-11 pt-1.5 text-[1.45rem]",
+  md: "h-[68px] w-14 pt-2 text-[1.9rem]",
+} as const;
+
+/** Small arched tile that holds one glyph: the planet of a transit, the Sun sign of a person. Decorative. */
+export function ArchMedallion({
+  children,
+  size = "md",
+  className,
+}: {
+  children: ReactNode;
+  size?: keyof typeof ARCH_SIZES;
+  className?: string;
+}) {
+  return (
+    <span aria-hidden className={cn("portal relative grid shrink-0 place-items-center border", ARCH_SIZES[size], className)}>
+      {children}
+    </span>
+  );
+}
+
 /** Section header: spaced label + display title. */
 export function SectionTitle({
   eyebrow,

@@ -1,0 +1,70 @@
+"use client";
+
+import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { useI18n } from "@/i18n/provider";
+import type { TransitReading } from "@/lib/astro/types";
+import { stagger } from "@/lib/motion";
+import { Modal } from "@/components/ui/overlays";
+import { NatureBadge } from "@/components/ui/badge";
+import { IntensityMeter, TransitCardCompact, TransitDetails } from "./reading";
+
+/** Compact transit cards; each one opens its full reading in a modal. */
+export function TransitList({ transits, year }: { transits: TransitReading[]; year?: number }) {
+  // The selected transit stays set after closing, so the modal can animate out with its content
+  const [selected, setSelected] = useState<TransitReading | null>(null);
+  const [open, setOpen] = useState(false);
+  const openedFrom = useRef<HTMLElement | null>(null);
+  return (
+    <>
+      <div className="space-y-3">
+        {transits.map((tr, i) => (
+          <TransitCardCompact
+            key={tr.id}
+            t={tr}
+            year={year}
+            style={stagger(i)}
+            onOpen={() => {
+              openedFrom.current = document.activeElement as HTMLElement | null;
+              setSelected(tr);
+              setOpen(true);
+            }}
+          />
+        ))}
+      </div>
+      {selected && <TransitReadingModal transit={selected} open={open} onOpenChange={setOpen} returnFocusTo={openedFrom} />}
+    </>
+  );
+}
+
+/** The full reading of a transit in a modal: the modal header names the transit, the body is TransitDetails. */
+export function TransitReadingModal({
+  transit,
+  open,
+  onOpenChange,
+  trigger,
+  returnFocusTo,
+}: {
+  transit: TransitReading;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: ReactNode;
+  returnFocusTo?: RefObject<HTMLElement | null>;
+}) {
+  const { t } = useI18n();
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      trigger={trigger}
+      returnFocusTo={returnFocusTo}
+      eyebrow={t.reading.transitLine(t.planets[transit.transiting], transit.aspect, t.planets[transit.natal], transit.natalHouse)}
+      title={transit.title}
+    >
+      <div className="mb-5 flex items-center gap-3 md:justify-center">
+        <NatureBadge nature={transit.nature} />
+        <IntensityMeter value={transit.intensity} nature={transit.nature} />
+      </div>
+      <TransitDetails t={transit} />
+    </Modal>
+  );
+}
