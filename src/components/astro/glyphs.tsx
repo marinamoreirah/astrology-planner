@@ -13,7 +13,7 @@ import {
   type PlanetId,
   type SignId,
 } from "@/lib/astro/symbols";
-import { natureText } from "@/components/ui/badge";
+import { NATURE_STYLES } from "@/lib/nature-styles";
 
 /** Noto Sans Symbols draws glyphs small for their em box; compensate without fighting the parent size. */
 function Scaled({ children }: { children: ReactNode }) {
@@ -56,7 +56,7 @@ export function AspectGlyph({ id, className, nature }: { id: AspectId; className
   const { t } = useI18n();
   return (
     <span
-      className={cn("glyph inline-block", natureText[nature ?? ASPECTS[id].nature], className)}
+      className={cn("glyph inline-block", NATURE_STYLES[nature ?? ASPECTS[id].nature].text, className)}
       title={t.aspects[id]}
       aria-label={t.aspects[id]}
       role="img"

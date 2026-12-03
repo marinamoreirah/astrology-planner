@@ -6,7 +6,8 @@ import { cn } from "@/lib/cn";
 import { useI18n } from "@/i18n/provider";
 import type { DayEntry, PeriodSummary, TransitReading } from "@/lib/astro/types";
 import { dayOfYear, fmtDayMonthYear, fmtShort, isoOf, parseISO } from "@/lib/format";
-import { natureBg, natureText } from "@/components/ui/badge";
+import { NATURE_STYLES } from "@/lib/nature-styles";
+import { NATURES } from "@/lib/astro/symbols";
 import { Tabs, TabsContent, TabsList, TabsTrigger, Tooltip } from "@/components/ui/overlays";
 import { Portal } from "@/components/ui/card";
 import { Sparkle, StarField } from "@/components/ornaments/ornaments";
@@ -157,7 +158,7 @@ export function MonthGrid({
               )}
               <span className="flex h-1.5 gap-0.5">
                 {ts.slice(0, 3).map((tr) => (
-                  <span key={tr.id} className={cn("size-1.5 rounded-full sm:size-2", natureBg[tr.nature])} />
+                  <span key={tr.id} className={cn("size-1.5 rounded-full sm:size-2", NATURE_STYLES[tr.nature].fill)} />
                 ))}
               </span>
             </button>
@@ -192,9 +193,9 @@ function Legend() {
   const { t } = useI18n();
   return (
     <div className="hidden flex-wrap items-center gap-3 sm:flex">
-      {(["favorable", "tense", "mixed", "eclipse"] as const).map((n) => (
+      {NATURES.map((n) => (
         <span key={n} className="eyebrow flex items-center gap-1.5 text-[0.58rem] text-muted">
-          <span className={cn("size-1.5 rounded-full", natureBg[n])} />
+          <span className={cn("size-1.5 rounded-full", NATURE_STYLES[n].fill)} />
           {t.nature[n]}
         </span>
       ))}
@@ -378,10 +379,7 @@ export function YearTimeline({
                 <div
                   className={cn(
                     "absolute inset-y-0 flex items-center gap-2 overflow-hidden rounded-full border px-3",
-                    tr.nature === "favorable" && "border-favorable/60 bg-favorable/15",
-                    tr.nature === "tense" && "border-tense/60 bg-tense/15",
-                    tr.nature === "mixed" && "border-mixed/60 bg-mixed/15",
-                    tr.nature === "eclipse" && "border-eclipse/60 bg-eclipse/15",
+                    NATURE_STYLES[tr.nature].band,
                     // Bands that continue past the year are cut flat on that side
                     parseISO(tr.start).y < year && "rounded-l-none border-l-0",
                     parseISO(tr.end).y > year && "rounded-r-none border-r-0",
@@ -396,7 +394,7 @@ export function YearTimeline({
                   .filter((d) => parseISO(d).y === year)
                   .map((d) => (
                     <Tooltip key={d} content={t.calendar.exactTooltip(fmtShort(t, d, true))}>
-                      <span className={cn("absolute -top-1.5 -translate-x-1/2", natureText[tr.nature])} style={{ left: `${pos(d)}%` }}>
+                      <span className={cn("absolute -top-1.5 -translate-x-1/2", NATURE_STYLES[tr.nature].text)} style={{ left: `${pos(d)}%` }}>
                         <Sparkle size={13} className="animate-twinkle" />
                       </span>
                     </Tooltip>

@@ -7,18 +7,11 @@ import { useI18n } from "@/i18n/provider";
 import type { CycleHit, PeriodSummary, TransitReading } from "@/lib/astro/types";
 import type { Nature } from "@/lib/astro/symbols";
 import { fmtRange, fmtShort } from "@/lib/format";
-import { NatureBadge, natureBg, natureText } from "@/components/ui/badge";
+import { NatureBadge } from "@/components/ui/badge";
+import { NATURE_STYLES } from "@/lib/nature-styles";
 import { OracleCard, Portal } from "@/components/ui/card";
 import { Comet, Constellation, Crystal, Eye, Key, Sparkle, StarField, r3 } from "@/components/ornaments/ornaments";
 import { PlanetGlyph, TransitFormula } from "./glyphs";
-
-// Arch medallion tinted by the transit's nature. Text inside uses the "-ink" tone.
-const natureMedal: Record<Nature, string> = {
-  favorable: "border-favorable/50 bg-favorable-soft text-favorable-ink",
-  tense: "border-tense/50 bg-tense-soft text-tense-ink",
-  mixed: "border-mixed/50 bg-mixed-soft text-mixed-ink",
-  eclipse: "border-eclipse/50 bg-eclipse-soft text-eclipse-ink",
-};
 
 /* ---------------- Intensity: five sparkles ---------------- */
 
@@ -35,7 +28,7 @@ export function IntensityMeter({
 }) {
   const { t } = useI18n();
   return (
-    <span className={cn("inline-flex items-center gap-0.5", natureText[nature], className)} aria-label={t.reading.intensity(value)} role="img">
+    <span className={cn("inline-flex items-center gap-0.5", NATURE_STYLES[nature].text, className)} aria-label={t.reading.intensity(value)} role="img">
       {Array.from({ length: 5 }).map((_, i) => (
         <Sparkle key={i} size={size} className={cn("transition-opacity", i < value ? "opacity-100" : "opacity-20")} />
       ))}
@@ -61,7 +54,7 @@ export function CycleTimeline({ hits, nature = "mixed", className }: { hits: Cyc
             className={cn(
               "relative z-10 grid size-[19px] place-items-center rounded-full border",
               h.status === "past" && "border-line-strong/60 bg-bg",
-              h.status === "current" && cn("animate-pulse-ring border-transparent text-bg", natureBg[nature]),
+              h.status === "current" && cn("animate-pulse-ring border-transparent text-bg", NATURE_STYLES[nature].fill),
               h.status === "future" && "border-dashed border-line-strong/60 bg-bg",
             )}
           >
@@ -120,7 +113,7 @@ export function TransitCard({
     <OracleCard className={cn("animate-rise", className)} style={style} pad="md">
       <div className="flex flex-col-reverse items-start justify-between gap-3 sm:flex-row">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span className={cn("portal relative grid h-[68px] w-14 shrink-0 place-items-center border pt-2", natureMedal[transit.nature])}>
+          <span className={cn("portal relative grid h-[68px] w-14 shrink-0 place-items-center border pt-2", NATURE_STYLES[transit.nature].tinted)}>
             <PlanetGlyph id={transit.transiting} className="text-[1.9rem]" />
             <Sparkle size={9} className="absolute right-1.5 top-4 animate-twinkle" />
           </span>
@@ -221,7 +214,7 @@ export function TransitCardCompact({
       <div className="flex items-center gap-4">
         {/* Weight in one block: medallion color = nature, sparkles = intensity */}
         <div className="flex shrink-0 flex-col items-center gap-1.5">
-          <span className={cn("portal grid h-[52px] w-11 place-items-center border pt-1.5", natureMedal[transit.nature])} aria-hidden>
+          <span className={cn("portal grid h-[52px] w-11 place-items-center border pt-1.5", NATURE_STYLES[transit.nature].tinted)} aria-hidden>
             <PlanetGlyph id={transit.transiting} title={false} className="text-[1.45rem]" />
           </span>
           <IntensityMeter value={transit.intensity} nature={transit.nature} size={8} className="gap-px" />
@@ -271,7 +264,7 @@ export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "mont
         <ul className="mt-2 divide-y divide-dashed divide-line">
           {s.keyDates.map((k) => (
             <li key={k.date + k.label} className="flex items-center gap-3 py-2">
-              <span className={cn("size-2 shrink-0 rounded-full", natureBg[k.nature])} />
+              <span className={cn("size-2 shrink-0 rounded-full", NATURE_STYLES[k.nature].fill)} />
               <span className="eyebrow w-14 shrink-0 text-[0.64rem] tabular-nums">{fmtShort(t, k.date)}</span>
               <span className="leading-snug">{k.label}</span>
             </li>

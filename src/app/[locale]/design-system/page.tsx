@@ -30,6 +30,7 @@ import { PositionsTable } from "@/components/astro/positions-table";
 import { CalendarExplorer } from "@/components/astro/calendar";
 import { ASPECT_IDS, PLANET_IDS, SIGNS, SIGN_ORDER } from "@/lib/astro/symbols";
 import { getSampleData, type SampleData } from "@/lib/mock/sample-data";
+import { NATURE_STYLES } from "@/lib/nature-styles";
 import { BirthFormDemo, CompactListDemo, OverlaysDemo } from "./demos";
 
 /*
@@ -281,7 +282,7 @@ function Colors() {
               ["eclipse", "Amethyst", "Eclipses and nodes: turning points in a cycle."],
             ] as const
           ).map(([n, name, d]) => (
-            <OracleCard key={n} pad="sm" frame={false} className={`bg-${n}-soft`}>
+            <OracleCard key={n} pad="sm" frame={false} className={NATURE_STYLES[n].tinted}>
               <NatureBadge nature={n} />
               <p className="display mt-3 text-sm">{name}</p>
               <p className="text-sm text-ink/85">{d}</p>
