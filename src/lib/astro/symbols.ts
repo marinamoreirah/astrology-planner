@@ -59,6 +59,12 @@ export const SIGN_ORDER: SignId[] = [
   "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
 ];
 
+/** Traditional rulers, the ones annual profections use. Outer planets co-rule in modern practice but do not rule a year. */
+export const SIGN_RULER: Record<SignId, PlanetId> = {
+  aries: "mars", taurus: "venus", gemini: "mercury", cancer: "moon", leo: "sun", virgo: "mercury",
+  libra: "venus", scorpio: "mars", sagittarius: "jupiter", capricorn: "saturn", aquarius: "saturn", pisces: "jupiter",
+};
+
 export const ASPECTS: Record<AspectId, { glyph: string; angle: number; nature: Nature }> = {
   conjunction: { glyph: "☌", angle: 0, nature: "mixed" },
   opposition: { glyph: "☍", angle: 180, nature: "tense" },

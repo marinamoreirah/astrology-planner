@@ -1,5 +1,5 @@
 import { ASPECTS, type AspectId, type PlanetId } from "./symbols";
-import { crossings, dayOf, track, windows, type Track } from "./search";
+import { arc, crossings, dayOf, track, windows, type Track } from "./search";
 
 /*
  * Transits to a natal chart. A cycle groups every pass of one transiting point over one natal point
@@ -15,6 +15,12 @@ const TRANSIT_ASPECTS: AspectId[] = ["conjunction", "sextile", "square", "trine"
 
 /** Orb in degrees: how close the transiting point must be for the transit to count as active. */
 const ORB: Record<TransitingId, number> = { mars: 1, jupiter: 2, saturn: 2, uranus: 2, neptune: 2, pluto: 2, northNode: 2 };
+/** The angles are the most sensitive points of a chart, so transits to them start one degree earlier. */
+const ANGLES: PlanetId[] = ["asc", "mc"];
+const ANGLE_ORB_BONUS = 1;
+
+/** Orb for a transit from `transiting` to the natal point `natal`. */
+export const orbFor = (transiting: TransitingId, natal: PlanetId) => ORB[transiting] + (ANGLES.includes(natal) ? ANGLE_ORB_BONUS : 0);
 
 /**
  * Passes closer together than this many days belong to the same cycle. It spans one retrograde loop:
@@ -27,6 +33,10 @@ export type TransitCycle = {
   transiting: TransitingId;
   aspect: AspectId;
   natal: PlanetId;
+  /** The degree the transiting point aspects: the natal longitude plus or minus the aspect angle. */
+  target: number;
+  /** Closest approach to the exact aspect, in degrees (0 when it perfects). */
+  closest: number;
   /** First and last day within orb (UTC). */
   start: Date;
   end: Date;
@@ -34,7 +44,11 @@ export type TransitCycle = {
   exact: Date[];
 };
 
-/** Every transit cycle to the given natal points between `start` and `end`, in order of first contact. */
+/**
+ * Every transit cycle to the given natal points between `start` and `end`, in order of first contact.
+ * A cycle that runs past either end is cut there, so search a window wider than the period shown
+ * (the forecast uses 2024–2028 to show 2027) or passes outside it will be missing.
+ */
 export function transits(natal: { id: PlanetId; longitude: number }[], start: Date, end: Date): TransitCycle[] {
   const cycles = TRANSITING.flatMap((id) => {
     const t = track(id, start, end);
@@ -49,17 +63,21 @@ function cyclesFor(t: Track, transiting: TransitingId, point: { id: PlanetId; lo
   const targets = angle === 0 || angle === 180 ? [point.longitude + angle] : [point.longitude + angle, point.longitude - angle];
   return targets.flatMap((target) => {
     const hits = crossings(t, target);
-    return mergeWindows(windows(t, target, ORB[transiting]), CYCLE_GAP_DAYS[transiting]).map(([first, last]) => {
+    return mergeWindows(windows(t, target, orbFor(transiting, point.id)), CYCLE_GAP_DAYS[transiting]).map(([first, last]) => {
       const from = dayOf(t, first - 1).getTime();
       const to = dayOf(t, last + 1).getTime();
+      const exact = hits.filter((d) => d.getTime() >= from && d.getTime() <= to);
+      const closest = exact.length ? 0 : Math.min(...t.longitudes.slice(first, last + 1).map((lon) => Math.abs(arc(lon, target))));
       return {
         id: `${transiting}-${aspect}-${point.id}-${dayOf(t, first).toISOString().slice(0, 10)}`,
         transiting,
         aspect,
         natal: point.id,
+        target: ((target % 360) + 360) % 360,
+        closest,
         start: dayOf(t, first),
         end: dayOf(t, last),
-        exact: hits.filter((d) => d.getTime() >= from && d.getTime() <= to),
+        exact,
       };
     });
   });

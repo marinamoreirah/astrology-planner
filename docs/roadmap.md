@@ -22,7 +22,7 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - ✅ Transit search with exact times and multiple passes, stations, ingresses (`lib/astro/search.ts`, `transits.ts`, `sky.ts`).
 - ✅ Lunations and eclipses (checked against NASA tables, e.g. the total solar eclipse of 2027-08-02) (`lib/astro/lunations.ts`).
 - Secondary progressions, solar return, annual profection.
-- Scoring and cycle linking (2024–2028 window).
+- ✅ Scoring and cycle linking (2024–2028 window), grounded in [research/transit-scoring.md](research/transit-scoring.md) (`lib/forecast/scoring.ts`, `cycles.ts`).
 - Year view and calendar fed by real data, before any LLM text.
 
 ## Milestone 3: interpretation

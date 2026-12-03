@@ -58,7 +58,8 @@ src/
   lib/db/                SQLite connection and migrations (better-sqlite3)
   lib/people/            Person types, validation, repository and server actions
   lib/places/            Offline city search over src/data/cities.json
-  lib/astro/             Engine (time, ephemeris, houses, aspects, natal) and astrological vocabulary
+  lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
+  lib/forecast/          Scoring and cycle links; weights explained in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
 scripts/                 setup, doctor, voice-check, build-cities (regenerates the GeoNames extract)
