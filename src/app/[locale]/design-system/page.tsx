@@ -85,7 +85,7 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
         <Typography />
         <Iconography />
         <ShapesMotion />
-        <Primitives />
+        <Primitives sample={sample} />
         <AstroComponents sample={sample} />
         <Section
           id="calendar"
@@ -520,7 +520,7 @@ function ShapesMotion() {
 
 /* ================= 06 PRIMITIVES ================= */
 
-function Primitives() {
+function Primitives({ sample }: { sample: SampleData }) {
   return (
     <Section id="primitives" eyebrow="06 · Primitives" title="Building blocks">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
@@ -554,12 +554,12 @@ function Primitives() {
             </div>
           </Sub>
           <Sub title="Tabs, tooltip and sheet">
-            <OverlaysDemo />
+            <OverlaysDemo sample={sample} />
           </Sub>
         </div>
         <Sub title="Birth details form">
           <OracleCard pad="lg">
-            <BirthFormDemo />
+            <BirthFormDemo cities={sample.cities} />
           </OracleCard>
         </Sub>
       </div>
@@ -583,7 +583,7 @@ function AstroComponents({ sample }: { sample: SampleData }) {
         </Sub>
         <div className="space-y-10">
           <Sub title="Transit card (compact)">
-            <CompactListDemo />
+            <CompactListDemo sample={sample} />
             <p className="mt-3 text-sm italic text-muted">
               Used in lists and summaries. It shows the title, the date and the intensity, and opens the full reading on tap.
             </p>

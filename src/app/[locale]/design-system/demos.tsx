@@ -9,13 +9,12 @@ import { Sparkle } from "@/components/ornaments/ornaments";
 import { TransitCard, TransitCardCompact } from "@/components/astro/reading";
 import { useI18n } from "@/i18n/provider";
 import { fmtLong, fmtShort } from "@/lib/format";
-import { getSampleData } from "@/lib/mock/sample-data";
+import type { SampleData } from "@/lib/mock/sample-data";
 
 type Precision = "exact" | "approximate" | "unknown";
 
-export function BirthFormDemo() {
-  const { t, locale } = useI18n();
-  const { cities } = getSampleData(locale);
+export function BirthFormDemo({ cities }: { cities: SampleData["cities"] }) {
+  const { t } = useI18n();
   const [city, setCity] = useState<City | null>(null);
   const [precision, setPrecision] = useState<Precision>("exact");
   return (
@@ -66,9 +65,8 @@ export function BirthFormDemo() {
   );
 }
 
-export function OverlaysDemo() {
-  const { t, locale } = useI18n();
-  const sample = getSampleData(locale);
+export function OverlaysDemo({ sample }: { sample: SampleData }) {
+  const { t } = useI18n();
   const eclipse = sample.byId["eclipse-aug"];
   const jupiter = sample.byId["jup-sun"];
   const [open, setOpen] = useState(false);
@@ -114,9 +112,8 @@ export function OverlaysDemo() {
 }
 
 /** List of compact cards; each one opens the full reading in a sheet. */
-export function CompactListDemo() {
-  const { t, locale } = useI18n();
-  const sample = getSampleData(locale);
+export function CompactListDemo({ sample }: { sample: SampleData }) {
+  const { t } = useI18n();
   const [openId, setOpenId] = useState<string | null>(null);
   const items = [sample.byId["pluto-mars"], sample.byId["ura-mer"], sample.byId["sat-sun"]];
   const current = sample.transits.find((tr) => tr.id === openId);
