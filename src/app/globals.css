@@ -103,7 +103,7 @@
   /* Shadows: only the colors change between modes */
   --shadow-edge: light-dark(color-mix(in oklab, var(--brand-night) 10%, transparent), color-mix(in oklab, black 30%, transparent));
   --shadow-drop: light-dark(color-mix(in oklab, var(--brand-night) 45%, transparent), color-mix(in oklab, black 80%, transparent));
-  --shadow-card: 0 1px 0 var(--shadow-edge), 0 12px 32px -18px var(--shadow-drop);
+  --card-shadow: 0 1px 0 var(--shadow-edge), 0 12px 32px -18px var(--shadow-drop);
   --card-drop: light-dark(color-mix(in oklab, var(--brand-night) 10%, transparent), color-mix(in oklab, black 35%, transparent));
 }
 
@@ -153,11 +153,10 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
-  --radius-portal: 999px;
 
-  --shadow-card: var(--shadow-card);
+  --shadow-card: var(--card-shadow);
 
-  --ease-celeste: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ------------------------------------------------------------------
@@ -172,7 +171,7 @@ body {
   font-family: var(--font-serif);
   font-size: 1.0625rem;
   line-height: 1.55;
-  transition: background-color 0.4s var(--ease-celeste), color 0.4s var(--ease-celeste);
+  transition: background-color 0.4s var(--ease-gentle), color 0.4s var(--ease-gentle);
 }
 ::selection {
   background: var(--sky-soft);
@@ -295,18 +294,18 @@ body {
   transform-origin: center;
 }
 @utility animate-rise {
-  animation: rise 0.7s var(--ease-celeste) both;
+  animation: rise 0.7s var(--ease-gentle) both;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
 @utility animate-portal {
-  animation: portal-open 0.9s var(--ease-celeste) both;
+  animation: portal-open 0.9s var(--ease-gentle) both;
 }
 @utility animate-float {
   animation: float 5s ease-in-out infinite;
 }
 @utility animate-draw {
   stroke-dasharray: var(--len, 400);
-  animation: draw 1.6s var(--ease-celeste) both;
+  animation: draw 1.6s var(--ease-gentle) both;
 }
 @utility animate-pulse-ring {
   animation: pulse-ring 1.8s ease-out infinite;

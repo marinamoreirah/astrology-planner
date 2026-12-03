@@ -7,15 +7,15 @@ export const buttonVariants = cva(
   [
     "group relative inline-flex items-center justify-center gap-2 rounded-full",
     "font-display font-semibold uppercase tracking-[0.16em] whitespace-nowrap",
-    "transition-[transform,background-color,color,box-shadow] duration-300 ease-[var(--ease-celeste)]",
+    "transition-[transform,background-color,color,box-shadow] duration-300 ease-gentle",
     "hover:-translate-y-0.5 active:translate-y-0 disabled:pointer-events-none disabled:opacity-45",
     "[&_svg]:transition-transform [&_svg]:duration-500 hover:[&_svg]:rotate-45",
   ],
   {
     variants: {
       variant: {
-        primary: "bg-primary text-on-primary shadow-[var(--shadow-card)] hover:shadow-[0_8px_22px_-10px_var(--primary)]",
-        ink: "bg-surface-ink text-on-surface-ink hover:shadow-[var(--shadow-card)]",
+        primary: "bg-primary text-on-primary shadow-card hover:shadow-[0_8px_22px_-10px_var(--primary)]",
+        ink: "bg-surface-ink text-on-surface-ink hover:shadow-card",
         outline:
           "border border-line-strong text-ink outline outline-1 outline-offset-[3px] outline-line hover:bg-surface",
         ghost: "text-ink hover:bg-sky-soft/40",

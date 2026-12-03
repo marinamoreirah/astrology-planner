@@ -78,13 +78,13 @@ export function CityAutocomplete({
             pick(results[active]);
           }
         }}
-        className="h-12 w-full rounded-[var(--radius-md)] border border-line bg-surface pl-10 pr-4 font-serif text-[1.05rem] text-ink placeholder:text-faint focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_22%,transparent)] focus:outline-none"
+        className="h-12 w-full rounded-md border border-line bg-surface pl-10 pr-4 font-serif text-[1.05rem] text-ink placeholder:text-faint focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_22%,transparent)] focus:outline-none"
       />
       {open && results.length > 0 && (
         <ul
           id={`${inputId}-list`}
           role="listbox"
-          className="absolute z-30 mt-2 w-full overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface py-1 shadow-[var(--shadow-card)] animate-rise"
+          className="absolute z-30 mt-2 w-full overflow-hidden rounded-md border border-line bg-surface py-1 shadow-card animate-rise"
         >
           {results.map((c, i) => (
             <li

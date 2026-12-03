@@ -399,7 +399,7 @@ function Iconography() {
           {Object.entries(ORNAMENTS).map(([name, Icon], i) => (
             <div
               key={name}
-              className="flex flex-col items-center gap-2 rounded-[var(--radius-md)] border border-line bg-surface py-5 text-primary transition-transform duration-500 hover:-translate-y-1 animate-rise"
+              className="flex flex-col items-center gap-2 rounded-md border border-line bg-surface py-5 text-primary transition-transform duration-500 hover:-translate-y-1 animate-rise"
               style={stagger(i)}
             >
               <Icon size={28} />
@@ -421,7 +421,7 @@ function Iconography() {
       <Sub title="Planets and points" className="mt-12">
         <div className="flex flex-wrap gap-2">
           {PLANET_IDS.map((p) => (
-            <span key={p} className="flex min-w-24 flex-col items-center gap-1 rounded-b-[var(--radius-md)] rounded-t-full border border-line bg-surface px-3 pb-2 pt-4">
+            <span key={p} className="flex min-w-24 flex-col items-center gap-1 rounded-b-md rounded-t-full border border-line bg-surface px-3 pb-2 pt-4">
               <PlanetGlyph id={p} className="text-2xl" />
             </span>
           ))}
@@ -432,7 +432,7 @@ function Iconography() {
         <Sub title="Signs">
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
             {SIGN_ORDER.map((s) => (
-              <span key={s} className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-line bg-surface py-3">
+              <span key={s} className="flex flex-col items-center gap-1 rounded-md border border-line bg-surface py-3">
                 <SignGlyph id={s} colored className="text-2xl" />
               </span>
             ))}
@@ -441,7 +441,7 @@ function Iconography() {
         <Sub title="Aspects">
           <div className="grid grid-cols-3 gap-2">
             {ASPECT_IDS.map((a) => (
-              <span key={a} className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-line bg-surface py-3">
+              <span key={a} className="flex flex-col items-center gap-1 rounded-md border border-line bg-surface py-3">
                 <AspectGlyph id={a} className="text-2xl" />
               </span>
             ))}
@@ -491,7 +491,7 @@ function ShapesMotion() {
           <p className="mt-2 text-sm italic text-muted">Arch with a double hairline. It opens from the bottom up on entry.</p>
         </div>
         <div>
-          <div className="relative h-56 overflow-hidden rounded-[var(--radius-lg)] bg-surface-ink text-ornament">
+          <div className="relative h-56 overflow-hidden rounded-lg bg-surface-ink text-ornament">
             <StarField count={18} seed={11} />
             <CornerRays size={90} className="absolute left-0 top-0 opacity-60" />
             <Crescent size={48} className="absolute bottom-6 right-6 animate-float" />

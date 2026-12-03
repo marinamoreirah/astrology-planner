@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-[var(--radius-md)] border border-line bg-surface px-4 text-ink placeholder:text-faint " +
+  "w-full rounded-md border border-line bg-surface px-4 text-ink placeholder:text-faint " +
   "font-serif text-[1.05rem] transition-[border-color,box-shadow] duration-200 " +
   "hover:border-line-strong/60 focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_22%,transparent)] " +
   "aria-[invalid=true]:border-tense disabled:opacity-50";
@@ -87,7 +87,7 @@ export function Choice<T extends string>({
           <label
             key={o.value}
             className={cn(
-              "cursor-pointer rounded-[var(--radius-md)] border px-4 py-3 transition-colors duration-200",
+              "cursor-pointer rounded-md border px-4 py-3 transition-colors duration-200",
               active ? "border-primary bg-primary/8 text-ink" : "border-line bg-surface text-muted hover:border-line-strong/60",
             )}
           >

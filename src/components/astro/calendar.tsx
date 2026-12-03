@@ -134,8 +134,8 @@ export function MonthGrid({
               onClick={() => onPick?.(iso)}
               style={stagger(i % 7)}
               className={cn(
-                "group relative flex aspect-[4/5] flex-col items-center justify-between rounded-[var(--radius-md)] border p-1 pb-1.5 text-center transition-all duration-300 sm:aspect-auto sm:h-[92px] sm:p-2",
-                "hover:-translate-y-0.5 hover:border-line-strong/50 hover:shadow-[var(--shadow-card)]",
+                "group relative flex aspect-[4/5] flex-col items-center justify-between rounded-md border p-1 pb-1.5 text-center transition-all duration-300 sm:aspect-auto sm:h-[92px] sm:p-2",
+                "hover:-translate-y-0.5 hover:border-line-strong/50 hover:shadow-card",
                 // Key days of the month get the portal arch
                 e?.highlight && "portal border-primary/70",
                 isSel ? "border-transparent bg-surface-ink text-on-surface-ink" : "border-line bg-surface",
@@ -221,7 +221,7 @@ export function WeekList({
   const s = parseISO(start);
   const days = Array.from({ length: 7 }, (_, i) => isoOf(s.y, s.m, s.d + i));
   return (
-    <ol className="divide-y divide-dashed divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
+    <ol className="divide-y divide-dashed divide-line overflow-hidden rounded-lg border border-line bg-surface">
       {days.map((iso, i) => {
         const e = byDate[iso];
         const ts = (e?.transitIds ?? []).map((id) => byId[id]).filter(Boolean);
@@ -312,7 +312,7 @@ export function DayDetail({
         {ts.length ? (
           ts.map((tr, i) => <TransitCard key={tr.id} t={tr} style={stagger(i)} />)
         ) : (
-          <p className="rounded-[var(--radius-lg)] border border-dashed border-line p-8 text-center italic text-muted">{t.calendar.quietDay}</p>
+          <p className="rounded-lg border border-dashed border-line p-8 text-center italic text-muted">{t.calendar.quietDay}</p>
         )}
       </div>
     </div>
