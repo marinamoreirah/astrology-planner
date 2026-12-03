@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { isLocale, type Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
@@ -196,6 +197,20 @@ function Sub({ title, children, className }: { title: string; children: ReactNod
   );
 }
 
+/** A list of things the app never does, crossed out. Used for the visual and the voice don'ts. */
+function DontList({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3">
+          <X aria-hidden className="mt-1 size-3.5 shrink-0" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* ================= 01 PRINCIPLES ================= */
 
 function Principles() {
@@ -224,16 +239,7 @@ function Principles() {
       </div>
       <OracleCard tone="ink" className="mt-6" rays>
         <p className="eyebrow">Never</p>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {never.map((n) => (
-            <li key={n} className="flex gap-3">
-              <span aria-hidden className="mt-1 font-display text-sm">
-                ✕
-              </span>
-              {n}
-            </li>
-          ))}
-        </ul>
+        <DontList items={never} />
       </OracleCard>
     </Section>
   );
@@ -697,16 +703,7 @@ function Voice({ locale }: { locale: Locale }) {
       </div>
       <OracleCard tone="ink" className="mt-6">
         <p className="eyebrow">Patterns the app never uses</p>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {BANNED.map((b) => (
-            <li key={b} className="flex gap-3">
-              <span aria-hidden className="mt-1 font-display text-sm">
-                ✕
-              </span>
-              {b}
-            </li>
-          ))}
-        </ul>
+        <DontList items={BANNED} />
         <p className="mt-4 text-sm italic opacity-80">Run npm run voice to scan the project copy for these patterns.</p>
       </OracleCard>
     </Section>
