@@ -547,7 +547,7 @@ function Primitives({ c, t, sample }: { c: DesignSystemContent; t: Dictionary; s
               <Field label={t.form.birthDate} htmlFor="ds-error" error={t.form.errorMessage}>
                 <Input id="ds-error" aria-invalid defaultValue="1890-02-31" />
               </Field>
-              <Notice>{t.plan.sampleNotice}</Notice>
+              <Notice>{t.plan.factsNotice}</Notice>
               <Notice tone="warning">{t.settings.llm.keyMissing}</Notice>
               <EmptyState title={t.people.empty.title} body={t.people.empty.body} />
             </div>

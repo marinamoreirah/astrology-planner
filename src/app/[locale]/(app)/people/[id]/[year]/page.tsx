@@ -35,7 +35,7 @@ async function PlanContent({ params }: { params: PageProps<"/[locale]/people/[id
         <ChevronLeft className="size-3.5" /> {t.plan.back(plan.person.name)}
       </Link>
       <SectionTitle eyebrow={plan.person.name} title={t.plan.title(plan.calendar.year)} />
-      <Notice>{t.plan.sampleNotice}</Notice>
+      <Notice>{t.plan.factsNotice}</Notice>
       <PeriodSummaryCard s={plan.summary} level="year" />
 
       <section className="space-y-4">

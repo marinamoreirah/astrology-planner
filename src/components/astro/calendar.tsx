@@ -20,14 +20,15 @@ type Zoom = "year" | "month" | "week" | "day";
 
 export type CalendarData = {
   year: number;
-  /** Month (1–12) that has detailed day data. */
+  /** Month (1–12) the calendar opens on. */
   month: number;
   transits: TransitReading[];
   days: DayEntry[];
-  monthSummary: PeriodSummary;
-  weekSummary: PeriodSummary;
-  /** ISO date of the first day of the week shown in the week view. */
-  weekStart: string;
+  /** Written summaries of one month and one week, when there are any (the LLM writes them from milestone 3). */
+  monthSummary?: PeriodSummary;
+  weekSummary?: PeriodSummary;
+  /** ISO date of the first day of the week `weekSummary` describes. */
+  weekStart?: string;
   yearBars: TransitReading[];
   eclipses: { date: string; label: string; kind: "solar" | "lunar" }[];
 };
@@ -69,12 +70,12 @@ export function CalendarExplorer({ data }: { data: CalendarData }) {
       </TabsContent>
 
       <TabsContent value="month" className="space-y-8">
-        {month === data.month && <PeriodSummaryCard s={data.monthSummary} level="month" />}
+        {data.monthSummary && month === data.month && <PeriodSummaryCard s={data.monthSummary} level="month" />}
         <MonthGrid year={data.year} month={month} byDate={byDate} byId={byId} selected={selected} onPick={(iso) => open(iso, "day")} />
       </TabsContent>
 
       <TabsContent value="week" className="space-y-8">
-        {weekStart === data.weekStart && <PeriodSummaryCard s={data.weekSummary} level="week" />}
+        {data.weekSummary && weekStart === data.weekStart && <PeriodSummaryCard s={data.weekSummary} level="week" />}
         <WeekList start={weekStart} byDate={byDate} byId={byId} onPick={(iso) => open(iso, "day")} />
       </TabsContent>
 

@@ -73,7 +73,27 @@ export const en = {
 
   plan: {
     title: (year: number) => `${year} plan`,
-    sampleNotice: "The events and readings below are still a fictional example. Real transits for this person arrive in the next slice.",
+    factsNotice: "The dates, intensities and cycles below are calculated from this chart. The written readings arrive in the next stage.",
+    /** "Saturn opposite your Sun" */
+    transitTitle: (transiting: PlanetId, aspect: AspectId, natal: PlanetId) =>
+      `${en.planets[transiting]} ${ASPECT_VERB[aspect]} your ${en.planets[natal]}`,
+    touches: (natal: PlanetId) => `On your natal ${en.planets[natal]}`,
+    links: {
+      opening: "Conjunction that opened this cycle",
+      pass: (n: number, total: number) => `Pass ${n} of ${total}`,
+      eclipse: "Eclipse on the same axis",
+      lunation: "Moon on the same degree",
+    },
+    yearTheme: (house: number, lord: PlanetId) => `House ${house} year, ruled by ${en.planets[lord]}`,
+    yearThemeNoTime: "Read from transits alone",
+    solarReturn: (date: string, sign: string, angular: PlanetId[]) =>
+      `Your solar return falls on ${date}, with ${sign} rising.${angular.length ? ` On the angles: ${new Intl.ListFormat("en").format(angular.map((p) => en.planets[p]))}.` : ""}`,
+    progressions: (items: string[]) => `Progressions active this year: ${items.join("; ")}.`,
+    noTimeBody: "Without a birth time, the profection and the solar return cannot be cast, so the year is read from the transits to your planets.",
+    station: (planet: PlanetId, kind: "retrograde" | "direct") => `${en.planets[planet]} turns ${kind}`,
+    ingress: (planet: PlanetId, sign: SignId, retrograde: boolean) =>
+      `${en.planets[planet]} ${retrograde ? "moves back into" : "enters"} ${en.signs[sign]}`,
+    eclipseLabel: (type: "solar" | "lunar", kind: string) => `${kind[0].toUpperCase()}${kind.slice(1)} ${type} eclipse`,
     keyTransits: "Key transits of the year",
     calendar: "Calendar",
     back: (name: string) => `Back to ${name}`,

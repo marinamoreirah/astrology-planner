@@ -1,4 +1,4 @@
-import type { AspectId } from "@/lib/astro/symbols";
+import type { AspectId, PlanetId } from "@/lib/astro/symbols";
 import type { Dictionary } from "./en";
 
 /** Brazilian Portuguese UI dictionary. Must match the shape of `en`. */
@@ -19,6 +19,14 @@ const ASPECT_NOUN: Record<AspectId, string> = {
   sextile: "sextil",
   quincunx: "quincúncio",
 };
+
+/** Points with a feminine name in Portuguese, which change "o seu" to "a sua" and adjective endings. */
+const FEMININE = new Set<PlanetId>(["moon", "venus"]);
+const yourPt = (id: PlanetId) => (FEMININE.has(id) ? "a sua" : "o seu");
+/** "pelo Sol", "pela Lua", "por Vênus": astrologers use the article only with the luminaries. */
+const byPt = (id: PlanetId) => (id === "sun" ? "pelo " : id === "moon" ? "pela " : "por ") + ptBR.planets[id];
+const listPt = (items: string[]) => new Intl.ListFormat("pt-BR").format(items);
+const ECLIPSE_KIND_PT: Record<string, string> = { total: "total", annular: "anular", partial: "parcial", penumbral: "penumbral" };
 
 export const ptBR: Dictionary = {
   app: {
@@ -69,7 +77,26 @@ export const ptBR: Dictionary = {
 
   plan: {
     title: (year) => `Planejamento ${year}`,
-    sampleNotice: "Os eventos e as leituras abaixo ainda são um exemplo fictício. Os trânsitos reais desta pessoa chegam na próxima fatia.",
+    factsNotice: "As datas, as intensidades e os ciclos abaixo são calculados a partir deste mapa. As leituras escritas chegam na próxima etapa.",
+    transitTitle: (transiting, aspect, natal) =>
+      `${ptBR.planets[transiting]} em ${ASPECT_NOUN[aspect]} com ${yourPt(natal)} ${ptBR.planets[natal]}`,
+    touches: (natal) => `Sobre ${yourPt(natal)} ${ptBR.planets[natal]} natal`,
+    links: {
+      opening: "Conjunção que abriu este ciclo",
+      pass: (n, total) => `Passagem ${n} de ${total}`,
+      eclipse: "Eclipse no mesmo eixo",
+      lunation: "Lua sobre o mesmo grau",
+    },
+    yearTheme: (house, lord) => `Ano de casa ${house}, regido ${byPt(lord)}`,
+    yearThemeNoTime: "Lido apenas pelos trânsitos",
+    solarReturn: (date, sign, angular) =>
+      `Sua Revolução Solar acontece em ${date}, com Ascendente em ${sign}.${angular.length ? ` Nos ângulos: ${listPt(angular.map((p) => ptBR.planets[p]))}.` : ""}`,
+    progressions: (items) => `Progressões ativas no ano: ${items.join("; ")}.`,
+    noTimeBody: "Sem a hora de nascimento, a profecção e a Revolução Solar não podem ser calculadas. O ano é lido pelos trânsitos aos seus planetas.",
+    station: (planet, kind) =>
+      `${ptBR.planets[planet]} ${kind === "retrograde" ? `fica retrógrad${FEMININE.has(planet) ? "a" : "o"}` : `volta a ficar diret${FEMININE.has(planet) ? "a" : "o"}`}`,
+    ingress: (planet, sign, retrograde) => `${ptBR.planets[planet]} ${retrograde ? "volta para" : "entra em"} ${ptBR.signs[sign]}`,
+    eclipseLabel: (type, kind) => `Eclipse ${type === "solar" ? "solar" : "lunar"} ${ECLIPSE_KIND_PT[kind] ?? kind}`,
     keyTransits: "Trânsitos-chave do ano",
     calendar: "Calendário",
     back: (name) => `Voltar para ${name}`,

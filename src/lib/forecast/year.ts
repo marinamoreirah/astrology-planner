@@ -1,0 +1,87 @@
+import type { Person } from "@/lib/people/types";
+import { natalChart } from "@/lib/astro/natal";
+import { birthInstant } from "@/lib/astro/time";
+import { lunations, type LunationEvent } from "@/lib/astro/lunations";
+import { ingresses, stations, type Ingress, type Station } from "@/lib/astro/sky";
+import { transits, type TransitCycle } from "@/lib/astro/transits";
+import { progressedAspects, profection, solarReturn, type ProgressedAspect, type Profection, type SolarReturn } from "@/lib/astro/techniques";
+import { SIGN_RULER, signOf, type PlanetId } from "@/lib/astro/symbols";
+import type { NatalChartView } from "@/lib/astro/types";
+import { linkCycles, type CycleLink } from "./cycles";
+import { intensity, scoreLunation, scoreTransit, type ScoreContext } from "./scoring";
+
+/*
+ * Everything the year holds for one person, as facts: scored transit cycles with their links, the Moons
+ * and eclipses, the sky's stations and ingresses, and the background techniques. No text: the plan page
+ * turns these facts into words, and the LLM layer will write the readings (milestone 3).
+ */
+
+/** Cycles are searched two years either side, so every pass and link of a transit active in the year is found. */
+const MARGIN_YEARS = 2;
+
+export type ScoredTransit = { cycle: TransitCycle; score: number; intensity: number; links: CycleLink[] };
+export type YearLunation = LunationEvent & { touches?: PlanetId; intensity?: number };
+
+export type YearForecast = {
+  year: number;
+  chart: NatalChartView;
+  /** In effect at mid-year; null without a birth time, since it starts from the Ascendant. */
+  profection: Profection | null;
+  /** Null without a birth time: an error of hours moves the return chart's angles completely. */
+  solarReturn: SolarReturn | null;
+  progressed: ProgressedAspect[];
+  /** Transits that perfect in the year, strongest first. */
+  transits: ScoredTransit[];
+  lunations: YearLunation[];
+  stations: Station[];
+  ingresses: Ingress[];
+};
+
+const inYear = (d: Date, year: number) => d.getUTCFullYear() === year;
+
+export function yearForecast(person: Person, year: number): YearForecast {
+  const chart = natalChart(person);
+  const birth = birthInstant(person.birthDate, person.birthTime, person.timePrecision, person.city.tz);
+  const known = person.timePrecision !== "unknown";
+  const asc = chart.points.find((p) => p.id === "asc")?.longitude;
+  const sun = chart.points.find((p) => p.id === "sun")!.longitude;
+  const midYear = new Date(Date.UTC(year, 6, 1));
+
+  const prof = known && asc !== undefined ? profection(birth, asc, midYear) : null;
+  const sr = known ? solarReturn(sun, year, person.city.lat, person.city.lon, person.houseSystem) : null;
+  const progressed = progressedAspects(birth, chart.points, midYear);
+
+  const from = new Date(Date.UTC(year - MARGIN_YEARS, 0, 1));
+  const to = new Date(Date.UTC(year + MARGIN_YEARS + 1, 0, 1));
+  const allStations = stations(from, to);
+  const allLunations = lunations(from, to);
+
+  const ctx: ScoreContext = {
+    natal: chart.points,
+    ascRuler: asc !== undefined ? SIGN_RULER[signOf(asc)] : undefined,
+    yearLord: prof?.lord,
+    emphasized: [...new Set([...(sr?.angular ?? []), ...progressed.map((p) => p.natal)])],
+    uncertain: person.timePrecision === "unknown" ? ["moon"] : person.timePrecision === "approximate" ? ["asc", "mc"] : [],
+    stations: allStations,
+  };
+
+  // A transit belongs to the year it perfects in; one that perfects only the next year belongs to that year's plan
+  const cycles = transits(chart.points, from, to).filter((c) => c.exact.some((d) => inYear(d, year)));
+  const links = linkCycles(cycles, allLunations, chart.points, birth);
+  const scored = cycles.map((cycle) => ({ cycle, score: scoreTransit(cycle, ctx), links: links.get(cycle.id) ?? [] }));
+
+  const yearLunations = allLunations.filter((l) => inYear(l.date, year)).map((l) => ({ l, hit: scoreLunation(l, ctx) }));
+  const max = Math.max(...scored.map((s) => s.score), ...yearLunations.map((y) => y.hit?.score ?? 0));
+
+  return {
+    year,
+    chart,
+    profection: prof,
+    solarReturn: sr,
+    progressed,
+    transits: scored.map((s) => ({ ...s, intensity: intensity(s.score, max) })).sort((a, b) => b.score - a.score),
+    lunations: yearLunations.map(({ l, hit }) => (hit ? { ...l, touches: hit.natal, intensity: intensity(hit.score, max) } : l)),
+    stations: allStations.filter((s) => inYear(s.date, year)),
+    ingresses: ingresses(new Date(Date.UTC(year, 0, 1)), new Date(Date.UTC(year + 1, 0, 1))),
+  };
+}

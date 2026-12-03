@@ -156,7 +156,7 @@ export function TransitDetails({ t: transit, className }: { t: TransitReading; c
         )}
       </p>
 
-      <p className="mt-4 text-[1.08rem] leading-relaxed">{transit.summary}</p>
+      {transit.summary && <p className="mt-4 text-[1.08rem] leading-relaxed">{transit.summary}</p>}
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <ReadingBlock icon={<Crystal size={15} />} title={t.reading.positives} items={transit.positives} tone="text-favorable" />
         <ReadingBlock icon={<Comet size={15} />} title={t.reading.negatives} items={transit.negatives} tone="text-tense" />
@@ -265,8 +265,8 @@ export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "year
         </Portal>
       </div>
       <OracleCard className="animate-rise">
-        <p className="text-[1.08rem] leading-relaxed">{s.body}</p>
-        <h4 className="eyebrow mt-6 text-muted">{t.summary.keyDates}</h4>
+        {s.body && <p className="mb-6 text-[1.08rem] leading-relaxed">{s.body}</p>}
+        <h4 className="eyebrow text-muted">{t.summary.keyDates}</h4>
         <ul className="mt-2 divide-y divide-dashed divide-line">
           {s.keyDates.map((k) => (
             <li key={k.date + k.label} className="flex items-center gap-3 py-2">
