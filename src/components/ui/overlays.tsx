@@ -69,8 +69,9 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
 /* ---------------- Modal ---------------- */
 /*
  * Mobile: a sheet that slides up from the bottom, header aligned left.
- * From md up: a centered window about 60% of the screen wide, shaped like an oracle card
- * (notched corners, inner hairline), with a centered header and the content scrolling inside.
+ * From md up: a centered window about 60% of the screen wide with an arched top. The arch is a half
+ * ellipse (--arch-h tall): a true semicircle would be half the window's width, too tall for a header.
+ * Content respects the arch: close button at the apex, header centered inside it, body below it.
  */
 
 export function Modal({
@@ -105,15 +106,20 @@ export function Modal({
             "fixed z-50 flex flex-col bg-bg text-ink outline-none data-[state=open]:animate-[rise_.45s_var(--ease-gentle)]",
             // Mobile: bottom sheet
             "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[32px] shadow-2xl",
-            // md and up: centered card. inset-0 + m-auto + h-fit centers it without transforms, which the animation uses
-            "md:notched md:inset-0 md:m-auto md:h-fit md:max-h-[85dvh] md:w-[60vw] md:min-w-[640px] md:max-w-[960px] md:rounded-none md:shadow-none",
+            // md and up: centered arched window. inset-0 + m-auto + h-fit centers it without transforms, which the animation uses
+            "md:inset-0 md:m-auto md:h-fit md:max-h-[85dvh] md:w-[60vw] md:min-w-[640px] md:max-w-[960px] md:rounded-b-lg md:[--arch-h:160px]",
+            "md:[border-top-left-radius:50%_var(--arch-h)] md:[border-top-right-radius:50%_var(--arch-h)]",
           )}
         >
-          <div aria-hidden className="notched pointer-events-none absolute inset-[7px] hidden border border-line-strong/35 [--notch:10px] md:block" />
+          {/* Inner hairline following the arch */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-[7px] hidden rounded-b-[14px] border border-line-strong/35 [border-top-left-radius:50%_calc(var(--arch-h)-7px)] [border-top-right-radius:50%_calc(var(--arch-h)-7px)] md:block"
+          />
           <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line md:hidden" />
 
-          <div className="relative flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5 md:flex-col md:items-center md:gap-3 md:px-16 md:pb-6 md:pt-8 md:text-center">
-            <Dialog.Close className="order-last grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:rotate-90 hover:border-line-strong hover:text-ink focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none md:absolute md:right-6 md:top-6">
+          <div className="relative flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5 md:min-h-[var(--arch-h)] md:flex-col md:items-center md:gap-3 md:px-24 md:pb-6 md:pt-5 md:text-center">
+            <Dialog.Close className="order-last grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:rotate-90 hover:border-line-strong hover:text-ink focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none md:order-first">
               <X className="size-4" />
               <span className="sr-only">{t.ui.close}</span>
             </Dialog.Close>
