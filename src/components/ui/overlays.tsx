@@ -95,7 +95,7 @@ export function Drawer({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-[var(--brand-night)]/45 backdrop-blur-[2px] data-[state=open]:animate-[rise_.3s_ease-out]" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-scrim backdrop-blur-[2px] data-[state=open]:animate-[rise_.3s_ease-out]" />
         <Dialog.Content
           tabIndex={-1}
           onOpenAutoFocus={(e) => {

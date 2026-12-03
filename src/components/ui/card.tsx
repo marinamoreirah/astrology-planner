@@ -12,8 +12,6 @@ const oracle = cva("notched relative", {
     tone: {
       paper: "bg-surface text-ink",
       ink: "bg-surface-ink text-on-surface-ink",
-      cobalt: "bg-[var(--brand-cobalt)] text-[var(--brand-cream)]",
-      sky: "bg-sky text-[var(--brand-night)]",
     },
     pad: { sm: "p-4", md: "p-5 sm:p-6", lg: "p-6 sm:p-9" },
   },
@@ -30,7 +28,7 @@ export function OracleCard({
   ...rest
 }: HTMLAttributes<HTMLDivElement> & VariantProps<typeof oracle> & { frame?: boolean; rays?: boolean }) {
   return (
-    <div className={cn(oracle({ tone, pad }), "drop-shadow-[0_10px_18px_rgb(20_27_92/0.10)]", className)} {...rest}>
+    <div className={cn(oracle({ tone, pad }), "drop-shadow-[0_10px_18px_var(--card-drop)]", className)} {...rest}>
       {frame && (
         <div
           aria-hidden

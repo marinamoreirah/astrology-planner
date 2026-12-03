@@ -316,7 +316,7 @@ export function EclipseMarker({ kind, size = 22, className }: { kind: "solar" | 
               );
             })}
           </g>
-          <circle cx="12" cy="12" r="6" fill="var(--brand-night)" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="12" cy="12" r="6" fill="var(--eclipse-disc)" stroke="currentColor" strokeWidth="1.2" />
         </>
       ) : (
         <>
