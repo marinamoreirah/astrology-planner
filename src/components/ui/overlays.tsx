@@ -66,16 +66,14 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
   );
 }
 
-/* ---------------- Drawer: folha em portal ---------------- */
+/* ---------------- Modal ---------------- */
 /*
- * Mobile: slides up from the bottom, slightly rounded top, left-aligned header.
- * Desktop: sheet on the right with a semicircular top. Content respects the arch geometry:
- * close button at the apex, header centered inside the semicircle, body only below the arch.
+ * Mobile: a sheet that slides up from the bottom, header aligned left.
+ * From md up: a centered window about 60% of the screen wide, shaped like an oracle card
+ * (notched corners, inner hairline), with a centered header and the content scrolling inside.
  */
 
-const DRAWER_W = 460; // largura desktop → raio do arco = 230px
-
-export function Drawer({
+export function Modal({
   open,
   onOpenChange,
   title,
@@ -99,38 +97,34 @@ export function Drawer({
         <Dialog.Content
           tabIndex={-1}
           onOpenAutoFocus={(e) => {
-            // Focus the sheet itself (not the close button) so no focus ring flashes on open
+            // Focus the window itself (not the close button) so no focus ring flashes on open
             e.preventDefault();
             (e.currentTarget as HTMLElement | null)?.focus();
           }}
-          style={{ ["--drawer-w" as string]: `${DRAWER_W}px` }}
           className={cn(
-            "fixed z-50 flex flex-col bg-bg text-ink shadow-2xl outline-none",
-            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[40px] data-[state=open]:animate-[rise_.45s_var(--ease-gentle)]",
-            "sm:inset-y-3 sm:left-auto sm:right-3 sm:max-h-none sm:w-[var(--drawer-w)] sm:rounded-b-lg sm:rounded-t-[calc(var(--drawer-w)/2)]",
+            "fixed z-50 flex flex-col bg-bg text-ink outline-none data-[state=open]:animate-[rise_.45s_var(--ease-gentle)]",
+            // Mobile: bottom sheet
+            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[32px] shadow-2xl",
+            // md and up: centered card. inset-0 + m-auto + h-fit centers it without transforms, which the animation uses
+            "md:notched md:inset-0 md:m-auto md:h-fit md:max-h-[85dvh] md:w-[60vw] md:min-w-[640px] md:max-w-[960px] md:rounded-none md:shadow-none",
           )}
         >
-          {/* Inner hairline following the arch (desktop only) */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-[7px] hidden rounded-b-[14px] rounded-t-[calc(var(--drawer-w)/2-7px)] border border-line-strong/35 sm:block"
-          />
-          <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden" />
+          <div aria-hidden className="notched pointer-events-none absolute inset-[7px] hidden border border-line-strong/35 [--notch:10px] md:block" />
+          <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line md:hidden" />
 
-          <div className="relative flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5 sm:h-[calc(var(--drawer-w)/2+10px)] sm:flex-col sm:items-center sm:justify-start sm:gap-0 sm:px-16 sm:pb-0 sm:pt-7 sm:text-center">
-            <Dialog.Close className="order-last grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:rotate-90 hover:border-line-strong hover:text-ink focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none sm:order-first sm:mb-8">
+          <div className="relative flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5 md:flex-col md:items-center md:gap-3 md:px-16 md:pb-6 md:pt-8 md:text-center">
+            <Dialog.Close className="order-last grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:rotate-90 hover:border-line-strong hover:text-ink focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none md:absolute md:right-6 md:top-6">
               <X className="size-4" />
               <span className="sr-only">{t.ui.close}</span>
             </Dialog.Close>
             <div className="min-w-0">
               {eyebrow && <p className="eyebrow text-primary">{eyebrow}</p>}
-              <Dialog.Title className="display mt-1.5 text-xl sm:text-2xl">{title}</Dialog.Title>
-              <Sparkle size={12} className="mx-auto mt-4 hidden animate-twinkle text-primary sm:block" />
+              <Dialog.Title className="display mt-1.5 text-xl md:text-2xl">{title}</Dialog.Title>
+              <Sparkle size={12} className="mx-auto mt-3 hidden animate-twinkle text-primary md:block" />
             </div>
           </div>
           <Dialog.Description className="sr-only">{title}</Dialog.Description>
-          {/* On desktop the header fills exactly the semicircle, so the body starts where the sides are straight */}
-          <div className="relative flex-1 overflow-y-auto px-6 pb-8 sm:px-8">{children}</div>
+          <div className="relative flex-1 overflow-y-auto px-6 pb-8 md:px-10">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

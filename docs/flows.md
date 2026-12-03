@@ -24,7 +24,7 @@ flowchart LR
   People -->|Open| Person
   Person -->|Edit| Edit[Edit person] -->|Save| Person
   Person -->|Open plan| Plan[Year plan]
-  Plan -->|Tap a transit| Reading[Full reading sheet]
+  Plan -->|Tap a transit| Reading[Full reading modal]
   Plan -->|Calendar zoom| Day[Year / Month / Week / Day]
 ```
 

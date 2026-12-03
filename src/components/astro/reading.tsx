@@ -138,7 +138,17 @@ export function TransitCard({ t: transit, className, style }: { t: TransitReadin
         </div>
       </div>
 
-      <p className="mt-3 text-sm tabular-nums text-muted">
+      <TransitDetails t={transit} className="mt-3" />
+    </OracleCard>
+  );
+}
+
+/** The body of a reading: period, summary, the four reading blocks and the cycle. Shared by the card and the modal. */
+export function TransitDetails({ t: transit, className }: { t: TransitReading; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <div className={className}>
+      <p className="text-sm tabular-nums text-muted">
         {t.reading.periodLine(
           fmtRange(t, transit.start, transit.end),
           transit.exact.map((d) => fmtShort(t, d)).join(", "),
@@ -161,7 +171,7 @@ export function TransitCard({ t: transit, className, style }: { t: TransitReadin
           <CycleTimeline hits={transit.connections} nature={transit.nature} />
         </div>
       )}
-    </OracleCard>
+    </div>
   );
 }
 

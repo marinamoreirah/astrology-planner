@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Drawer, Tabs, TabsContent, TabsList, TabsTrigger, Tooltip } from "@/components/ui/overlays";
-import { TransitCard } from "@/components/astro/reading";
+import { Tabs, TabsContent, TabsList, TabsTrigger, Tooltip } from "@/components/ui/overlays";
+import { TransitReadingModal } from "@/components/astro/transit-list";
 import { useI18n } from "@/i18n/provider";
-import { fmtLong, fmtShort } from "@/lib/format";
+import { fmtShort } from "@/lib/format";
 import type { SampleData } from "@/lib/mock/sample-data";
 
 export function OverlaysDemo({
@@ -13,12 +12,11 @@ export function OverlaysDemo({
   labels,
 }: {
   sample: SampleData;
-  labels: { archedTabs: string; tooltipButton: string; drawerButton: string };
+  labels: { archedTabs: string; tooltipButton: string; modalButton: string };
 }) {
   const { t } = useI18n();
   const eclipse = sample.byId["eclipse-aug"];
   const jupiter = sample.byId["jup-sun"];
-  const [open, setOpen] = useState(false);
   return (
     <div className="space-y-8">
       <div>
@@ -42,19 +40,14 @@ export function OverlaysDemo({
             {labels.tooltipButton}
           </Button>
         </Tooltip>
-        <Drawer
-          open={open}
-          onOpenChange={setOpen}
-          eyebrow={fmtLong(t, "2027-08-02")}
-          title={eclipse.title}
+        <TransitReadingModal
+          transit={eclipse}
           trigger={
             <Button variant="ink" size="sm">
-              {labels.drawerButton}
+              {labels.modalButton}
             </Button>
           }
-        >
-          <TransitCard t={eclipse} />
-        </Drawer>
+        />
       </div>
     </div>
   );
