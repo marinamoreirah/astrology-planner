@@ -1,0 +1,6 @@
+---
+description: Project guide for Astrology Planner
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` at the repository root before making changes. It covers setup (including how to handle API keys safely), architecture, conventions, the design system, the voice guide and the git workflow.

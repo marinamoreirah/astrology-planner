@@ -1,0 +1,57 @@
+# Architecture
+
+## Goals
+- **Local-first.** One command starts everything on the user's machine. No hosted backend, no accounts.
+- **Accurate.** Astronomical facts come from deterministic code, tested against published ephemerides.
+- **Readable.** Interpretations sound like an experienced astrologer, in the user's language.
+- **Bring your own model.** Anthropic or OpenAI, chosen in `.env.local`.
+
+## Stack
+| Concern | Choice | Notes |
+|---|---|---|
+| App | Next.js 16 (App Router), React 19, TypeScript | Runs locally with `npm run dev` |
+| Styling | Tailwind CSS 4 with semantic tokens | See [design-system.md](design-system.md) |
+| UI primitives | Radix UI | Tabs, Dialog, Tooltip |
+| Ephemeris | `astronomy-engine` (MIT) | Milestone 1. Accuracy ≈ 1 arcminute, pure JS ([ADR 0002](decisions/0002-ephemeris-astronomy-engine.md)) |
+| Time zones | Luxon + IANA tz database | Milestone 1. Handles historical daylight-saving changes |
+| Places | Offline GeoNames extract | Milestone 1. No geocoding API needed |
+| Storage | Local SQLite file | Milestone 1 ([ADR 0001](decisions/0001-local-first-sqlite.md)) |
+| LLM | Anthropic or OpenAI via a provider interface | Milestone 3 ([ADR 0003](decisions/0003-llm-provider-agnostic.md)) |
+| i18n | Locale route segment + typed dictionaries | [ADR 0004](decisions/0004-i18n-locale-routing.md), [i18n.md](i18n.md) |
+
+## Three layers
+
+```
+ birth data ─► 1. CALCULATION ─► 2. FORECAST LOGIC ─► 3. INTERPRETATION ─► UI
+              lib/astro          lib/forecast         lib/brain
+              deterministic      deterministic        LLM, structured output
+```
+
+1. **Calculation** (`src/lib/astro`): planet positions and speeds, houses (Placidus and whole sign), natal aspects, transit search (daily sampling plus bisection for exact times), retrograde stations, sign and house ingresses, lunations and eclipses, secondary progressions, the 2027 solar return and annual profection.
+2. **Forecast logic** (`src/lib/forecast`):
+   - **Scoring** weighs each event by the transiting planet's class (outer planets first), the natal point's importance (Sun, Moon, angles and the chart ruler first), the aspect type, how close the orb is, the number of passes, and whether the point is activated by the profection, solar return or progressions.
+   - **Cycle linking** gives each transit a `cycleId` (transiting planet + aspect + natal point) and connects every pass across 2024–2028, the parent cycle (for example a Saturn square to the earlier Saturn conjunction), eclipses on the same nodal axis and lunations that reactivate the degree. This is where "connections with earlier moments" come from.
+3. **Interpretation** (`src/lib/brain`): the LLM receives only structured facts from layer 2 plus the person's own goals for the year. It returns JSON matching a schema (title, summary, positive impacts, negative impacts, watch out, opportunities, connections). It never calculates. A methodology prompt and [voice.md](voice.md) define how it writes.
+
+## Generation and caching
+Interpreting every day of a year at once would be slow and expensive, so readings are generated in layers:
+- When a plan is created: the yearly synthesis and the 12 months.
+- On demand: a week or a day, the first time someone opens it.
+- Everything is cached in the local database, keyed by person, level, period, locale and engine version. Opening a cached day costs nothing.
+
+## Data model (milestone 1)
+- `people`: name, birth date and time, time precision (exact, approximate, unknown), place, time zone, goals for the year.
+- `charts`: computed natal chart per person and engine version.
+- `forecasts`: scored events and cycles for a year.
+- `interpretations`: cached LLM output per level and period.
+
+A person can have several plans (one per year). Export and import as JSON is planned for backups.
+
+## Request flow
+- Pages under `src/app/[locale]` are server components. They load data from the repository layer and pass plain objects to client components.
+- Interpretation requests go to route handlers under `src/app/api`, which read the API key from the server environment. The key never reaches the browser.
+- `src/proxy.ts` only handles locale redirects.
+
+## Time and uncertainty
+- Birth time precision changes what can be trusted. With an approximate time, houses, angles and the Moon get a low-confidence flag. With an unknown time, the chart is drawn for noon and the reading leaves houses out.
+- All dates in the UI are civil dates in the person's time zone.

@@ -1,0 +1,39 @@
+# Roadmap
+
+Each milestone ships as one or more PRs, one per block of work. A milestone starts only after the maintainer approves the previous one.
+
+## Milestone 0: foundations ✅
+- Design system: brand, tokens, ornaments, primitives and astro components, documented at `/[locale]/design-system`.
+- Voice guide and `npm run voice` checker.
+- Internationalization: English and Brazilian Portuguese.
+- Agent-ready repository: AGENTS.md, setup and doctor scripts, ADRs, CI.
+
+## Milestone 1: people and natal chart
+- Local SQLite database and repository layer; create, edit and delete people.
+- Birth form with offline city search (GeoNames extract) and historical time zones (Luxon).
+- Calculation engine: positions, houses (Placidus and whole sign), aspects, retrogrades.
+- Chart page: wheel, positions table, aspects.
+- Tests against reference charts (planets within 1′, angles within 0.1°) and against Brazilian daylight-saving history.
+
+## Milestone 2: the year's events
+- Transit search with exact times and multiple passes, stations, ingresses.
+- Lunations and eclipses (checked against NASA tables, e.g. the total solar eclipse of 2027-08-02).
+- Secondary progressions, solar return, annual profection.
+- Scoring and cycle linking (2024–2028 window).
+- Year view and calendar fed by real data, before any LLM text.
+
+## Milestone 3: interpretation
+- Provider interface for Anthropic and OpenAI; model configurable in `.env.local`.
+- Methodology prompt plus docs/voice.md, with structured JSON output.
+- Layered generation and caching (year and months on creation, weeks and days on demand).
+- Voice check on generated text, with a retry when it fails.
+
+## Milestone 4: polish
+- Export and import of a person's data as JSON.
+- Printable year summary.
+- Accessibility and performance pass.
+
+## Later
+- Optional storage adapters for syncing across devices (for example Postgres).
+- Optional hosted deploy with access protection.
+- More languages.
