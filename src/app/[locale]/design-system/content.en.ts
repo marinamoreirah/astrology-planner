@@ -140,6 +140,8 @@ export const designSystemEn = {
     tooltipButton: "Hover me (tooltip)",
     drawerButton: "Open sheet (drawer)",
     formTitle: "Birth details form",
+    statesTitle: "States: field error, notices, empty list",
+    personCardTitle: "Person card",
   },
 
   astro: {

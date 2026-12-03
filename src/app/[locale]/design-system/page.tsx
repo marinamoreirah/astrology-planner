@@ -34,7 +34,13 @@ import { getSampleData, type SampleData } from "@/lib/mock/sample-data";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { stagger } from "@/lib/motion";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
-import { BirthFormDemo, CompactListDemo, OverlaysDemo } from "./demos";
+import { OverlaysDemo } from "./demos";
+import { PersonForm } from "@/components/people/person-form";
+import { PersonCard } from "@/components/people/person-card";
+import { TransitList } from "@/components/astro/transit-list";
+import { Notice } from "@/components/app/notice";
+import { EmptyState } from "@/components/app/empty-state";
+import { Field, Input } from "@/components/ui/field";
 import { designSystemEn, type DesignSystemContent } from "./content.en";
 import { designSystemPtBR } from "./content.pt-BR";
 
@@ -94,7 +100,7 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
         <Typography c={c} />
         <Iconography c={c} />
         <ShapesMotion c={c} />
-        <Primitives c={c} sample={sample} />
+        <Primitives c={c} t={t} sample={sample} />
         <AstroComponents c={c} sample={sample} />
         <Section id="calendar" eyebrow={eyebrowFor(c, "calendar")} title={c.calendar.title} intro={c.calendar.intro}>
           <CalendarExplorer
@@ -497,7 +503,7 @@ function ShapesMotion({ c }: { c: DesignSystemContent }) {
 
 /* ================= 06 PRIMITIVES ================= */
 
-function Primitives({ c, sample }: { c: DesignSystemContent; sample: SampleData }) {
+function Primitives({ c, t, sample }: { c: DesignSystemContent; t: Dictionary; sample: SampleData }) {
   const b = c.primitives.buttons;
   return (
     <Section id="primitives" eyebrow={eyebrowFor(c, "primitives")} title={c.primitives.title}>
@@ -533,10 +539,23 @@ function Primitives({ c, sample }: { c: DesignSystemContent; sample: SampleData 
           <Sub title={c.primitives.overlaysTitle}>
             <OverlaysDemo sample={sample} labels={c.primitives} />
           </Sub>
+          <Sub title={c.primitives.personCardTitle}>
+            <PersonCard person={sample.person} sunSign="leo" href="#primitives" t={t} />
+          </Sub>
+          <Sub title={c.primitives.statesTitle}>
+            <div className="space-y-4">
+              <Field label={t.form.birthDate} htmlFor="ds-error" error={t.form.errorMessage}>
+                <Input id="ds-error" aria-invalid defaultValue="1890-02-31" />
+              </Field>
+              <Notice>{t.app.sampleNotice}</Notice>
+              <Notice tone="warning">{t.settings.llm.keyMissing}</Notice>
+              <EmptyState title={t.people.empty.title} body={t.people.empty.body} />
+            </div>
+          </Sub>
         </div>
         <Sub title={c.primitives.formTitle}>
           <OracleCard pad="lg">
-            <BirthFormDemo cities={sample.cities} />
+            <PersonForm cities={sample.cities} afterSaveHref="#primitives" />
           </OracleCard>
         </Sub>
       </div>
@@ -555,7 +574,7 @@ function AstroComponents({ c, sample }: { c: DesignSystemContent; sample: Sample
         </Sub>
         <div className="space-y-10">
           <Sub title={c.astro.compactTitle}>
-            <CompactListDemo sample={sample} />
+            <TransitList transits={[sample.byId["pluto-mars"], sample.byId["ura-mer"], sample.byId["sat-sun"]]} />
             <p className="mt-3 text-sm italic text-muted">{c.astro.compactNote}</p>
           </Sub>
           <Sub title={c.astro.intensityTitle}>

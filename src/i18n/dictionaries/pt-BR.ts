@@ -236,10 +236,8 @@ export const ptBR: Dictionary = {
     goals: "O que você quer para 2027?",
     goalsPlaceholder: "Por exemplo: mudar de área, publicar um livro, cuidar melhor da saúde...",
     goalsHint: "Com isso, a leitura consegue falar da sua vida.",
-    errorExample: "Exemplo de erro",
     errorMessage: "Informe uma data entre 1900 e 2026.",
     submit: "Calcular meu mapa",
-    clear: "Limpar",
   },
 
   ui: {

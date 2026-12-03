@@ -245,10 +245,8 @@ export const en = {
     goals: "What do you want from 2027?",
     goalsPlaceholder: "For example: change careers, publish a book, take better care of my health...",
     goalsHint: "This helps the reading talk about your actual life.",
-    errorExample: "Error example",
     errorMessage: "Enter a date between 1900 and 2026.",
     submit: "Calculate my chart",
-    clear: "Clear",
   },
 
   ui: {

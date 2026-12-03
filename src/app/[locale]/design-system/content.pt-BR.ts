@@ -143,6 +143,8 @@ export const designSystemPtBR: DesignSystemContent = {
     tooltipButton: "Passe o mouse (tooltip)",
     drawerButton: "Abrir folha (drawer)",
     formTitle: "Formulário de nascimento",
+    statesTitle: "Estados: erro de campo, avisos, lista vazia",
+    personCardTitle: "Cartão de pessoa",
   },
 
   astro: {
