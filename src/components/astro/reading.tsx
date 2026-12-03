@@ -9,7 +9,7 @@ import type { Nature, PlanetId } from "@/lib/astro/symbols";
 import { fmtRange, fmtShort } from "@/lib/format";
 import { NatureBadge } from "@/components/ui/badge";
 import { NATURE_STYLES } from "@/lib/nature-styles";
-import { OracleCard, Portal } from "@/components/ui/card";
+import { ArchMedallion, OracleCard, Portal } from "@/components/ui/card";
 import { Comet, Constellation, Crystal, Eye, Key, Sparkle, r3 } from "@/components/ornaments/ornaments";
 import { PlanetGlyph, TransitFormula } from "./glyphs";
 import { stagger } from "@/lib/motion";
@@ -39,19 +39,13 @@ export function IntensityMeter({
 
 /* ---------------- Medallion: the transiting planet inside a tinted arch ---------------- */
 
-const MEDALLION_SIZES = {
-  sm: { box: "h-[52px] w-11 pt-1.5", glyph: "text-[1.45rem]" },
-  md: { box: "h-[68px] w-14 pt-2", glyph: "text-[1.9rem]" },
-} as const;
-
 /** Arch tinted by the transit's nature. Decorative: the card title already names the planet. */
-export function TransitMedallion({ planet, nature, size = "md" }: { planet: PlanetId; nature: Nature; size?: keyof typeof MEDALLION_SIZES }) {
-  const s = MEDALLION_SIZES[size];
+export function TransitMedallion({ planet, nature, size = "md" }: { planet: PlanetId; nature: Nature; size?: "sm" | "md" }) {
   return (
-    <span aria-hidden className={cn("portal relative grid shrink-0 place-items-center border", s.box, NATURE_STYLES[nature].tinted)}>
-      <PlanetGlyph id={planet} title={false} className={s.glyph} />
+    <ArchMedallion size={size} className={NATURE_STYLES[nature].tinted}>
+      <PlanetGlyph id={planet} title={false} />
       {size === "md" && <Sparkle size={9} className="absolute right-1.5 top-4 animate-twinkle" />}
-    </span>
+    </ArchMedallion>
   );
 }
 
