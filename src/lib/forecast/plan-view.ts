@@ -2,8 +2,7 @@ import { DateTime } from "luxon";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { ASPECTS, signOf, type PlanetId } from "@/lib/astro/symbols";
 import { houseOf } from "@/lib/astro/houses";
-import type { CycleHit, DayEntry, Lunation, PeriodSummary, TransitReading } from "@/lib/astro/types";
-import type { CalendarData } from "@/components/astro/calendar";
+import type { CalendarData, CycleHit, DayEntry, Lunation, PeriodSummary, TransitReading } from "@/lib/astro/types";
 import { fmtDayMonthYear } from "@/lib/format";
 import type { ScoredTransit, YearForecast } from "./year";
 
@@ -24,12 +23,15 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
   const civil = (d: Date) => DateTime.fromJSDate(d).setZone(tz).toISODate()!;
   const cusps = f.chart.cusps;
   const houseOfPoint = (id: PlanetId) => f.chart.points.find((p) => p.id === id)?.house;
-  const status = (iso: string): CycleHit["status"] => (iso < `${f.year}-01-01` ? "past" : iso > `${f.year}-12-31` ? "future" : "current");
+  const yearStart = `${f.year}-01-01`;
+  const yearEnd = `${f.year}-12-31`;
+  const inYear = (iso: string) => iso >= yearStart && iso <= yearEnd;
+  const status = (iso: string): CycleHit["status"] => (iso < yearStart ? "past" : iso > yearEnd ? "future" : "current");
 
   const reading = ({ cycle, intensity, links }: ScoredTransit): TransitReading => {
     const exact = cycle.exact.map(civil);
     // The pass that anchors the transit: its first exact date in the year, or its nearest one outside it
-    const anchor = exact.find((d) => d.startsWith(String(f.year))) ?? exact.find((d) => d > `${f.year}`) ?? exact.at(-1)!;
+    const anchor = exact.find(inYear) ?? exact.find((d) => d > yearEnd) ?? exact.at(-1)!;
     const connections: CycleHit[] = [
       ...links.filter((l) => l.kind === "opening").map((l) => ({ date: civil(l.date), label: t.plan.links.opening })),
       ...exact.map((date, i) => ({ date, label: t.plan.links.pass(i + 1, exact.length) })),
@@ -74,7 +76,7 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
     d.note = d.note ? `${d.note}. ${text}` : text;
   };
   for (const r of transits) {
-    for (const date of r.exact.filter((d) => d.startsWith(String(f.year)))) {
+    for (const date of r.exact.filter(inYear)) {
       const d = day(date);
       d.transitIds.push(r.id);
       if (r.intensity >= HIGHLIGHT_INTENSITY) d.highlight = true;
@@ -122,7 +124,7 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
       .join(" "),
     keyDates: keyTransits
       .flatMap((r) => {
-        const date = r.exact.find((d) => d.startsWith(String(f.year)));
+        const date = r.exact.find(inYear);
         return date ? [{ date, label: r.title, nature: r.nature }] : [];
       })
       .slice(0, 6)

@@ -74,3 +74,19 @@ export type PeriodSummary = {
   focus: string[];
   avoid: string[];
 };
+
+/** Everything the calendar explorer shows for one year. */
+export type CalendarData = {
+  year: number;
+  /** Month (1–12) the calendar opens on. */
+  month: number;
+  transits: TransitReading[];
+  days: DayEntry[];
+  /** Written summaries of one month and one week, when there are any (the LLM writes them from milestone 3). */
+  monthSummary?: PeriodSummary;
+  weekSummary?: PeriodSummary;
+  /** ISO date of the first day of the week `weekSummary` describes. */
+  weekStart?: string;
+  yearBars: TransitReading[];
+  eclipses: { date: string; label: string; kind: "solar" | "lunar" }[];
+};

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/i18n/provider";
-import type { DayEntry, PeriodSummary, TransitReading } from "@/lib/astro/types";
+import type { CalendarData, DayEntry, TransitReading } from "@/lib/astro/types";
 import { addDays, dayOfYear, fmtDayMonthYear, fmtLong, fmtShort, isoOf, parseISO, weekStartOf } from "@/lib/format";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { NATURES } from "@/lib/astro/symbols";
@@ -19,20 +19,6 @@ import { useReadingModal } from "./transit-list";
 
 type Zoom = "year" | "month" | "week" | "day";
 
-export type CalendarData = {
-  year: number;
-  /** Month (1–12) the calendar opens on. */
-  month: number;
-  transits: TransitReading[];
-  days: DayEntry[];
-  /** Written summaries of one month and one week, when there are any (the LLM writes them from milestone 3). */
-  monthSummary?: PeriodSummary;
-  weekSummary?: PeriodSummary;
-  /** ISO date of the first day of the week `weekSummary` describes. */
-  weekStart?: string;
-  yearBars: TransitReading[];
-  eclipses: { date: string; label: string; kind: "solar" | "lunar" }[];
-};
 
 /** Calendar with zoom levels year → month → week → day. The selected day drives every view. */
 export function CalendarExplorer({ data }: { data: CalendarData }) {
