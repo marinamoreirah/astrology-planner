@@ -47,9 +47,10 @@ describe("techniques", () => {
 describe("year forecast", () => {
   const f = yearForecast(person(), 2027);
 
-  it("keeps only transits that perfect in the year, strongest first", () => {
+  it("keeps the transits active in the year, including those exact only the next year, strongest first", () => {
     expect(f.transits.length).toBeGreaterThan(0);
-    f.transits.forEach((s) => expect(s.cycle.exact.some((d) => d.getUTCFullYear() === 2027)).toBe(true));
+    f.transits.forEach((s) => expect(s.cycle.start.getUTCFullYear() <= 2027 && s.cycle.end.getUTCFullYear() >= 2027).toBe(true));
+    expect(f.transits.some((s) => s.cycle.exact.every((d) => d.getUTCFullYear() === 2028))).toBe(true);
     f.transits.slice(1).forEach((s, i) => expect(s.score).toBeLessThanOrEqual(f.transits[i].score));
     expect(f.transits[0].intensity).toBe(5);
   });

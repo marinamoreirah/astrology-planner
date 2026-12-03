@@ -15,6 +15,7 @@ import { TransitFormula } from "./glyphs";
 import { LunationChip, MoonPhase } from "./moon-phase";
 import { EclipseMarker, IntensityMeter, PeriodSummaryCard, TransitCard } from "./reading";
 import { stagger } from "@/lib/motion";
+import { useReadingModal } from "./transit-list";
 
 type Zoom = "year" | "month" | "week" | "day";
 
@@ -332,6 +333,12 @@ export function DayDetail({
 
 /* ---------------- YEAR ---------------- */
 
+/**
+ * Share of the year (in %) a band needs to hold its glyphs, title and sparkles. The timeline is at least
+ * 760px wide, where a title character takes about 0.8% and the glyphs and sparkles about 17%.
+ */
+const bandRoom = (title: string) => title.length * 0.8 + 17;
+
 export function YearTimeline({
   year,
   bars,
@@ -344,6 +351,7 @@ export function YearTimeline({
   onPickMonth?: (m: number) => void;
 }) {
   const { t } = useI18n();
+  const reading = useReadingModal();
   const total = dayOfYear(`${year}-12-31`) + 1;
   const pos = (iso: string) => {
     const { y } = parseISO(iso);
@@ -386,22 +394,45 @@ export function YearTimeline({
           {bars.map((tr, i) => {
             const a = pos(tr.start);
             const b = pos(tr.end);
+            const width = Math.max(b - a, 3);
+            // A short band cannot hold its title, so the title sits beside it, on the side with more room
+            const outside = width < bandRoom(tr.title);
+            const label = (
+              <>
+                <TransitFormula transiting={tr.transiting} aspect={tr.aspect} natal={tr.natal} nature={tr.nature} className="text-base" />
+                <span className={cn("font-display text-xs font-medium", outside ? "whitespace-nowrap" : "truncate")}>{tr.title}</span>
+              </>
+            );
             return (
-              <div key={tr.id} className="relative h-12 animate-rise" style={stagger(i)}>
-                <div
+              <button
+                key={tr.id}
+                onClick={() => reading.show(tr)}
+                aria-label={t.reading.openFull(tr.title)}
+                className="group relative block h-12 w-full animate-rise text-left"
+                style={stagger(i)}
+              >
+                <span
                   className={cn(
-                    "absolute inset-y-0 flex items-center gap-2 overflow-hidden rounded-full border px-3",
+                    "absolute inset-y-0 flex items-center gap-2 overflow-hidden rounded-full border px-3 transition-shadow group-hover:shadow-card group-focus-visible:shadow-card",
                     NATURE_STYLES[tr.nature].band,
                     // Bands that continue past the year are cut flat on that side
                     parseISO(tr.start).y < year && "rounded-l-none border-l-0",
                     parseISO(tr.end).y > year && "rounded-r-none border-r-0",
                   )}
-                  style={{ left: `${a}%`, width: `${Math.max(b - a, 3)}%` }}
+                  style={{ left: `${a}%`, width: `${width}%` }}
                 >
-                  <TransitFormula transiting={tr.transiting} aspect={tr.aspect} natal={tr.natal} nature={tr.nature} className="text-base" />
-                  <span className="truncate font-display text-xs font-medium">{tr.title}</span>
-                  <IntensityMeter value={tr.intensity} nature={tr.nature} className="ml-auto hidden md:inline-flex" />
-                </div>
+                  {!outside && label}
+                  {!outside && <IntensityMeter value={tr.intensity} nature={tr.nature} className="ml-auto hidden md:inline-flex" />}
+                </span>
+                {outside && (
+                  <span
+                    className="absolute inset-y-0 flex items-center gap-2 px-2"
+                    style={a + width / 2 < 50 ? { left: `${a + width}%` } : { right: `${100 - a}%` }}
+                  >
+                    {label}
+                    <IntensityMeter value={tr.intensity} nature={tr.nature} size={10} className="hidden md:inline-flex" />
+                  </span>
+                )}
                 {tr.exact
                   .filter((d) => parseISO(d).y === year)
                   .map((d) => (
@@ -411,11 +442,12 @@ export function YearTimeline({
                       </span>
                     </Tooltip>
                   ))}
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
+      {reading.modal}
     </div>
   );
 }

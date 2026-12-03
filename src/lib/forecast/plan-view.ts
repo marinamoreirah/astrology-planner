@@ -14,7 +14,6 @@ import type { ScoredTransit, YearForecast } from "./year";
  */
 
 const KEY_TRANSITS = 10;
-const YEAR_BARS = 8;
 const MAX_CONNECTIONS = 6;
 const HIGHLIGHT_INTENSITY = 4; // transits this strong mark their exact days
 const LUNATION_HIGHLIGHT = 3; // a Moon on a natal point stands out from a lower intensity
@@ -29,7 +28,8 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
 
   const reading = ({ cycle, intensity, links }: ScoredTransit): TransitReading => {
     const exact = cycle.exact.map(civil);
-    const firstInYear = exact.find((d) => d.startsWith(String(f.year)))!;
+    // The pass that anchors the transit: its first exact date in the year, or its nearest one outside it
+    const anchor = exact.find((d) => d.startsWith(String(f.year))) ?? exact.find((d) => d > `${f.year}`) ?? exact.at(-1)!;
     const connections: CycleHit[] = [
       ...links.filter((l) => l.kind === "opening").map((l) => ({ date: civil(l.date), label: t.plan.links.opening })),
       ...exact.map((date, i) => ({ date, label: t.plan.links.pass(i + 1, exact.length) })),
@@ -37,7 +37,7 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
       ...links
         .filter((l) => l.kind !== "opening")
         .map((l) => ({ date: civil(l.date), label: l.kind === "eclipse" ? t.plan.links.eclipse : t.plan.links.lunation }))
-        .sort((a, b) => Math.abs(Date.parse(a.date) - Date.parse(firstInYear)) - Math.abs(Date.parse(b.date) - Date.parse(firstInYear))),
+        .sort((a, b) => Math.abs(Date.parse(a.date) - Date.parse(anchor)) - Math.abs(Date.parse(b.date) - Date.parse(anchor))),
     ]
       .slice(0, MAX_CONNECTIONS)
       .sort((a, b) => a.date.localeCompare(b.date))
@@ -121,8 +121,11 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
       .filter(Boolean)
       .join(" "),
     keyDates: keyTransits
+      .flatMap((r) => {
+        const date = r.exact.find((d) => d.startsWith(String(f.year)));
+        return date ? [{ date, label: r.title, nature: r.nature }] : [];
+      })
       .slice(0, 6)
-      .map((r) => ({ date: r.exact.find((d) => d.startsWith(String(f.year)))!, label: r.title, nature: r.nature }))
       .sort((a, b) => a.date.localeCompare(b.date)),
     focus: [],
     avoid: [],
@@ -133,11 +136,8 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
     month: today.year === f.year ? today.month : 1,
     transits,
     days: [...days.values()],
-    // The strongest slow transits, laid out in the order they begin
-    yearBars: transits
-      .filter((r) => r.transiting !== "mars")
-      .slice(0, YEAR_BARS)
-      .sort((a, b) => a.start.localeCompare(b.start)),
+    // The key transits of the year, laid out in the order they begin
+    yearBars: [...keyTransits].sort((a, b) => a.start.localeCompare(b.start)),
     eclipses,
   };
 

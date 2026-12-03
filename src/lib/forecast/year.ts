@@ -30,7 +30,7 @@ export type YearForecast = {
   /** Null without a birth time: an error of hours moves the return chart's angles completely. */
   solarReturn: SolarReturn | null;
   progressed: ProgressedAspect[];
-  /** Transits that perfect in the year, strongest first. */
+  /** Transits within orb during the year that perfect at some point (maybe before or after it), strongest first. */
   transits: ScoredTransit[];
   lunations: YearLunation[];
   stations: Station[];
@@ -65,8 +65,10 @@ export function yearForecast(person: Person, year: number): YearForecast {
     stations: allStations,
   };
 
-  // A transit belongs to the year it perfects in; one that perfects only the next year belongs to that year's plan
-  const cycles = transits(chart.points, from, to).filter((c) => c.exact.some((d) => inYear(d, year)));
+  // A transit belongs to the year while it is within orb, including one building toward an exact pass the next year
+  const cycles = transits(chart.points, from, to).filter(
+    (c) => c.exact.length > 0 && c.start.getUTCFullYear() <= year && c.end.getUTCFullYear() >= year,
+  );
   const links = linkCycles(cycles, allLunations, chart.points, birth);
   const scored = cycles.map((cycle) => ({ cycle, score: scoreTransit(cycle, ctx), links: links.get(cycle.id) ?? [] }));
 
