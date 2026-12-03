@@ -11,7 +11,7 @@ Guide for coding agents (Claude Code, Cursor, Codex, Copilot, Gemini and others)
 Everything runs on the user's machine. Interpretations are written by an LLM (Anthropic or OpenAI) using the user's own API key. The UI is available in English and Brazilian Portuguese.
 
 ## Current status
-See [docs/roadmap.md](docs/roadmap.md). Milestone 0 (design system, i18n, project setup) and the screens-and-flows prototype are done; every screen runs on sample data. The astro engine, the local database and the LLM layer are not built yet. Do not start a milestone without the maintainer's go-ahead.
+See [docs/roadmap.md](docs/roadmap.md). Milestone 0 (design system, i18n, project setup), the screens-and-flows prototype and milestone 1 (people and natal chart) are done. People are stored in SQLite and charts come from the engine; the year plan still shows sample events. Year events and the LLM layer are not built yet. Do not start a milestone without the maintainer's go-ahead.
 
 ## Helping someone set up (agent playbook)
 Follow these steps in order when a person asks you to install, configure or run the project. Explain each step briefly in the person's language.
@@ -34,7 +34,8 @@ Privacy note to share with the person: birth data and plans stay on their machin
 | `npm run dev` | Dev server on http://localhost:3000 |
 | `npm run setup` | Creates `.env.local` (interactive; `-- --yes` plus flags for agents) |
 | `npm run doctor` | Checks Node, dependencies and configuration; never prints secrets |
-| `npm run check` | Typecheck + lint + voice check. Run before every commit |
+| `npm run check` | Typecheck + lint + voice check + tests. Run before every commit |
+| `npm test` | Unit tests (vitest): engine, repository, validation, city search |
 | `npm run typecheck` | Regenerates Next route types, then `tsc --noEmit` |
 | `npm run voice` | Scans user-facing copy for banned writing patterns ([docs/voice.md](docs/voice.md)) |
 | `npm run build` | Production build |
@@ -53,12 +54,14 @@ src/
   components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
   components/app/        App shell: AppHeader, Notice, EmptyState, PageSkeleton
   components/people/     PersonForm, PersonCard
-  lib/data.ts            The only data access point for pages (sample data now, SQLite from slice 1)
-  lib/people/            Person and City types
-  lib/astro/             Astrological vocabulary and UI types (engine arrives in milestone 1)
+  lib/data.ts            The only data access point for pages (database + engine; year events are still sample data)
+  lib/db/                SQLite connection and migrations (better-sqlite3)
+  lib/people/            Person types, validation, repository and server actions
+  lib/places/            Offline city search over src/data/cities.json
+  lib/astro/             Engine (time, ephemeris, houses, aspects, natal) and astrological vocabulary
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
-scripts/                 setup, doctor, voice-check
+scripts/                 setup, doctor, voice-check, build-cities (regenerates the GeoNames extract)
 docs/                    Architecture, roadmap, design system, voice, i18n, decisions (ADRs)
 ```
 
@@ -77,7 +80,7 @@ Three layers, kept separate on purpose:
 - **SVG:** round computed coordinates with `r3()` so server and client render identical markup.
 - **Client vs server:** components that read the dictionary are client components (`"use client"`). Pages stay server components and pass plain data down.
 - **Data access:** pages read data only through `src/lib/data.ts`. Pages whose content depends on URL params read them inside `<Suspense fallback={<PageSkeleton />}>`, so navigations stay instant.
-- **Local-first:** no hosted backend. Data goes into a local SQLite file from milestone 1 (see the ADR). Never send birth data anywhere except the chosen LLM provider, and only what the interpretation needs.
+- **Local-first:** no hosted backend. Data lives in a local SQLite file (see the ADR). Never send birth data anywhere except the chosen LLM provider, and only what the interpretation needs.
 
 ## Next.js 16 gotchas
 - Read `node_modules/next/dist/docs/` before using an API you are not sure about. This version differs from older training data.
