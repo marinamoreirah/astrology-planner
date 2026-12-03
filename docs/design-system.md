@@ -65,7 +65,7 @@ Reuse before you build. Before writing new markup, check whether one of these al
   - `Button` (variants primary, ink, outline, ghost; `asChild` for links).
   - `Field` wraps any control with a label, hint and error. Controls: `Input` (with `leadingIcon`), `DateInput`, `TimeInput`, `Select`, `Textarea`, `Choice`, and `CityAutocomplete`, which is built on `Input`.
   - `OracleCard` (tones paper and ink, optional corner rays), `Portal` (optional `stars`), `ArchMedallion` (small arched glyph tile), `SectionTitle`.
-  - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Modal` (bottom sheet on mobile; from md up a centered window with an arched top, about 60% wide), `ThemeToggle`, `LocaleSwitcher`.
+  - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Modal` (bottom sheet on mobile; from md up a centered window, up to 600px wide, with a semicircular top), `ThemeToggle`, `LocaleSwitcher`.
 - `src/components/app`: `AppHeader`, `Notice` (info, warning), `EmptyState`, `PageSkeleton`.
 - `src/components/people`: `PersonForm` (create and edit), `PersonCard`.
 - `src/components/astro`:

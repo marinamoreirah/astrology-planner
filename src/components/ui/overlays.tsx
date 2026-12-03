@@ -69,9 +69,9 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
 /* ---------------- Modal ---------------- */
 /*
  * Mobile: a sheet that slides up from the bottom, header aligned left.
- * From md up: a centered window about 60% of the screen wide with an arched top. The arch is a half
- * ellipse (--arch-h tall): a true semicircle would be half the window's width, too tall for a header.
- * Content respects the arch: close button at the apex, header centered inside it, body below it.
+ * From md up: a centered window with a semicircular top, like a portal. The header (close button at
+ * the apex, centered title) is 3/4 of the arch radius tall; at that height the curve is already 97%
+ * of the window's width, so the body never touches it.
  */
 
 export function Modal({
@@ -107,18 +107,17 @@ export function Modal({
             // Mobile: bottom sheet
             "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[32px] shadow-2xl",
             // md and up: centered arched window. inset-0 + m-auto + h-fit centers it without transforms, which the animation uses
-            "md:inset-0 md:m-auto md:h-fit md:max-h-[85dvh] md:w-[60vw] md:min-w-[640px] md:max-w-[960px] md:rounded-b-lg md:[--arch-h:160px]",
-            "md:[border-top-left-radius:50%_var(--arch-h)] md:[border-top-right-radius:50%_var(--arch-h)]",
+            "md:portal md:inset-0 md:m-auto md:h-fit md:max-h-[90dvh] md:w-[min(92vw,600px)] md:rounded-b-lg",
           )}
         >
           {/* Inner hairline following the arch */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-[7px] hidden rounded-b-[14px] border border-line-strong/35 [border-top-left-radius:50%_calc(var(--arch-h)-7px)] [border-top-right-radius:50%_calc(var(--arch-h)-7px)] md:block"
+            className="portal pointer-events-none absolute inset-[7px] hidden rounded-b-[14px] border border-line-strong/35 md:block"
           />
           <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line md:hidden" />
 
-          <div className="relative flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5 md:min-h-[var(--arch-h)] md:flex-col md:items-center md:gap-3 md:px-24 md:pb-6 md:pt-5 md:text-center">
+          <div className="relative flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5 md:min-h-[calc(min(92vw,600px)*0.375)] md:flex-col md:items-center md:gap-3 md:px-24 md:pb-6 md:pt-5 md:text-center">
             <Dialog.Close className="order-last grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:rotate-90 hover:border-line-strong hover:text-ink focus-visible:border-primary focus-visible:text-primary focus-visible:outline-none md:order-first">
               <X className="size-4" />
               <span className="sr-only">{t.ui.close}</span>
