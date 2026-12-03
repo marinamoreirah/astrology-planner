@@ -18,7 +18,7 @@ export type Element = "fire" | "earth" | "air" | "water";
 export const NATURES = ["favorable", "tense", "mixed", "eclipse"] as const;
 export type Nature = (typeof NATURES)[number];
 
-const VS15 = "︎"; // variation selector: force text presentation, never emoji
+const VS15 = "\uFE0E"; // variation selector: force text presentation, never emoji
 
 export const PLANET_GLYPHS: Record<PlanetId, string> = {
   sun: "☉",
