@@ -48,7 +48,8 @@ Interpreting every day of a year at once would be slow and expensive, so reading
 A person can have several plans (one per year). Export and import as JSON is planned for backups.
 
 ## Request flow
-- Pages under `src/app/[locale]` are server components. They load data from the repository layer and pass plain objects to client components.
+- Pages under `src/app/[locale]` are server components. They load data through `src/lib/data.ts` and pass plain objects to client components. Screens and flows are mapped in [flows.md](flows.md).
+- Pages that depend on URL params read them inside `<Suspense>` with a skeleton, which keeps client navigations instant (Next 16 instant navigations).
 - Interpretation requests go to route handlers under `src/app/api`, which read the API key from the server environment. The key never reaches the browser.
 - `src/proxy.ts` only handles locale redirects.
 

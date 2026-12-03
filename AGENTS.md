@@ -11,7 +11,7 @@ Guide for coding agents (Claude Code, Cursor, Codex, Copilot, Gemini and others)
 Everything runs on the user's machine. Interpretations are written by an LLM (Anthropic or OpenAI) using the user's own API key. The UI is available in English and Brazilian Portuguese.
 
 ## Current status
-See [docs/roadmap.md](docs/roadmap.md). Milestone 0 (design system, i18n, project setup) is done. The astro engine, the local database and the LLM layer are not built yet. Do not start a milestone without the maintainer's go-ahead.
+See [docs/roadmap.md](docs/roadmap.md). Milestone 0 (design system, i18n, project setup) and the screens-and-flows prototype are done; every screen runs on sample data. The astro engine, the local database and the LLM layer are not built yet. Do not start a milestone without the maintainer's go-ahead.
 
 ## Helping someone set up (agent playbook)
 Follow these steps in order when a person asks you to install, configure or run the project. Explain each step briefly in the person's language.
@@ -45,11 +45,16 @@ Details in [docs/architecture.md](docs/architecture.md).
 ```
 src/
   app/[locale]/          Routes. The root layout lives under the locale segment.
+  app/[locale]/(app)/    App screens sharing the header (people, plans, settings). See docs/flows.md
   proxy.ts               Redirects "/" and unprefixed paths to /<locale>/... (Next 16 "proxy", formerly middleware)
   i18n/                  Locale config, dictionaries (en is the source of truth), I18nProvider/useI18n
   components/ornaments/  Vector ornaments (fine-line SVG)
   components/ui/         Primitives: Button, Field, OracleCard, Portal, Tabs, Drawer, Tooltip...
-  components/astro/      Domain components: glyphs, MoonPhase, TransitCard, CalendarExplorer, ChartWheel...
+  components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
+  components/app/        App shell: AppHeader, Notice, EmptyState, PageSkeleton
+  components/people/     PersonForm, PersonCard
+  lib/data.ts            The only data access point for pages (sample data now, SQLite from slice 1)
+  lib/people/            Person and City types
   lib/astro/             Astrological vocabulary and UI types (engine arrives in milestone 1)
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
@@ -71,6 +76,7 @@ Three layers, kept separate on purpose:
 - **Voice:** follow [docs/voice.md](docs/voice.md). Bullets are full sentences; context sits next to every date; no corrective framing, punchlines, emojis or exclamation marks. `npm run voice` must pass.
 - **SVG:** round computed coordinates with `r3()` so server and client render identical markup.
 - **Client vs server:** components that read the dictionary are client components (`"use client"`). Pages stay server components and pass plain data down.
+- **Data access:** pages read data only through `src/lib/data.ts`. Pages whose content depends on URL params read them inside `<Suspense fallback={<PageSkeleton />}>`, so navigations stay instant.
 - **Local-first:** no hosted backend. Data goes into a local SQLite file from milestone 1 (see the ADR). Never send birth data anywhere except the chosen LLM provider, and only what the interpretation needs.
 
 ## Next.js 16 gotchas

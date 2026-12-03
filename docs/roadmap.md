@@ -8,6 +8,9 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - Internationalization: English and Brazilian Portuguese.
 - Agent-ready repository: AGENTS.md, setup and doctor scripts, ADRs, CI.
 
+## Screens and flows ✅
+- Navigable prototype of every screen with sample data: people, person, new and edit, year plan, settings, not found. See [flows.md](flows.md).
+
 ## Milestone 1: people and natal chart
 - Local SQLite database and repository layer; create, edit and delete people.
 - Birth form with offline city search (GeoNames extract) and historical time zones (Luxon).

@@ -64,12 +64,14 @@ Reuse before you build. Before writing new markup, check whether one of these al
 - `src/components/ui`:
   - `Button` (variants primary, ink, outline, ghost; `asChild` for links).
   - `Field` wraps any control with a label, hint and error. Controls: `Input` (with `leadingIcon`), `DateInput`, `TimeInput`, `Select`, `Textarea`, `Choice`, and `CityAutocomplete`, which is built on `Input`.
-  - `OracleCard` (tones paper and ink, optional corner rays), `Portal` (optional `stars`), `SectionTitle`.
+  - `OracleCard` (tones paper and ink, optional corner rays), `Portal` (optional `stars`), `ArchMedallion` (small arched glyph tile), `SectionTitle`.
   - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Drawer`, `ThemeToggle`, `LocaleSwitcher`.
+- `src/components/app`: `AppHeader`, `Notice` (info, warning), `EmptyState`, `PageSkeleton`.
+- `src/components/people`: `PersonForm` (create and edit), `PersonCard`.
 - `src/components/astro`:
   - Glyphs: `PlanetGlyph`, `SignGlyph`, `AspectGlyph`, `TransitFormula`.
   - Moon: `MoonPhase`, `LunationChip`, `EclipseMarker`.
-  - Readings: `TransitCard`, `TransitCardCompact`, `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard`.
+  - Readings: `TransitCard`, `TransitCardCompact`, `TransitList` (compact cards that open the full reading), `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard` (year, month, week).
   - Calendar: `CalendarExplorer`, built from `YearTimeline`, `MonthGrid`, `WeekList` and `DayDetail`.
   - Chart: `ChartWheel`, `PositionsTable`.
 

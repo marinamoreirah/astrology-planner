@@ -1,0 +1,41 @@
+# Screens and flows
+
+Every screen lives under `src/app/[locale]/`. App screens share the `(app)` route group, which adds the header (`AppHeader`) and the prototype notice. Pages read data only through `src/lib/data.ts`; today it serves the fictional sample chart, and slice 1 swaps it for the local database and the engine.
+
+## Screens
+
+| Route | Screen | What it shows |
+|---|---|---|
+| `/` | People | Everyone the app keeps, or an empty state with "Add a person" |
+| `/people/new` | New person | Birth details form: name, date, time and how sure the person is of it, city, house system, goals for the year |
+| `/people/[id]` | Person | Birth details, a warning when the birth time is approximate or unknown, the yearly plans and the natal chart |
+| `/people/[id]/edit` | Edit person | The same form, filled in |
+| `/people/[id]/[year]` | Year plan | Theme of the year with key dates, key transits (each opens its full reading) and the calendar from year to day |
+| `/settings` | Settings | Language, theme, LLM provider and whether its key is set, data export and import |
+| `/design-system` | Design system | The living component catalog (outside the app shell) |
+| anything else | Not found | A portal with a way back to People |
+
+## Main flow
+
+```mermaid
+flowchart LR
+  People -->|Add a person| New[New person]
+  New -->|Save| Person
+  People -->|Open| Person
+  Person -->|Edit| Edit[Edit person] -->|Save| Person
+  Person -->|Open plan| Plan[Year plan]
+  Plan -->|Tap a transit| Reading[Full reading sheet]
+  Plan -->|Calendar zoom| Day[Year / Month / Week / Day]
+```
+
+## States every screen handles
+- **Loading:** pages that depend on the URL (a person, a plan) read it inside `<Suspense>` with `PageSkeleton`, so navigation is instant and the content streams in.
+- **Not found:** an unknown person or year calls `notFound()`, which renders `(app)/not-found.tsx`.
+- **Empty:** the people list shows `EmptyState` when nobody has been added.
+- **Uncertain birth time:** the person page shows a `Notice` that explains what is less reliable.
+- **Missing API key:** settings shows a warning `Notice`; from milestone 3 the plan page will too.
+
+## What changes in each slice
+- **Slice 1 (people and natal chart):** the form saves to SQLite, the people list and person page read from it, and the chart comes from the engine.
+- **Slice 2 (the year's events):** the plan page and calendar get real transits, Moons and eclipses, still without LLM text.
+- **Slice 3 (interpretation):** summaries and readings come from the LLM, with loading and error states for generation.
