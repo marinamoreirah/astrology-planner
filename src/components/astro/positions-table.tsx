@@ -8,7 +8,7 @@ import { PlanetGlyph, SignGlyph } from "./glyphs";
 export function PositionsTable({ chart }: { chart: NatalChartView }) {
   const { t } = useI18n();
   return (
-    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
+    <div className="overflow-hidden rounded-lg border border-line bg-surface">
       <table className="w-full text-left">
         <thead>
           <tr className="border-b border-line-strong/60">

@@ -6,13 +6,15 @@ import { cn } from "@/lib/cn";
 import { useI18n } from "@/i18n/provider";
 import type { DayEntry, PeriodSummary, TransitReading } from "@/lib/astro/types";
 import { dayOfYear, fmtDayMonthYear, fmtShort, isoOf, parseISO } from "@/lib/format";
-import { natureBg, natureText } from "@/components/ui/badge";
+import { NATURE_STYLES } from "@/lib/nature-styles";
+import { NATURES } from "@/lib/astro/symbols";
 import { Tabs, TabsContent, TabsList, TabsTrigger, Tooltip } from "@/components/ui/overlays";
 import { Portal } from "@/components/ui/card";
-import { Sparkle, StarField } from "@/components/ornaments/ornaments";
+import { Sparkle } from "@/components/ornaments/ornaments";
 import { TransitFormula } from "./glyphs";
 import { LunationChip, MoonPhase } from "./moon-phase";
 import { EclipseMarker, IntensityMeter, PeriodSummaryCard, TransitCard } from "./reading";
+import { stagger } from "@/lib/motion";
 
 type Zoom = "year" | "month" | "week" | "day";
 
@@ -130,10 +132,10 @@ export function MonthGrid({
             <button
               key={iso}
               onClick={() => onPick?.(iso)}
-              style={{ ["--i" as string]: i % 7 }}
+              style={stagger(i % 7)}
               className={cn(
-                "group relative flex aspect-[4/5] flex-col items-center justify-between rounded-[var(--radius-md)] border p-1 pb-1.5 text-center transition-all duration-300 sm:aspect-auto sm:h-[92px] sm:p-2",
-                "hover:-translate-y-0.5 hover:border-line-strong/50 hover:shadow-[var(--shadow-card)]",
+                "group relative flex aspect-[4/5] flex-col items-center justify-between rounded-md border p-1 pb-1.5 text-center transition-all duration-300 sm:aspect-auto sm:h-[92px] sm:p-2",
+                "hover:-translate-y-0.5 hover:border-line-strong/50 hover:shadow-card",
                 // Key days of the month get the portal arch
                 e?.highlight && "portal border-primary/70",
                 isSel ? "border-transparent bg-surface-ink text-on-surface-ink" : "border-line bg-surface",
@@ -157,7 +159,7 @@ export function MonthGrid({
               )}
               <span className="flex h-1.5 gap-0.5">
                 {ts.slice(0, 3).map((tr) => (
-                  <span key={tr.id} className={cn("size-1.5 rounded-full sm:size-2", natureBg[tr.nature])} />
+                  <span key={tr.id} className={cn("size-1.5 rounded-full sm:size-2", NATURE_STYLES[tr.nature].fill)} />
                 ))}
               </span>
             </button>
@@ -192,9 +194,9 @@ function Legend() {
   const { t } = useI18n();
   return (
     <div className="hidden flex-wrap items-center gap-3 sm:flex">
-      {(["favorable", "tense", "mixed", "eclipse"] as const).map((n) => (
+      {NATURES.map((n) => (
         <span key={n} className="eyebrow flex items-center gap-1.5 text-[0.58rem] text-muted">
-          <span className={cn("size-1.5 rounded-full", natureBg[n])} />
+          <span className={cn("size-1.5 rounded-full", NATURE_STYLES[n].fill)} />
           {t.nature[n]}
         </span>
       ))}
@@ -219,13 +221,13 @@ export function WeekList({
   const s = parseISO(start);
   const days = Array.from({ length: 7 }, (_, i) => isoOf(s.y, s.m, s.d + i));
   return (
-    <ol className="divide-y divide-dashed divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
+    <ol className="divide-y divide-dashed divide-line overflow-hidden rounded-lg border border-line bg-surface">
       {days.map((iso, i) => {
         const e = byDate[iso];
         const ts = (e?.transitIds ?? []).map((id) => byId[id]).filter(Boolean);
         const { d, weekday } = parseISO(iso);
         return (
-          <li key={iso} className="animate-rise" style={{ ["--i" as string]: i }}>
+          <li key={iso} className="animate-rise" style={stagger(i)}>
             <button
               onClick={() => onPick?.(iso)}
               className="flex w-full items-start gap-4 px-4 py-4 text-left transition-colors hover:bg-sky-soft/25 sm:px-6"
@@ -273,13 +275,12 @@ export function DayDetail({
   return (
     <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
       <div className="mx-auto w-full max-w-[300px] lg:sticky lg:top-6 lg:self-start">
-        <Portal key={iso} className="text-primary" innerClassName="relative flex flex-col items-center gap-2 overflow-hidden">
-          <StarField count={10} seed={d} className="text-ornament opacity-60" />
-          <span className="eyebrow relative text-muted">{t.dates.weekdays[weekday]}</span>
-          <span className="display relative text-6xl text-ink">{d}</span>
-          <span className="relative font-serif italic text-muted">{fmtDayMonthYear(t, iso)}</span>
+        <Portal key={iso} stars={{ count: 10, seed: d }} className="text-primary" innerClassName="flex flex-col items-center gap-2">
+          <span className="eyebrow text-muted">{t.dates.weekdays[weekday]}</span>
+          <span className="display text-6xl text-ink">{d}</span>
+          <span className="font-serif italic text-muted">{fmtDayMonthYear(t, iso)}</span>
           {entry?.lunation && (
-            <div className="relative mt-3 flex flex-col items-center gap-2 text-ink">
+            <div className="mt-3 flex flex-col items-center gap-2 text-ink">
               <MoonPhase phase={entry.lunation.phase} size={56} eclipse={!!entry.lunation.eclipse} className="animate-float" />
               <span className="eyebrow text-[0.62rem]">
                 {entry.lunation.eclipse ? `${t.eclipse.prefix} · ` : ""}
@@ -308,9 +309,9 @@ export function DayDetail({
       <div className="space-y-5">
         {entry?.note && <p className="font-serif text-lg italic text-muted">{entry.note}</p>}
         {ts.length ? (
-          ts.map((tr, i) => <TransitCard key={tr.id} t={tr} style={{ ["--i" as string]: i }} />)
+          ts.map((tr, i) => <TransitCard key={tr.id} t={tr} style={stagger(i)} />)
         ) : (
-          <p className="rounded-[var(--radius-lg)] border border-dashed border-line p-8 text-center italic text-muted">{t.calendar.quietDay}</p>
+          <p className="rounded-lg border border-dashed border-line p-8 text-center italic text-muted">{t.calendar.quietDay}</p>
         )}
       </div>
     </div>
@@ -374,14 +375,11 @@ export function YearTimeline({
             const a = pos(tr.start);
             const b = pos(tr.end);
             return (
-              <div key={tr.id} className="relative h-12 animate-rise" style={{ ["--i" as string]: i }}>
+              <div key={tr.id} className="relative h-12 animate-rise" style={stagger(i)}>
                 <div
                   className={cn(
                     "absolute inset-y-0 flex items-center gap-2 overflow-hidden rounded-full border px-3",
-                    tr.nature === "favorable" && "border-favorable/60 bg-favorable/15",
-                    tr.nature === "tense" && "border-tense/60 bg-tense/15",
-                    tr.nature === "mixed" && "border-mixed/60 bg-mixed/15",
-                    tr.nature === "eclipse" && "border-eclipse/60 bg-eclipse/15",
+                    NATURE_STYLES[tr.nature].band,
                     // Bands that continue past the year are cut flat on that side
                     parseISO(tr.start).y < year && "rounded-l-none border-l-0",
                     parseISO(tr.end).y > year && "rounded-r-none border-r-0",
@@ -396,7 +394,7 @@ export function YearTimeline({
                   .filter((d) => parseISO(d).y === year)
                   .map((d) => (
                     <Tooltip key={d} content={t.calendar.exactTooltip(fmtShort(t, d, true))}>
-                      <span className={cn("absolute -top-1.5 -translate-x-1/2", natureText[tr.nature])} style={{ left: `${pos(d)}%` }}>
+                      <span className={cn("absolute -top-1.5 -translate-x-1/2", NATURE_STYLES[tr.nature].text)} style={{ left: `${pos(d)}%` }}>
                         <Sparkle size={13} className="animate-twinkle" />
                       </span>
                     </Tooltip>

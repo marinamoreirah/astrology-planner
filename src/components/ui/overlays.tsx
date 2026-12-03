@@ -55,7 +55,7 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
         <RTooltip.Portal>
           <RTooltip.Content
             sideOffset={6}
-            className="z-50 max-w-64 rounded-[var(--radius-md)] bg-surface-ink px-3 py-2 font-serif text-sm text-on-surface-ink shadow-[var(--shadow-card)] data-[state=delayed-open]:animate-rise"
+            className="z-50 max-w-64 rounded-md bg-surface-ink px-3 py-2 font-serif text-sm text-on-surface-ink shadow-card data-[state=delayed-open]:animate-rise"
           >
             {content}
             <RTooltip.Arrow className="fill-surface-ink" />
@@ -95,7 +95,7 @@ export function Drawer({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-[var(--brand-night)]/45 backdrop-blur-[2px] data-[state=open]:animate-[rise_.3s_ease-out]" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-scrim backdrop-blur-[2px] data-[state=open]:animate-[rise_.3s_ease-out]" />
         <Dialog.Content
           tabIndex={-1}
           onOpenAutoFocus={(e) => {
@@ -106,8 +106,8 @@ export function Drawer({
           style={{ ["--drawer-w" as string]: `${DRAWER_W}px` }}
           className={cn(
             "fixed z-50 flex flex-col bg-bg text-ink shadow-2xl outline-none",
-            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[40px] data-[state=open]:animate-[rise_.45s_var(--ease-celeste)]",
-            "sm:inset-y-3 sm:left-auto sm:right-3 sm:max-h-none sm:w-[var(--drawer-w)] sm:rounded-b-[var(--radius-lg)] sm:rounded-t-[calc(var(--drawer-w)/2)]",
+            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[40px] data-[state=open]:animate-[rise_.45s_var(--ease-gentle)]",
+            "sm:inset-y-3 sm:left-auto sm:right-3 sm:max-h-none sm:w-[var(--drawer-w)] sm:rounded-b-lg sm:rounded-t-[calc(var(--drawer-w)/2)]",
           )}
         >
           {/* Inner hairline following the arch (desktop only) */}

@@ -15,9 +15,10 @@ export type AspectId = "conjunction" | "opposition" | "square" | "trine" | "sext
 export type Element = "fire" | "earth" | "air" | "water";
 
 /** Nature of a transit. Drives the color of every transit across the UI. */
-export type Nature = "favorable" | "tense" | "mixed" | "eclipse";
+export const NATURES = ["favorable", "tense", "mixed", "eclipse"] as const;
+export type Nature = (typeof NATURES)[number];
 
-const VS15 = "︎"; // variation selector: force text presentation, never emoji
+const VS15 = "\uFE0E"; // variation selector: force text presentation, never emoji
 
 export const PLANET_GLYPHS: Record<PlanetId, string> = {
   sun: "☉",

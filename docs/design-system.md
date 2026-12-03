@@ -58,8 +58,24 @@ The Moon is drawn for the **southern hemisphere** by default (waxing crescent li
 Easing `cubic-bezier(0.22, 1, 0.36, 1)`. Twinkle 3.2s · open portal 0.9s · rise 0.7s with a 70ms stagger · float 5s. Everything stops under `prefers-reduced-motion`.
 
 ## Component library
-- `src/components/ornaments`: vector ornaments.
-- `src/components/ui`: `Button`, `Field` / `Input` / `DateInput` / `TimeInput` / `Select` / `Textarea` / `Choice`, `CityAutocomplete`, `OracleCard` / `Portal` / `SectionTitle`, `NatureBadge` / `Tag`, `Tabs`, `Tooltip`, `Drawer`, `ThemeToggle`, `LocaleSwitcher`.
-- `src/components/astro`: `PlanetGlyph` / `SignGlyph` / `AspectGlyph` / `TransitFormula`, `MoonPhase` / `LunationChip`, `TransitCard` / `TransitCardCompact`, `IntensityMeter`, `CycleTimeline`, `EclipseMarker`, `PeriodSummaryCard`, `CalendarExplorer` (`YearTimeline`, `MonthGrid`, `WeekList`, `DayDetail`), `ChartWheel`, `PositionsTable`.
+Reuse before you build. Before writing new markup, check whether one of these already does the job or can take a prop.
+
+- `src/components/ornaments`: vector ornaments and `StarField`.
+- `src/components/ui`:
+  - `Button` (variants primary, ink, outline, ghost; `asChild` for links).
+  - `Field` wraps any control with a label, hint and error. Controls: `Input` (with `leadingIcon`), `DateInput`, `TimeInput`, `Select`, `Textarea`, `Choice`, and `CityAutocomplete`, which is built on `Input`.
+  - `OracleCard` (tones paper and ink, optional corner rays), `Portal` (optional `stars`), `SectionTitle`.
+  - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Drawer`, `ThemeToggle`, `LocaleSwitcher`.
+- `src/components/astro`:
+  - Glyphs: `PlanetGlyph`, `SignGlyph`, `AspectGlyph`, `TransitFormula`.
+  - Moon: `MoonPhase`, `LunationChip`, `EclipseMarker`.
+  - Readings: `TransitCard`, `TransitCardCompact`, `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard`.
+  - Calendar: `CalendarExplorer`, built from `YearTimeline`, `MonthGrid`, `WeekList` and `DayDetail`.
+  - Chart: `ChartWheel`, `PositionsTable`.
+
+Shared helpers:
+- `NATURE_STYLES` (`src/lib/nature-styles.ts`) is the only map from a transit's nature to classes: `text`, `fill`, `tinted`, `band`, `stroke`. Never write `text-favorable` and friends by hand in a component.
+- `stagger(i)` (`src/lib/motion.ts`) sets the index for cascading `animate-rise` and `animate-twinkle`.
+- Theme utilities instead of arbitrary values: `rounded-sm|md|lg`, `shadow-card`, `shadow-focus`, `ease-gentle`.
 
 Every component that shows text reads it from the i18n dictionary (`useI18n()`); see [i18n.md](i18n.md).

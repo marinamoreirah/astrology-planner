@@ -5,20 +5,14 @@ import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/i18n/provider";
 import type { CycleHit, PeriodSummary, TransitReading } from "@/lib/astro/types";
-import type { Nature } from "@/lib/astro/symbols";
+import type { Nature, PlanetId } from "@/lib/astro/symbols";
 import { fmtRange, fmtShort } from "@/lib/format";
-import { NatureBadge, natureBg, natureText } from "@/components/ui/badge";
+import { NatureBadge } from "@/components/ui/badge";
+import { NATURE_STYLES } from "@/lib/nature-styles";
 import { OracleCard, Portal } from "@/components/ui/card";
-import { Comet, Constellation, Crystal, Eye, Key, Sparkle, StarField, r3 } from "@/components/ornaments/ornaments";
+import { Comet, Constellation, Crystal, Eye, Key, Sparkle, r3 } from "@/components/ornaments/ornaments";
 import { PlanetGlyph, TransitFormula } from "./glyphs";
-
-// Arch medallion tinted by the transit's nature. Text inside uses the "-ink" tone.
-const natureMedal: Record<Nature, string> = {
-  favorable: "border-favorable/50 bg-favorable-soft text-favorable-ink",
-  tense: "border-tense/50 bg-tense-soft text-tense-ink",
-  mixed: "border-mixed/50 bg-mixed-soft text-mixed-ink",
-  eclipse: "border-eclipse/50 bg-eclipse-soft text-eclipse-ink",
-};
+import { stagger } from "@/lib/motion";
 
 /* ---------------- Intensity: five sparkles ---------------- */
 
@@ -35,10 +29,28 @@ export function IntensityMeter({
 }) {
   const { t } = useI18n();
   return (
-    <span className={cn("inline-flex items-center gap-0.5", natureText[nature], className)} aria-label={t.reading.intensity(value)} role="img">
+    <span className={cn("inline-flex items-center gap-0.5", NATURE_STYLES[nature].text, className)} aria-label={t.reading.intensity(value)} role="img">
       {Array.from({ length: 5 }).map((_, i) => (
         <Sparkle key={i} size={size} className={cn("transition-opacity", i < value ? "opacity-100" : "opacity-20")} />
       ))}
+    </span>
+  );
+}
+
+/* ---------------- Medallion: the transiting planet inside a tinted arch ---------------- */
+
+const MEDALLION_SIZES = {
+  sm: { box: "h-[52px] w-11 pt-1.5", glyph: "text-[1.45rem]" },
+  md: { box: "h-[68px] w-14 pt-2", glyph: "text-[1.9rem]" },
+} as const;
+
+/** Arch tinted by the transit's nature. Decorative: the card title already names the planet. */
+export function TransitMedallion({ planet, nature, size = "md" }: { planet: PlanetId; nature: Nature; size?: keyof typeof MEDALLION_SIZES }) {
+  const s = MEDALLION_SIZES[size];
+  return (
+    <span aria-hidden className={cn("portal relative grid shrink-0 place-items-center border", s.box, NATURE_STYLES[nature].tinted)}>
+      <PlanetGlyph id={planet} title={false} className={s.glyph} />
+      {size === "md" && <Sparkle size={9} className="absolute right-1.5 top-4 animate-twinkle" />}
     </span>
   );
 }
@@ -56,12 +68,12 @@ export function CycleTimeline({ hits, nature = "mixed", className }: { hits: Cyc
         style={{ ["--n" as string]: hits.length }}
       />
       {hits.map((h, i) => (
-        <li key={i} className="relative flex flex-col items-center text-center animate-rise" style={{ ["--i" as string]: i }}>
+        <li key={i} className="relative flex flex-col items-center text-center animate-rise" style={stagger(i)}>
           <span
             className={cn(
               "relative z-10 grid size-[19px] place-items-center rounded-full border",
               h.status === "past" && "border-line-strong/60 bg-bg",
-              h.status === "current" && cn("animate-pulse-ring border-transparent text-bg", natureBg[nature]),
+              h.status === "current" && cn("animate-pulse-ring border-transparent text-bg", NATURE_STYLES[nature].fill),
               h.status === "future" && "border-dashed border-line-strong/60 bg-bg",
             )}
           >
@@ -103,27 +115,13 @@ function ReadingBlock({ icon, title, items, tone }: { icon: ReactNode; title: st
 
 /* ---------------- TransitCard: the full transit card ---------------- */
 
-export function TransitCard({
-  t: transit,
-  compact = false,
-  className,
-  style,
-}: {
-  t: TransitReading;
-  compact?: boolean;
-  className?: string;
-  style?: CSSProperties;
-}) {
+export function TransitCard({ t: transit, className, style }: { t: TransitReading; className?: string; style?: CSSProperties }) {
   const { t } = useI18n();
-  if (compact) return <TransitCardCompact t={transit} className={className} style={style} />;
   return (
     <OracleCard className={cn("animate-rise", className)} style={style} pad="md">
       <div className="flex flex-col-reverse items-start justify-between gap-3 sm:flex-row">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span className={cn("portal relative grid h-[68px] w-14 shrink-0 place-items-center border pt-2", natureMedal[transit.nature])}>
-            <PlanetGlyph id={transit.transiting} className="text-[1.9rem]" />
-            <Sparkle size={9} className="absolute right-1.5 top-4 animate-twinkle" />
-          </span>
+          <TransitMedallion planet={transit.transiting} nature={transit.nature} size="md" />
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-x-2 text-muted">
               <TransitFormula
@@ -221,9 +219,7 @@ export function TransitCardCompact({
       <div className="flex items-center gap-4">
         {/* Weight in one block: medallion color = nature, sparkles = intensity */}
         <div className="flex shrink-0 flex-col items-center gap-1.5">
-          <span className={cn("portal grid h-[52px] w-11 place-items-center border pt-1.5", natureMedal[transit.nature])} aria-hidden>
-            <PlanetGlyph id={transit.transiting} title={false} className="text-[1.45rem]" />
-          </span>
+          <TransitMedallion planet={transit.transiting} nature={transit.nature} size="sm" />
           <IntensityMeter value={transit.intensity} nature={transit.nature} size={8} className="gap-px" />
           <span className="sr-only">{t.nature[transit.nature]}</span>
         </div>
@@ -257,12 +253,11 @@ export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "mont
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(260px,320px)_1fr] lg:items-start">
       <div className="relative mx-auto w-full max-w-[340px] text-primary">
-        <Portal innerClassName="relative flex min-h-[380px] flex-col items-center justify-center gap-3 overflow-hidden">
-          <StarField count={12} className="text-ornament opacity-70" />
-          <Eye size={30} className="relative text-ornament" />
-          <p className="relative eyebrow text-muted">{level === "month" ? t.summary.month : t.summary.week}</p>
-          <h3 className="relative display text-2xl text-ink">{s.title}</h3>
-          <p className="relative font-serif text-xl italic text-primary">{s.theme}</p>
+        <Portal stars={{ count: 12 }} innerClassName="flex min-h-[380px] flex-col items-center justify-center gap-3">
+          <Eye size={30} className="text-ornament" />
+          <p className="eyebrow text-muted">{level === "month" ? t.summary.month : t.summary.week}</p>
+          <h3 className="display text-2xl text-ink">{s.title}</h3>
+          <p className="font-serif text-xl italic text-primary">{s.theme}</p>
         </Portal>
       </div>
       <OracleCard className="animate-rise">
@@ -271,7 +266,7 @@ export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "mont
         <ul className="mt-2 divide-y divide-dashed divide-line">
           {s.keyDates.map((k) => (
             <li key={k.date + k.label} className="flex items-center gap-3 py-2">
-              <span className={cn("size-2 shrink-0 rounded-full", natureBg[k.nature])} />
+              <span className={cn("size-2 shrink-0 rounded-full", NATURE_STYLES[k.nature].fill)} />
               <span className="eyebrow w-14 shrink-0 text-[0.64rem] tabular-nums">{fmtShort(t, k.date)}</span>
               <span className="leading-snug">{k.label}</span>
             </li>
@@ -316,7 +311,7 @@ export function EclipseMarker({ kind, size = 22, className }: { kind: "solar" | 
               );
             })}
           </g>
-          <circle cx="12" cy="12" r="6" fill="var(--brand-night)" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="12" cy="12" r="6" fill="var(--eclipse-disc)" stroke="currentColor" strokeWidth="1.2" />
         </>
       ) : (
         <>

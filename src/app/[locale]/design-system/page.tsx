@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { isLocale, type Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,9 @@ import { PositionsTable } from "@/components/astro/positions-table";
 import { CalendarExplorer } from "@/components/astro/calendar";
 import { ASPECT_IDS, PLANET_IDS, SIGNS, SIGN_ORDER } from "@/lib/astro/symbols";
 import { getSampleData, type SampleData } from "@/lib/mock/sample-data";
+import { NATURE_STYLES } from "@/lib/nature-styles";
 import { BirthFormDemo, CompactListDemo, OverlaysDemo } from "./demos";
+import { stagger } from "@/lib/motion";
 
 /*
  * Living design system. Documentation copy on this page is English (it is developer documentation);
@@ -84,7 +87,7 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
         <Typography />
         <Iconography />
         <ShapesMotion />
-        <Primitives />
+        <Primitives sample={sample} />
         <AstroComponents sample={sample} />
         <Section
           id="calendar"
@@ -137,7 +140,7 @@ function Hero() {
       <CornerRays size={140} className="absolute bottom-0 left-0 -scale-y-100 opacity-70" />
       <CornerRays size={140} className="absolute bottom-0 right-0 -scale-100 opacity-70" />
       {scattered.map((s, i) => (
-        <span key={i} className={cn("pointer-events-none absolute", s.cls)} style={{ ["--i" as string]: i }}>
+        <span key={i} className={cn("pointer-events-none absolute", s.cls)} style={stagger(i)}>
           {s.el}
         </span>
       ))}
@@ -156,7 +159,7 @@ function Hero() {
           <div className="my-6 flex items-center justify-center gap-3 text-[var(--brand-cobalt)]">
             <Sparkle size={12} className="animate-twinkle" />
             <Starburst size={18} />
-            <Sparkle size={12} className="animate-twinkle" style={{ ["--i" as string]: 3 }} />
+            <Sparkle size={12} className="animate-twinkle" style={stagger(3)} />
           </div>
           <p className="eyebrow text-[0.66rem] leading-relaxed">
             Brand, components
@@ -194,6 +197,20 @@ function Sub({ title, children, className }: { title: string; children: ReactNod
   );
 }
 
+/** A list of things the app never does, crossed out. Used for the visual and the voice don'ts. */
+function DontList({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3">
+          <X aria-hidden className="mt-1 size-3.5 shrink-0" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* ================= 01 PRINCIPLES ================= */
 
 function Principles() {
@@ -213,7 +230,7 @@ function Principles() {
     <Section id="principles" eyebrow="01 · Principles" title="An oracle deck" intro="Four ideas guide the visual decisions in the app. When a detail is unclear, come back here.">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {ideas.map((p, i) => (
-          <OracleCard key={p.t} className="animate-rise" style={{ ["--i" as string]: i }}>
+          <OracleCard key={p.t} className="animate-rise" style={stagger(i)}>
             <span className="text-primary">{p.icon}</span>
             <h3 className="display mt-4 text-base">{p.t}</h3>
             <p className="mt-2 text-muted">{p.d}</p>
@@ -222,16 +239,7 @@ function Principles() {
       </div>
       <OracleCard tone="ink" className="mt-6" rays>
         <p className="eyebrow">Never</p>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {never.map((n) => (
-            <li key={n} className="flex gap-3">
-              <span aria-hidden className="mt-1 font-display text-sm">
-                ✕
-              </span>
-              {n}
-            </li>
-          ))}
-        </ul>
+        <DontList items={never} />
       </OracleCard>
     </Section>
   );
@@ -261,7 +269,7 @@ function Colors() {
       <Sub title="Brand colors">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {BRAND_SWATCHES.map((s, i) => (
-            <div key={s.name} className="animate-rise" style={{ ["--i" as string]: i }}>
+            <div key={s.name} className="animate-rise" style={stagger(i)}>
               <div className="portal aspect-[4/5] border border-line" style={{ background: `var(${s.v})` }} />
               <p className="display mt-2 text-sm">{s.name}</p>
               <p className="font-display text-xs tabular-nums text-muted">{s.hex}</p>
@@ -281,7 +289,7 @@ function Colors() {
               ["eclipse", "Amethyst", "Eclipses and nodes: turning points in a cycle."],
             ] as const
           ).map(([n, name, d]) => (
-            <OracleCard key={n} pad="sm" frame={false} className={`bg-${n}-soft`}>
+            <OracleCard key={n} pad="sm" frame={false} className={NATURE_STYLES[n].tinted}>
               <NatureBadge nature={n} />
               <p className="display mt-3 text-sm">{name}</p>
               <p className="text-sm text-ink/85">{d}</p>
@@ -397,8 +405,8 @@ function Iconography() {
           {Object.entries(ORNAMENTS).map(([name, Icon], i) => (
             <div
               key={name}
-              className="flex flex-col items-center gap-2 rounded-[var(--radius-md)] border border-line bg-surface py-5 text-primary transition-transform duration-500 hover:-translate-y-1 animate-rise"
-              style={{ ["--i" as string]: i }}
+              className="flex flex-col items-center gap-2 rounded-md border border-line bg-surface py-5 text-primary transition-transform duration-500 hover:-translate-y-1 animate-rise"
+              style={stagger(i)}
             >
               <Icon size={28} />
               <span className="eyebrow text-[0.55rem] text-muted">{name}</span>
@@ -419,7 +427,7 @@ function Iconography() {
       <Sub title="Planets and points" className="mt-12">
         <div className="flex flex-wrap gap-2">
           {PLANET_IDS.map((p) => (
-            <span key={p} className="flex min-w-24 flex-col items-center gap-1 rounded-b-[var(--radius-md)] rounded-t-full border border-line bg-surface px-3 pb-2 pt-4">
+            <span key={p} className="flex min-w-24 flex-col items-center gap-1 rounded-b-md rounded-t-full border border-line bg-surface px-3 pb-2 pt-4">
               <PlanetGlyph id={p} className="text-2xl" />
             </span>
           ))}
@@ -430,7 +438,7 @@ function Iconography() {
         <Sub title="Signs">
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
             {SIGN_ORDER.map((s) => (
-              <span key={s} className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-line bg-surface py-3">
+              <span key={s} className="flex flex-col items-center gap-1 rounded-md border border-line bg-surface py-3">
                 <SignGlyph id={s} colored className="text-2xl" />
               </span>
             ))}
@@ -439,7 +447,7 @@ function Iconography() {
         <Sub title="Aspects">
           <div className="grid grid-cols-3 gap-2">
             {ASPECT_IDS.map((a) => (
-              <span key={a} className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-line bg-surface py-3">
+              <span key={a} className="flex flex-col items-center gap-1 rounded-md border border-line bg-surface py-3">
                 <AspectGlyph id={a} className="text-2xl" />
               </span>
             ))}
@@ -489,7 +497,7 @@ function ShapesMotion() {
           <p className="mt-2 text-sm italic text-muted">Arch with a double hairline. It opens from the bottom up on entry.</p>
         </div>
         <div>
-          <div className="relative h-56 overflow-hidden rounded-[var(--radius-lg)] bg-surface-ink text-ornament">
+          <div className="relative h-56 overflow-hidden rounded-lg bg-surface-ink text-ornament">
             <StarField count={18} seed={11} />
             <CornerRays size={90} className="absolute left-0 top-0 opacity-60" />
             <Crescent size={48} className="absolute bottom-6 right-6 animate-float" />
@@ -519,7 +527,7 @@ function ShapesMotion() {
 
 /* ================= 06 PRIMITIVES ================= */
 
-function Primitives() {
+function Primitives({ sample }: { sample: SampleData }) {
   return (
     <Section id="primitives" eyebrow="06 · Primitives" title="Building blocks">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
@@ -553,12 +561,12 @@ function Primitives() {
             </div>
           </Sub>
           <Sub title="Tabs, tooltip and sheet">
-            <OverlaysDemo />
+            <OverlaysDemo sample={sample} />
           </Sub>
         </div>
         <Sub title="Birth details form">
           <OracleCard pad="lg">
-            <BirthFormDemo />
+            <BirthFormDemo cities={sample.cities} />
           </OracleCard>
         </Sub>
       </div>
@@ -582,7 +590,7 @@ function AstroComponents({ sample }: { sample: SampleData }) {
         </Sub>
         <div className="space-y-10">
           <Sub title="Transit card (compact)">
-            <CompactListDemo />
+            <CompactListDemo sample={sample} />
             <p className="mt-3 text-sm italic text-muted">
               Used in lists and summaries. It shows the title, the date and the intensity, and opens the full reading on tap.
             </p>
@@ -686,7 +694,7 @@ function Voice({ locale }: { locale: Locale }) {
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {VOICE_RULES.map((r, i) => (
-          <OracleCard key={r.t} className="animate-rise" style={{ ["--i" as string]: i }}>
+          <OracleCard key={r.t} className="animate-rise" style={stagger(i)}>
             <h3 className="display text-sm">{r.t}</h3>
             <p className="mt-2 text-muted">{r.d}</p>
             <p className="mt-4 border-l-2 border-primary/50 pl-3 font-serif italic">{r.ex[locale]}</p>
@@ -695,16 +703,7 @@ function Voice({ locale }: { locale: Locale }) {
       </div>
       <OracleCard tone="ink" className="mt-6">
         <p className="eyebrow">Patterns the app never uses</p>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {BANNED.map((b) => (
-            <li key={b} className="flex gap-3">
-              <span aria-hidden className="mt-1 font-display text-sm">
-                ✕
-              </span>
-              {b}
-            </li>
-          ))}
-        </ul>
+        <DontList items={BANNED} />
         <p className="mt-4 text-sm italic opacity-80">Run npm run voice to scan the project copy for these patterns.</p>
       </OracleCard>
     </Section>
