@@ -239,9 +239,18 @@ export const en = {
     birthCity: "City of birth",
     cityPlaceholder: "Type the city where you were born",
     timeZone: "time zone",
-    houseSystem: "House system",
-    placidus: "Placidus",
-    wholeSign: "Whole sign",
+    houseSystem: "How to divide the houses",
+    houseSystemHint: "Houses split the chart into 12 areas of life, like work, home and relationships. If you are not sure, keep the recommended one.",
+    houseSystems: {
+      placidus: {
+        label: "Placidus (recommended)",
+        hint: "The method most astrologers use today. House sizes vary with the place and time of birth.",
+      },
+      wholeSign: {
+        label: "Whole sign",
+        hint: "The oldest method: each sign is one whole house. A good choice when the birth time is uncertain.",
+      },
+    },
     goals: "What do you want from 2027?",
     goalsPlaceholder: "For example: change careers, publish a book, take better care of my health...",
     goalsHint: "This helps the reading talk about your actual life.",

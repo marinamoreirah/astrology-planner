@@ -230,9 +230,18 @@ export const ptBR: Dictionary = {
     birthCity: "Cidade de nascimento",
     cityPlaceholder: "Digite a cidade de nascimento",
     timeZone: "fuso",
-    houseSystem: "Sistema de casas",
-    placidus: "Placidus",
-    wholeSign: "Signos inteiros",
+    houseSystem: "Como dividir as casas",
+    houseSystemHint: "As casas dividem o mapa em 12 áreas da vida, como trabalho, lar e relacionamentos. Se tiver dúvida, deixe a recomendada.",
+    houseSystems: {
+      placidus: {
+        label: "Placidus (recomendado)",
+        hint: "O método mais usado pelas astrólogas hoje. O tamanho das casas varia com o lugar e a hora do nascimento.",
+      },
+      wholeSign: {
+        label: "Signos inteiros",
+        hint: "O método mais antigo: cada signo é uma casa inteira. Uma boa escolha quando a hora de nascimento é incerta.",
+      },
+    },
     goals: "O que você quer para 2027?",
     goalsPlaceholder: "Por exemplo: mudar de área, publicar um livro, cuidar melhor da saúde...",
     goalsHint: "Com isso, a leitura consegue falar da sua vida.",

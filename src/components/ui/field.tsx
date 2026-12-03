@@ -1,5 +1,4 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { ChevronDown } from "lucide-react";
+import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
@@ -71,17 +70,6 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return <textarea className={cn(control, "min-h-28 py-3 leading-relaxed", className)} {...props} />;
 }
 
-export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <div className="relative">
-      <select className={cn(control, "h-12 appearance-none pr-10", className)} {...props}>
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
-    </div>
-  );
-}
-
 /** Pick one of a few options (e.g. birth time precision). */
 export function Choice<T extends string>({
   id,
@@ -98,7 +86,7 @@ export function Choice<T extends string>({
   options: { value: T; label: string; hint?: string }[];
 }) {
   return (
-    <div id={id} role="radiogroup" aria-labelledby={`${id}-label`} className="grid gap-2 sm:grid-cols-3">
+    <div id={id} role="radiogroup" aria-labelledby={`${id}-label`} className="grid gap-2 sm:auto-cols-fr sm:grid-flow-col">
       {options.map((o) => {
         const active = o.value === value;
         return (

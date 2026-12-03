@@ -5,6 +5,7 @@ export type TimePrecision = "exact" | "approximate" | "unknown";
 export const TIME_PRECISIONS = ["exact", "approximate", "unknown"] as const satisfies readonly TimePrecision[];
 
 export type HouseSystem = "placidus" | "wholeSign";
+export const HOUSE_SYSTEMS = ["placidus", "wholeSign"] as const satisfies readonly HouseSystem[];
 
 /** Someone whose chart and yearly plans the app keeps. Stored in the local database from milestone 1. */
 export type Person = {
