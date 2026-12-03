@@ -12,12 +12,14 @@ export type SignId =
 
 export type AspectId = "conjunction" | "opposition" | "square" | "trine" | "sextile" | "quincunx";
 
-export type Element = "fire" | "earth" | "air" | "water";
+export const ELEMENTS = ["fire", "earth", "air", "water"] as const;
+export type Element = (typeof ELEMENTS)[number];
 
 /** Nature of a transit. Drives the color of every transit across the UI. */
-export type Nature = "favorable" | "tense" | "mixed" | "eclipse";
+export const NATURES = ["favorable", "tense", "mixed", "eclipse"] as const;
+export type Nature = (typeof NATURES)[number];
 
-const VS15 = "︎"; // variation selector: force text presentation, never emoji
+const VS15 = "\uFE0E"; // variation selector: force text presentation, never emoji
 
 export const PLANET_GLYPHS: Record<PlanetId, string> = {
   sun: "☉",
