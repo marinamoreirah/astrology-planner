@@ -29,7 +29,6 @@ export const en = {
     name: "Astrology Planner",
     tagline: "Your year in the sky, day by day.",
     nav: { people: "People", settings: "Settings" },
-    sampleNotice: "Prototype: every screen uses a fictional sample chart. Saving and real calculations arrive in the next slices.",
   },
 
   notFound: {
@@ -55,7 +54,12 @@ export const en = {
     editTitle: "Edit person",
     edit: "Edit",
     save: "Save",
+    saving: "Saving...",
     cancel: "Cancel",
+    delete: "Delete person",
+    deleteTitle: (name: string) => `Delete ${name}?`,
+    deleteBody: "Their birth details and plans will be removed from this computer. This cannot be undone.",
+    deleteConfirm: "Delete",
     chartTitle: "Natal chart",
     plansTitle: "Plans",
     openPlan: "Open plan",
@@ -69,6 +73,7 @@ export const en = {
 
   plan: {
     title: (year: number) => `${year} plan`,
+    sampleNotice: "The events and readings below are still a fictional example. Real transits for this person arrive in the next slice.",
     keyTransits: "Key transits of the year",
     calendar: "Calendar",
     back: (name: string) => `Back to ${name}`,
@@ -254,7 +259,14 @@ export const en = {
     goals: "What do you want from 2027?",
     goalsPlaceholder: "For example: change careers, publish a book, take better care of my health...",
     goalsHint: "This helps the reading talk about your actual life.",
-    errorMessage: "Enter a date between 1900 and 2026.",
+    errorMessage: "Enter a date between 1900 and today.",
+    errors: {
+      nameRequired: "Enter a name.",
+      dateInvalid: "Enter a valid date.",
+      dateRange: "Enter a date between 1900 and today.",
+      timeRequired: "Enter the birth time, or mark that you don't know it.",
+      cityRequired: "Choose the city from the list.",
+    },
     submit: "Calculate my chart",
   },
 

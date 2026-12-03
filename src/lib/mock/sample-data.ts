@@ -12,21 +12,7 @@ import { sampleCopyPtBR } from "./copy.pt-BR";
 
 /* ---------------- Locale-independent structure ---------------- */
 
-export const SAMPLE_PERSON_ID = "sample";
-export const SAMPLE_YEAR = 2027;
-
-export const SAMPLE_CITIES: City[] = [
-  { name: "São Paulo", region: "SP", country: "BR", lat: -23.55, lon: -46.63, tz: "America/Sao_Paulo" },
-  { name: "São Luís", region: "MA", country: "BR", lat: -2.53, lon: -44.3, tz: "America/Fortaleza" },
-  { name: "São José dos Campos", region: "SP", country: "BR", lat: -23.18, lon: -45.88, tz: "America/Sao_Paulo" },
-  { name: "Rio de Janeiro", region: "RJ", country: "BR", lat: -22.91, lon: -43.17, tz: "America/Sao_Paulo" },
-  { name: "Belo Horizonte", region: "MG", country: "BR", lat: -19.92, lon: -43.94, tz: "America/Sao_Paulo" },
-  { name: "Salvador", region: "BA", country: "BR", lat: -12.97, lon: -38.5, tz: "America/Bahia" },
-  { name: "Lisbon", region: "PT", country: "PT", lat: 38.72, lon: -9.14, tz: "Europe/Lisbon" },
-  { name: "New York", region: "NY", country: "US", lat: 40.71, lon: -74.01, tz: "America/New_York" },
-  { name: "London", region: "GB", country: "GB", lat: 51.51, lon: -0.13, tz: "Europe/London" },
-  { name: "San Francisco", region: "CA", country: "US", lat: 37.77, lon: -122.42, tz: "America/Los_Angeles" },
-];
+const SAMPLE_CITY: City = { name: "São Paulo", region: "São Paulo", country: "BR", lat: -23.5475, lon: -46.6361, tz: "America/Sao_Paulo" };
 
 const CHART: Omit<NatalChartView, "name"> = {
   points: [
@@ -198,12 +184,12 @@ export function getSampleData(locale: Locale) {
   }));
 
   const person: Person = {
-    id: SAMPLE_PERSON_ID,
+    id: "sample",
     name: "Sam",
     birthDate: "1990-08-06",
     birthTime: "14:35",
     timePrecision: "exact",
-    city: SAMPLE_CITIES[0],
+    city: SAMPLE_CITY,
     houseSystem: "placidus",
     goals: copy.goals,
     planYears: [2027],
@@ -212,7 +198,6 @@ export function getSampleData(locale: Locale) {
   return {
     person,
     chart: { name: copy.chartName, ...CHART } satisfies NatalChartView,
-    cities: SAMPLE_CITIES,
     transits,
     byId: Object.fromEntries(transits.map((t) => [t.id, t])) as Record<SampleTransitId, TransitReading>,
     days,

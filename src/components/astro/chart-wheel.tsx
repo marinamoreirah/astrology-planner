@@ -14,7 +14,8 @@ import { stagger } from "@/lib/motion";
  */
 export function ChartWheel({ chart, className, size = 520 }: { chart: NatalChartView; className?: string; size?: number }) {
   const { t } = useI18n();
-  const asc = chart.points.find((p) => p.id === "asc")?.longitude ?? chart.cusps[0];
+  // Without a known birth time there is no Ascendant: 0° Aries goes on the left and no houses are drawn
+  const asc = chart.points.find((p) => p.id === "asc")?.longitude ?? 0;
   const C = 260;
   const R = { outer: 250, sign: 212, planet: 180, degree: 156, houseNum: 112, aspect: 100 };
 
