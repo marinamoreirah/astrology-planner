@@ -39,137 +39,76 @@
 }
 
 /* ------------------------------------------------------------------
-   2. Semantic tokens: light mode ("Paper")
+   2. Semantic tokens. Each one is defined once as light-dark(light, dark).
+      color-scheme decides which side applies: the system preference by
+      default, or the theme the person picked (data-theme on <html>).
    ------------------------------------------------------------------ */
 :root {
-  --bg: var(--brand-paper);
-  --surface: var(--brand-cream);
-  --surface-sunken: #f1d3c1;
-  --surface-ink: var(--brand-night);      /* cartas escuras dentro do modo claro */
-  --on-surface-ink: var(--brand-paper);
-  --ink: var(--brand-night);
-  --ink-muted: #5e5a86;
-  --ink-faint: #8f88aa;
-  --line: color-mix(in oklab, var(--brand-night) 22%, transparent);
-  --line-strong: var(--brand-night);
-  --primary: var(--brand-cobalt);
-  --on-primary: var(--brand-cream);
-  --sky: var(--brand-cornflower);
-  --sky-soft: var(--brand-lavender);
-  --ornament: var(--brand-cornflower);
-  --focus: var(--brand-cobalt);
-  --moon-lit: var(--brand-cream);
-  --moon-shadow: var(--brand-cornflower);
-
-  --favorable: var(--brand-sage);
-  /* Tinted surfaces: OKLab distance ≥ 0.06 from the paper background (see docs/design-system.md) */
-  --favorable-soft: #c8d8d2;
-  --tense: var(--brand-terracotta);
-  --tense-soft: #eac0af;
-  --mixed: var(--brand-gold);
-  --mixed-soft: #f1d49e;
-  --eclipse: var(--brand-amethyst);
-  --eclipse-soft: #d1cdda;
-  /* Text on tinted surfaces (≥ 4.5:1) */
-  --favorable-ink: #2d634f;
-  --tense-ink: #893523;
-  --mixed-ink: #7c520e;
-  --eclipse-ink: #5b4e7a;
-
-  --fire: var(--brand-terracotta);
-  --earth: var(--brand-sage);
-  --air: var(--brand-gold);
-  --water: var(--brand-cobalt);
-
-  --shadow-card: 0 1px 0 color-mix(in oklab, var(--brand-night) 10%, transparent),
-    0 10px 30px -18px color-mix(in oklab, var(--brand-night) 45%, transparent);
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
   color-scheme: light;
 }
-
-/* Dark mode ("Night"), inspired by the navy oracle card */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: var(--brand-abyss);
-    --surface: var(--brand-abyss-2);
-    --surface-sunken: #0a0e33;
-    --surface-ink: var(--brand-paper);
-    --on-surface-ink: var(--brand-night);
-    --ink: var(--brand-paper);
-    --ink-muted: #b9b4d9;
-    --ink-faint: #8a86b4;
-    --line: color-mix(in oklab, var(--brand-paper) 20%, transparent);
-    --line-strong: var(--brand-paper);
-    --primary: var(--brand-cornflower-light);
-    --on-primary: var(--brand-abyss);
-    --sky: var(--brand-cornflower);
-    --sky-soft: #2b3a8c;
-    --ornament: var(--brand-cornflower-light);
-    --focus: var(--brand-cornflower-light);
-    --moon-lit: var(--brand-paper);
-    --moon-shadow: #2b3a8c;
-    --favorable: var(--brand-sage-light);
-    --favorable-soft: color-mix(in oklab, var(--brand-sage-light) 14%, var(--brand-abyss-2));
-    --tense: var(--brand-terracotta-light);
-    --tense-soft: color-mix(in oklab, var(--brand-terracotta-light) 14%, var(--brand-abyss-2));
-    --mixed: var(--brand-gold-light);
-    --mixed-soft: color-mix(in oklab, var(--brand-gold-light) 14%, var(--brand-abyss-2));
-    --eclipse: var(--brand-amethyst-light);
-    --eclipse-soft: color-mix(in oklab, var(--brand-amethyst-light) 16%, var(--brand-abyss-2));
-    --favorable-ink: var(--brand-sage-light);
-    --tense-ink: var(--brand-terracotta-light);
-    --mixed-ink: var(--brand-gold-light);
-    --eclipse-ink: var(--brand-amethyst-light);
-    --fire: var(--brand-terracotta-light);
-    --earth: var(--brand-sage-light);
-    --air: var(--brand-gold-light);
-    --water: var(--brand-cornflower-light);
-    --shadow-card: 0 1px 0 color-mix(in oklab, black 30%, transparent),
-      0 14px 34px -18px color-mix(in oklab, black 80%, transparent);
-    color-scheme: dark;
-  }
-}
 :root[data-theme="dark"] {
-  --bg: var(--brand-abyss);
-  --surface: var(--brand-abyss-2);
-  --surface-sunken: #0a0e33;
-  --surface-ink: var(--brand-paper);
-  --on-surface-ink: var(--brand-night);
-  --ink: var(--brand-paper);
-  --ink-muted: #b9b4d9;
-  --ink-faint: #8a86b4;
-  --line: color-mix(in oklab, var(--brand-paper) 20%, transparent);
-  --line-strong: var(--brand-paper);
-  --primary: var(--brand-cornflower-light);
-  --on-primary: var(--brand-abyss);
-  --sky: var(--brand-cornflower);
-  --sky-soft: #2b3a8c;
-  --ornament: var(--brand-cornflower-light);
-  --focus: var(--brand-cornflower-light);
-  --moon-lit: var(--brand-paper);
-  --moon-shadow: #2b3a8c;
-  --favorable: var(--brand-sage-light);
-  --favorable-soft: color-mix(in oklab, var(--brand-sage-light) 14%, var(--brand-abyss-2));
-  --tense: var(--brand-terracotta-light);
-  --tense-soft: color-mix(in oklab, var(--brand-terracotta-light) 14%, var(--brand-abyss-2));
-  --mixed: var(--brand-gold-light);
-  --mixed-soft: color-mix(in oklab, var(--brand-gold-light) 14%, var(--brand-abyss-2));
-  --eclipse: var(--brand-amethyst-light);
-  --eclipse-soft: color-mix(in oklab, var(--brand-amethyst-light) 16%, var(--brand-abyss-2));
-  --favorable-ink: var(--brand-sage-light);
-  --tense-ink: var(--brand-terracotta-light);
-  --mixed-ink: var(--brand-gold-light);
-  --eclipse-ink: var(--brand-amethyst-light);
-  --fire: var(--brand-terracotta-light);
-  --earth: var(--brand-sage-light);
-  --air: var(--brand-gold-light);
-  --water: var(--brand-cornflower-light);
-  --shadow-card: 0 1px 0 color-mix(in oklab, black 30%, transparent),
-    0 14px 34px -18px color-mix(in oklab, black 80%, transparent);
   color-scheme: dark;
 }
 
+:root {
+  /* Surfaces and text. Light = "Paper", dark = "Night" (the navy oracle card) */
+  --bg: light-dark(var(--brand-paper), var(--brand-abyss));
+  --surface: light-dark(var(--brand-cream), var(--brand-abyss-2));
+  --surface-sunken: light-dark(#f1d3c1, #0a0e33);
+  --surface-ink: light-dark(var(--brand-night), var(--brand-paper)); /* inverted cards */
+  --on-surface-ink: light-dark(var(--brand-paper), var(--brand-night));
+  --ink: light-dark(var(--brand-night), var(--brand-paper));
+  --ink-muted: light-dark(#5e5a86, #b9b4d9);
+  --ink-faint: light-dark(#8f88aa, #8a86b4);
+  --line: light-dark(color-mix(in oklab, var(--brand-night) 22%, transparent), color-mix(in oklab, var(--brand-paper) 20%, transparent));
+  --line-strong: light-dark(var(--brand-night), var(--brand-paper));
+
+  /* Accents */
+  --primary: light-dark(var(--brand-cobalt), var(--brand-cornflower-light));
+  --on-primary: light-dark(var(--brand-cream), var(--brand-abyss));
+  --sky: var(--brand-cornflower);
+  --on-sky: var(--brand-night);
+  --sky-soft: light-dark(var(--brand-lavender), #2b3a8c);
+  --ornament: light-dark(var(--brand-cornflower), var(--brand-cornflower-light));
+  --focus: light-dark(var(--brand-cobalt), var(--brand-cornflower-light));
+  --moon-lit: light-dark(var(--brand-cream), var(--brand-paper));
+  --moon-shadow: light-dark(var(--brand-cornflower), #2b3a8c);
+  --eclipse-disc: var(--brand-night);
+  --scrim: light-dark(color-mix(in oklab, var(--brand-night) 45%, transparent), color-mix(in oklab, black 55%, transparent));
+
+  /* Transit nature: stroke/text color, tinted surface, text on that surface.
+     Tinted surfaces keep an OKLab distance ≥ 0.06 from the background; text on them is ≥ 4.5:1. */
+  --favorable: light-dark(var(--brand-sage), var(--brand-sage-light));
+  --favorable-soft: light-dark(#c8d8d2, color-mix(in oklab, var(--brand-sage-light) 14%, var(--brand-abyss-2)));
+  --favorable-ink: light-dark(#2d634f, var(--brand-sage-light));
+  --tense: light-dark(var(--brand-terracotta), var(--brand-terracotta-light));
+  --tense-soft: light-dark(#eac0af, color-mix(in oklab, var(--brand-terracotta-light) 14%, var(--brand-abyss-2)));
+  --tense-ink: light-dark(#893523, var(--brand-terracotta-light));
+  --mixed: light-dark(var(--brand-gold), var(--brand-gold-light));
+  --mixed-soft: light-dark(#f1d49e, color-mix(in oklab, var(--brand-gold-light) 14%, var(--brand-abyss-2)));
+  --mixed-ink: light-dark(#7c520e, var(--brand-gold-light));
+  --eclipse: light-dark(var(--brand-amethyst), var(--brand-amethyst-light));
+  --eclipse-soft: light-dark(#d1cdda, color-mix(in oklab, var(--brand-amethyst-light) 16%, var(--brand-abyss-2)));
+  --eclipse-ink: light-dark(#5b4e7a, var(--brand-amethyst-light));
+
+  /* Elements (sign glyphs) */
+  --fire: light-dark(var(--brand-terracotta), var(--brand-terracotta-light));
+  --earth: light-dark(var(--brand-sage), var(--brand-sage-light));
+  --air: light-dark(var(--brand-gold), var(--brand-gold-light));
+  --water: light-dark(var(--brand-cobalt), var(--brand-cornflower-light));
+
+  /* Shadows: only the colors change between modes */
+  --shadow-edge: light-dark(color-mix(in oklab, var(--brand-night) 10%, transparent), color-mix(in oklab, black 30%, transparent));
+  --shadow-drop: light-dark(color-mix(in oklab, var(--brand-night) 45%, transparent), color-mix(in oklab, black 80%, transparent));
+  --shadow-card: 0 1px 0 var(--shadow-edge), 0 12px 32px -18px var(--shadow-drop);
+  --card-drop: light-dark(color-mix(in oklab, var(--brand-night) 10%, transparent), color-mix(in oklab, black 35%, transparent));
+}
+
 /* ------------------------------------------------------------------
-   3. Tema Tailwind
+   3. Tailwind theme
    ------------------------------------------------------------------ */
 @theme inline {
   --color-bg: var(--bg);
@@ -185,6 +124,8 @@
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-sky: var(--sky);
+  --color-on-sky: var(--on-sky);
+  --color-scrim: var(--scrim);
   --color-sky-soft: var(--sky-soft);
   --color-ornament: var(--ornament);
   --color-focus: var(--focus);
