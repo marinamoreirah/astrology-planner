@@ -1,50 +1,56 @@
 import "server-only";
 import { z } from "zod";
 import type { Db } from "@/lib/db";
+import { LOCALES } from "@/i18n/config";
+import { periodSummarySchema, periodThemeSchema, transitReadingSchema } from "@/lib/brain/schemas";
+import { BIRTH_TIME, birthDateSchema, citySchema } from "@/lib/people/validation";
 import { HOUSE_SYSTEMS, TIME_PRECISIONS } from "@/lib/people/types";
+import { findPerson, listPeople } from "@/lib/people/repository";
+import { isPeriodRef, type ReadingKind } from "@/lib/readings/repository";
 
 /*
  * Backups: everything about a person in one JSON file, so data and paid readings survive a lost database
- * or a move to another computer. The file carries a format name and version; importing checks both and
- * writes all of it or nothing.
+ * or a move to another computer. The file carries a format name and version. Importing checks every field
+ * with the same rules the app applies to its own data (the person form, the reading schemas) and writes all
+ * of it or nothing, so a file edited by hand can never leave a plan the app cannot open.
  */
 
 const FORMAT = "astrology-planner";
 const VERSION = 1;
 
-const city = z.object({
-  name: z.string(),
-  region: z.string(),
-  country: z.string(),
-  lat: z.number(),
-  lon: z.number(),
-  tz: z.string(),
-});
+/** The schema a reading's content must match: the one the LLM's answer was checked against when written. */
+const contentSchema = (kind: ReadingKind, ref: string) =>
+  kind === "transit" ? transitReadingSchema : kind === "year" && isPeriodRef(ref) ? periodThemeSchema : periodSummarySchema;
 
-const reading = z.object({
-  year: z.number().int(),
-  locale: z.string(),
-  kind: z.enum(["transit", "year", "month"]),
-  ref: z.string(),
-  engineVersion: z.number().int(),
-  model: z.string(),
-  content: z.record(z.string(), z.unknown()),
-  inputTokens: z.number().int(),
-  outputTokens: z.number().int(),
-});
+const reading = z
+  .object({
+    year: z.number().int(),
+    locale: z.enum(LOCALES),
+    kind: z.enum(["transit", "year", "month"]),
+    ref: z.string().min(1),
+    engineVersion: z.number().int(),
+    model: z.string(),
+    content: z.unknown(),
+    inputTokens: z.number().int(),
+    outputTokens: z.number().int(),
+  })
+  .refine((r) => contentSchema(r.kind, r.ref).safeParse(r.content).success, { path: ["content"] });
 
-const person = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  birthDate: z.string(),
-  birthTime: z.string(),
-  timePrecision: z.enum(TIME_PRECISIONS),
-  city,
-  houseSystem: z.enum(HOUSE_SYSTEMS),
-  goals: z.string(),
-  plans: z.array(z.object({ year: z.number().int(), readingLocale: z.string() })),
-  readings: z.array(reading),
-});
+const person = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().trim().min(1),
+    birthDate: birthDateSchema,
+    birthTime: z.string(),
+    timePrecision: z.enum(TIME_PRECISIONS),
+    city: citySchema,
+    houseSystem: z.enum(HOUSE_SYSTEMS),
+    goals: z.string(),
+    plans: z.array(z.object({ year: z.number().int(), readingLocale: z.enum(LOCALES) })),
+    readings: z.array(reading),
+  })
+  // A time is required unless it is unknown, as in the person form
+  .refine((p) => (p.timePrecision === "unknown" ? p.birthTime === "" : BIRTH_TIME.test(p.birthTime)), { path: ["birthTime"] });
 
 export const backupSchema = z.object({
   format: z.literal(FORMAT),
@@ -54,22 +60,12 @@ export const backupSchema = z.object({
 });
 export type Backup = z.infer<typeof backupSchema>;
 
-type PersonRow = {
-  id: string;
-  name: string;
-  birth_date: string;
-  birth_time: string;
-  time_precision: Backup["people"][number]["timePrecision"];
-  city: string;
-  house_system: Backup["people"][number]["houseSystem"];
-  goals: string;
-};
+type BackupPerson = Backup["people"][number];
+type BackupReading = BackupPerson["readings"][number];
 
 /** Everyone, or one person when `personId` is given. */
 export function exportBackup(db: Db, personId?: string): Backup {
-  const rows = (personId
-    ? db.prepare("SELECT * FROM people WHERE id = ?").all(personId)
-    : db.prepare("SELECT * FROM people ORDER BY name COLLATE NOCASE").all()) as PersonRow[];
+  const people = personId ? [findPerson(db, personId)].filter((p) => p !== null) : listPeople(db);
   const plans = db.prepare("SELECT year, reading_locale AS readingLocale FROM plans WHERE person_id = ? ORDER BY year");
   const readings = db.prepare(
     `SELECT year, locale, kind, ref, engine_version AS engineVersion, model, content, input_tokens AS inputTokens, output_tokens AS outputTokens
@@ -79,19 +75,20 @@ export function exportBackup(db: Db, personId?: string): Backup {
     format: FORMAT,
     version: VERSION,
     exportedAt: new Date().toISOString(),
-    people: rows.map((r) => ({
-      id: r.id,
-      name: r.name,
-      birthDate: r.birth_date,
-      birthTime: r.birth_time,
-      timePrecision: r.time_precision,
-      city: JSON.parse(r.city),
-      houseSystem: r.house_system,
-      goals: r.goals,
-      plans: plans.all(r.id) as Backup["people"][number]["plans"],
-      readings: (readings.all(r.id) as (Omit<Backup["people"][number]["readings"][number], "content"> & { content: string })[]).map((x) => ({
-        ...x,
-        content: JSON.parse(x.content),
+    // Fields are listed one by one: the file format must not change when the app's Person type does
+    people: people.map((p) => ({
+      id: p.id,
+      name: p.name,
+      birthDate: p.birthDate,
+      birthTime: p.birthTime,
+      timePrecision: p.timePrecision,
+      city: p.city,
+      houseSystem: p.houseSystem,
+      goals: p.goals,
+      plans: plans.all(p.id) as BackupPerson["plans"],
+      readings: (readings.all(p.id) as (Omit<BackupReading, "content"> & { content: string })[]).map((r) => ({
+        ...r,
+        content: JSON.parse(r.content),
       })),
     })),
   };

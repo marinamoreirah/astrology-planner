@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { jsonBody } from "@/lib/http";
 import { backupSchema, exportBackup, importBackup } from "@/lib/backup";
 
 /*
@@ -20,7 +21,7 @@ export function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const parsed = backupSchema.safeParse(await req.json().catch(() => null));
+  const parsed = backupSchema.safeParse(await jsonBody(req));
   if (!parsed.success) return Response.json({ problem: "invalidFile" }, { status: 400 });
   return Response.json(importBackup(db(), parsed.data));
 }

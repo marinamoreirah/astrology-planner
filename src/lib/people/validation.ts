@@ -5,7 +5,8 @@ import type { PersonInput } from "./repository";
 /** Keys of `form.errors` in the dictionaries, so messages show in the reader's language. */
 export type FieldErrorKey = "nameRequired" | "dateInvalid" | "dateRange" | "timeRequired" | "cityRequired";
 
-const city = z.object({
+/** A birth place as stored: also checked when a backup is imported. */
+export const citySchema = z.object({
   name: z.string().min(1),
   region: z.string(),
   country: z.string(),
@@ -14,18 +15,24 @@ const city = z.object({
   tz: z.string().min(1),
 });
 
+/** A real calendar date (yyyy-mm-dd) between 1900 and today. Error messages are dictionary keys. */
+export const birthDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "dateInvalid")
+  .refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d), "dateInvalid")
+  .refine((d) => d >= "1900-01-01" && d <= new Date().toISOString().slice(0, 10), "dateRange");
+
+/** A birth time as stored (hh:mm); empty when the time is unknown. */
+export const BIRTH_TIME = /^\d{2}:\d{2}$/;
+
 const schema = z
   .object({
     name: z.string().trim().min(1, "nameRequired").max(80),
-    birthDate: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "dateInvalid")
-      .refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d), "dateInvalid")
-      .refine((d) => d >= "1900-01-01" && d <= new Date().toISOString().slice(0, 10), "dateRange"),
+    birthDate: birthDateSchema,
     birthTime: z.string().default(""), // browsers do not submit the disabled time field when the time is unknown
     timePrecision: z.enum(TIME_PRECISIONS),
     city: z.string().transform((json, ctx) => {
-      const parsed = city.safeParse(parseJson(json));
+      const parsed = citySchema.safeParse(parseJson(json));
       if (!parsed.success) {
         ctx.addIssue({ code: "custom", message: "cityRequired" });
         return z.NEVER;
@@ -61,7 +68,7 @@ export function validatePerson(form: FormData): ValidationResult {
   const result = schema.safeParse(raw);
   const errors: Partial<Record<keyof PersonInput, FieldErrorKey>> = {};
   // Checked outside the schema so it is reported together with every other field error
-  if (raw.timePrecision !== "unknown" && !/^\d{2}:\d{2}$/.test(String(raw.birthTime ?? ""))) errors.birthTime = "timeRequired";
+  if (raw.timePrecision !== "unknown" && !BIRTH_TIME.test(String(raw.birthTime ?? ""))) errors.birthTime = "timeRequired";
   if (result.success) return Object.keys(errors).length ? { ok: false, errors } : { ok: true, person: result.data };
   for (const issue of result.error.issues) {
     const field = issue.path[0] as keyof PersonInput;

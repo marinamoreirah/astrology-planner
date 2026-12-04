@@ -58,6 +58,39 @@ describe("backups", () => {
     expect(exportBackup(db).people).toHaveLength(2);
   });
 
+  describe("check every field with the app's own rules", () => {
+    const valid = () => backupSchema.parse(exportBackup(source().db));
+    const withPerson = (change: object) => {
+      const file = valid();
+      return { ...file, people: [{ ...file.people[0], ...change }] };
+    };
+    const withReading = (change: object) => {
+      const file = valid();
+      const p = file.people[0];
+      return { ...file, people: [{ ...p, readings: [{ ...p.readings[0], ...change }] }] };
+    };
+
+    it("accepts a file the app exported", () => {
+      expect(backupSchema.safeParse(valid()).success).toBe(true);
+    });
+
+    it("rejects a reading whose content the plan could not show", () => {
+      expect(backupSchema.safeParse(withReading({ content: { theme: "Tema" } })).success).toBe(false);
+      expect(backupSchema.safeParse(withReading({ kind: "transit" })).success).toBe(false);
+    });
+
+    it("accepts a period theme under its own reference", () => {
+      expect(backupSchema.safeParse(withReading({ ref: "2027-period-1", content: { theme: "Recolhimento" } })).success).toBe(true);
+    });
+
+    it("rejects impossible dates, missing times and unknown languages", () => {
+      expect(backupSchema.safeParse(withPerson({ birthDate: "1992-02-31" })).success).toBe(false);
+      expect(backupSchema.safeParse(withPerson({ birthTime: "" })).success).toBe(false);
+      expect(backupSchema.safeParse(withPerson({ timePrecision: "unknown", birthTime: "" })).success).toBe(true);
+      expect(backupSchema.safeParse(withPerson({ plans: [{ year: 2027, readingLocale: "fr" }] })).success).toBe(false);
+    });
+  });
+
   it("reject a file that is not a backup", () => {
     expect(backupSchema.safeParse({ hello: "world" }).success).toBe(false);
     expect(backupSchema.safeParse({ format: "astrology-planner", version: 2, exportedAt: "", people: [] }).success).toBe(false);
