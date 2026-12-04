@@ -3,9 +3,9 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { ASPECTS, signOf, type PlanetId } from "@/lib/astro/symbols";
 import { houseOf } from "@/lib/astro/houses";
 import type { CalendarData, CycleHit, DayEntry, Lunation, PeriodSummary, TransitReading } from "@/lib/astro/types";
-import { addDays } from "@/lib/format";
+import { addDays, fmtRange, weekStartOf } from "@/lib/format";
 import { KEY_TRANSITS } from "@/lib/plans";
-import type { PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
+import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
 import type { ScoredTransit, YearForecast } from "./year";
 
 /** Readings already written for this plan, looked up by the page on the server. */
@@ -15,10 +15,13 @@ export type StoredReadings = {
   month: (month: number) => PeriodSummaryText | null;
   /** The short theme of one part of the year (0 before the birthday, 1 after). */
   period: (index: number) => PeriodThemeText | null;
+  /** A week, by the ISO date of its Sunday. */
+  week: (start: string) => PeriodSummaryText | null;
+  day: (date: string) => DaySummaryText | null;
 };
 
-const NONE: StoredReadings = { transit: () => null, year: () => null, month: () => null, period: () => null };
-const MONTH_KEY_DATES = 4;
+const NONE: StoredReadings = { transit: () => null, year: () => null, month: () => null, period: () => null, week: () => null, day: () => null };
+const PERIOD_KEY_DATES = 4;
 
 /*
  * Turns a year's facts into what the plan page shows, in the reader's language. Until the LLM layer
@@ -171,25 +174,58 @@ export function planView(f: YearForecast, tz: string, t: Dictionary, stored: Sto
     avoid: yearReading?.avoid ?? [],
   };
 
-  // A month gets a summary card only once its reading is written; its key dates come from the facts
-  const monthSummaries: Record<number, PeriodSummary> = {};
-  for (let m = 1; m <= 12; m++) {
-    const reading = stored.month(m);
-    if (!reading) continue;
-    const prefix = `${f.year}-${String(m).padStart(2, "0")}`;
-    monthSummaries[m] = {
-      title: `${t.dates.months[m - 1]} ${f.year}`,
+  /** Puts each piece of a summary's dated advice on its day: only days inside the period, whatever the model returned. */
+  const placeAdvice = (reading: PeriodSummaryText, from: string, until: string) => {
+    for (const advice of reading.days ?? []) {
+      if (advice.date < from || advice.date > until || !inYear(advice.date)) continue;
+      const d = day(advice.date);
+      d.advice = [...(d.advice ?? []), advice.text];
+    }
+  };
+
+  /** A month or week summary as the calendar shows it: the written text and key dates from the facts. */
+  const periodSummary = (reading: PeriodSummaryText, title: string, from: string, until: string): PeriodSummary => {
+    const inPeriod = (date: string) => date >= from && date <= until;
+    return {
+      title,
       theme: reading.theme,
       body: reading.body,
       keyDates: [
-        ...transits.flatMap((r) => r.exact.filter((d) => d.startsWith(prefix)).map((date) => ({ date, label: r.title, nature: r.nature }))),
-        ...eclipses.filter((e) => e.date.startsWith(prefix)).map((e) => ({ date: e.date, label: e.label, nature: "eclipse" as const })),
+        ...transits.flatMap((r) => r.exact.filter(inPeriod).map((date) => ({ date, label: r.title, nature: r.nature }))),
+        ...eclipses.filter((e) => inPeriod(e.date)).map((e) => ({ date: e.date, label: e.label, nature: "eclipse" as const })),
+        // A New or Full Moon on a natal point marks its day too
+        ...[...days.values()]
+          .filter((d) => inPeriod(d.date) && d.lunation?.touches && !d.lunation.eclipse)
+          .map((d) => ({ date: d.date, label: `${t.lunations[d.lunation!.kind]} · ${d.lunation!.touches}`, nature: "mixed" as const })),
       ]
-        .slice(0, MONTH_KEY_DATES)
+        .slice(0, PERIOD_KEY_DATES)
         .sort((a, b) => a.date.localeCompare(b.date)),
       focus: reading.focus,
       avoid: reading.avoid,
     };
+  };
+
+  // Months, weeks and days get their written text once it exists
+  const monthSummaries: Record<number, PeriodSummary> = {};
+  for (let m = 1; m <= 12; m++) {
+    const reading = stored.month(m);
+    if (!reading) continue;
+    const from = `${f.year}-${String(m).padStart(2, "0")}-01`;
+    const until = DateTime.fromISO(from).endOf("month").toISODate()!;
+    placeAdvice(reading, from, until);
+    monthSummaries[m] = periodSummary(reading, `${t.dates.months[m - 1]} ${f.year}`, from, until);
+  }
+  const weekSummaries: Record<string, PeriodSummary> = {};
+  for (let start = weekStartOf(yearStart); start <= yearEnd; start = addDays(start, 7)) {
+    const reading = stored.week(start);
+    if (!reading) continue;
+    const until = addDays(start, 6);
+    placeAdvice(reading, start, until);
+    weekSummaries[start] = periodSummary(reading, fmtRange(t, start, until), start, until);
+  }
+  for (let date = yearStart; date <= yearEnd; date = addDays(date, 1)) {
+    const summary = stored.day(date)?.summary;
+    if (summary) day(date).summary = summary;
   }
 
   const calendar: CalendarData = {
@@ -200,6 +236,7 @@ export function planView(f: YearForecast, tz: string, t: Dictionary, stored: Sto
     // The key transits of the year, laid out in the order they begin
     yearBars: [...keyTransits].sort((a, b) => a.start.localeCompare(b.start)),
     monthSummaries,
+    weekSummaries,
     eclipses,
   };
 

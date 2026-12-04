@@ -12,9 +12,9 @@ import { findPerson } from "@/lib/people/repository";
 import { findReading, periodRef, planLocale, saveReading, type ReadingKey } from "@/lib/readings/repository";
 import { voiceIssues } from "@/lib/voice/rules.mjs";
 import { factsBuilder } from "./facts";
-import { interpretMonth, interpretPeriodTheme, interpretTransit, interpretYear, type Context } from "./interpret";
+import { interpretDay, interpretMonth, interpretPeriodTheme, interpretTransit, interpretWeek, interpretYear, type Context } from "./interpret";
 import { languageModel, providerConfig, type ProviderProblem } from "./provider";
-import type { PeriodSummaryText, PeriodThemeText, TransitReadingText } from "./schemas";
+import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "./schemas";
 
 /*
  * Readings on demand. Each one is written once, checked against the voice rules (with one rewrite when it
@@ -31,12 +31,14 @@ export type ReadingResult<T> = { ok: true; reading: T; cached: boolean } | { ok:
 export type Options = { regenerate?: boolean; db?: Db; env?: Record<string, string | undefined>; model?: LanguageModel };
 
 /** Every string of a reading, for the voice check. */
-const textsOf = (r: TransitReadingText | PeriodSummaryText | PeriodThemeText) =>
-  "summary" in r
+const textsOf = (r: Text) =>
+  "positives" in r
     ? [r.summary, ...r.positives, ...r.negatives, ...r.attention, ...r.opportunities]
     : "body" in r
-      ? [r.theme, r.body, ...r.focus, ...r.avoid]
-      : [r.theme];
+      ? [r.theme, r.body, ...r.focus, ...r.avoid, ...(r.days ?? []).map((d) => d.text)]
+      : "summary" in r
+        ? [r.summary]
+        : [r.theme];
 
 /** Each passage that breaks a voice rule, quoted with the rules it breaks. */
 const voiceFeedback = (texts: string[]) =>
@@ -45,7 +47,10 @@ const voiceFeedback = (texts: string[]) =>
     return issues.length ? [`"${text}" (${issues.join(", ")})`] : [];
   });
 
-async function reading<T extends TransitReadingText | PeriodSummaryText | PeriodThemeText>(
+/** Every kind of text the LLM writes. */
+type Text = TransitReadingText | PeriodSummaryText | PeriodThemeText | DaySummaryText;
+
+async function reading<T extends Text>(
   personId: string,
   year: number,
   kind: ReadingKey["kind"],
@@ -115,5 +120,26 @@ export function periodTheme(personId: string, year: number, index: number, optio
   return reading<PeriodThemeText>(personId, year, "year", options, ({ person, forecast, locale }) => {
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).period(index);
     return facts && { ref: periodRef(year, index), run: (ctx) => interpretPeriodTheme(facts, ctx) };
+  });
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The week starting on `start` (yyyy-mm-dd), when any of its days falls in the plan's year. */
+export function weekSummary(personId: string, year: number, start: string, options: Options = {}) {
+  return reading<PeriodSummaryText>(personId, year, "week", options, ({ person, forecast, locale }) => {
+    if (!ISO_DATE.test(start)) return null;
+    const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).week(start);
+    if (!facts.from.startsWith(String(year)) && !facts.until.startsWith(String(year))) return null;
+    return { ref: start, run: (ctx) => interpretWeek(facts, ctx) };
+  });
+}
+
+/** One day of the plan's year (yyyy-mm-dd), in one or two sentences. */
+export function daySummary(personId: string, year: number, date: string, options: Options = {}) {
+  return reading<DaySummaryText>(personId, year, "day", options, ({ person, forecast, locale }) => {
+    if (!ISO_DATE.test(date) || !date.startsWith(String(year))) return null;
+    const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).day(date);
+    return { ref: date, run: (ctx) => interpretDay(facts, ctx) };
   });
 }

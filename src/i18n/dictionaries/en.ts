@@ -282,6 +282,10 @@ export const en = {
     quietDay: "No major transits for your chart on this day. It is a good day to look after your routine.",
     exactTooltip: (date: string) => `Exact on ${date}`,
     house: (n: number) => `house ${n}`,
+    writeWeek: "Write the week's summary",
+    writeWeekDays: "Write a summary for each day",
+    writeDay: "Write the day's summary",
+    advice: "For this day",
   },
 
   chart: {

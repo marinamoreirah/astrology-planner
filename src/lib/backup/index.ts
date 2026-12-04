@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Db } from "@/lib/db";
 import { LOCALES } from "@/i18n/config";
-import { periodSummarySchema, periodThemeSchema, transitReadingSchema } from "@/lib/brain/schemas";
+import { daySummarySchema, periodSummarySchema, periodThemeSchema, transitReadingSchema } from "@/lib/brain/schemas";
 import { BIRTH_TIME, birthDateSchema, citySchema } from "@/lib/people/validation";
 import { HOUSE_SYSTEMS, TIME_PRECISIONS } from "@/lib/people/types";
 import { findPerson, listPeople } from "@/lib/people/repository";
@@ -20,13 +20,19 @@ const VERSION = 1;
 
 /** The schema a reading's content must match: the one the LLM's answer was checked against when written. */
 const contentSchema = (kind: ReadingKind, ref: string) =>
-  kind === "transit" ? transitReadingSchema : kind === "year" && isPeriodRef(ref) ? periodThemeSchema : periodSummarySchema;
+  kind === "transit"
+    ? transitReadingSchema
+    : kind === "day"
+      ? daySummarySchema
+      : kind === "year" && isPeriodRef(ref)
+        ? periodThemeSchema
+        : periodSummarySchema;
 
 const reading = z
   .object({
     year: z.number().int(),
     locale: z.enum(LOCALES),
-    kind: z.enum(["transit", "year", "month"]),
+    kind: z.enum(["transit", "year", "month", "week", "day"]),
     ref: z.string().min(1),
     engineVersion: z.number().int(),
     model: z.string(),

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/i18n/provider";
-import type { CalendarData, DayEntry, TransitReading } from "@/lib/astro/types";
+import type { CalendarData, DayEntry, PeriodSummary, TransitReading } from "@/lib/astro/types";
 import { addDays, dayOfYear, fmtDayMonthYear, fmtLong, fmtShort, isoOf, parseISO, weekStartOf } from "@/lib/format";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { NATURES } from "@/lib/astro/symbols";
@@ -13,7 +13,7 @@ import { Portal } from "@/components/ui/card";
 import { Sparkle } from "@/components/ornaments/ornaments";
 import { TransitFormula } from "./glyphs";
 import { LunationChip, MoonPhase } from "./moon-phase";
-import { EclipseMarker, IntensityMeter, PeriodSummaryCard, TransitCard } from "./reading";
+import { EclipseMarker, IntensityMeter, PeriodSummaryCard, TransitCard, WriteReadingButton } from "./reading";
 import { stagger } from "@/lib/motion";
 import { useReadingModal } from "./transit-list";
 
@@ -62,8 +62,8 @@ export function CalendarExplorer({ data }: { data: CalendarData }) {
       </TabsContent>
 
       <TabsContent value="week" className="space-y-8">
-        {data.weekSummary && weekStart === data.weekStart && <PeriodSummaryCard s={data.weekSummary} level="week" />}
-        <WeekList start={weekStart} byDate={byDate} byId={byId} onPick={(iso) => open(iso, "day")} />
+        <WeekSummary start={weekStart} summary={data.weekSummaries?.[weekStart]} byDate={byDate} year={data.year} />
+        <WeekList start={weekStart} year={data.year} byDate={byDate} byId={byId} onPick={(iso) => open(iso, "day")} />
       </TabsContent>
 
       <TabsContent value="day">
@@ -128,6 +128,7 @@ export function MonthGrid({
             e?.lunation ? `${e.lunation.eclipse ? `${t.eclipse.prefix} · ` : ""}${t.lunations[e.lunation.kind]}` : null,
             ...ts.map((tr) => tr.title),
             e?.note,
+            ...(e?.advice ?? []),
           ].filter(Boolean) as string[];
           const cell = (
             <button
@@ -204,13 +205,60 @@ function Legend() {
 
 /* ---------------- WEEK ---------------- */
 
+/**
+ * The week's summary card, or the buttons to write it; and one button to write the summary of every day of the
+ * week that still lacks one (days of the plan's year only).
+ */
+function WeekSummary({ start, summary, byDate, year }: { start: string; summary?: PeriodSummary; byDate: Record<string, DayEntry>; year: number }) {
+  const { t } = useI18n();
+  const missingDays = Array.from({ length: 7 }, (_, i) => addDays(start, i))
+    .filter((date) => parseISO(date).y === year && !byDate[date]?.summary)
+    .map((date) => ({ kind: "day" as const, date }));
+  return (
+    <>
+      {summary && <PeriodSummaryCard s={summary} level="week" rewrite={[{ kind: "week", start }]} />}
+      <div className="flex flex-wrap gap-3">
+        {!summary && <WriteReadingButton jobs={[{ kind: "week", start }]} label={t.calendar.writeWeek} />}
+        {missingDays.length > 0 && <WriteReadingButton jobs={missingDays} label={t.calendar.writeWeekDays} />}
+      </div>
+    </>
+  );
+}
+
+/** A day's written summary and the advice its month and week tie to it. */
+function DayText({ entry, className }: { entry?: DayEntry; className?: string }) {
+  const { t } = useI18n();
+  if (!entry?.summary && !entry?.advice?.length) return null;
+  return (
+    <div className={cn("space-y-2", className)}>
+      {entry.summary && <p className="leading-relaxed">{entry.summary}</p>}
+      {entry.advice?.length ? (
+        <div>
+          <p className="eyebrow text-[0.58rem] text-primary">{t.calendar.advice}</p>
+          <ul className="mt-1 space-y-1">
+            {entry.advice.map((a) => (
+              <li key={a} className="flex gap-2 text-sm leading-snug">
+                <Sparkle size={9} className="mt-[0.35em] shrink-0 text-primary" />
+                <span>{a}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function WeekList({
   start,
+  year,
   byDate,
   byId,
   onPick,
 }: {
   start: string;
+  /** The plan's year: only its days can get a written summary. */
+  year: number;
   byDate: Record<string, DayEntry>;
   byId: Record<string, TransitReading>;
   onPick?: (iso: string) => void;
@@ -242,10 +290,15 @@ export function WeekList({
                   </div>
                 ))}
                 {e?.note && <p className="text-sm italic text-muted">{e.note}</p>}
+                <DayText entry={e} className="pt-1" />
                 {!e && <p className="text-sm italic text-faint">{t.calendar.quietWeekday}</p>}
               </div>
               <ChevronRight className="mt-3 size-4 shrink-0 text-faint" />
             </button>
+            {/* Outside the row: a button cannot hold another button */}
+            {!e?.summary && parseISO(iso).y === year && (
+              <WriteReadingButton jobs={[{ kind: "day", date: iso }]} label={t.calendar.writeDay} quiet className="-mt-2 pb-3 pl-[4.5rem] sm:pl-[5rem]" />
+            )}
           </li>
         );
       })}
@@ -304,12 +357,14 @@ export function DayDetail({
         )}
       </div>
       <div className="space-y-5">
+        <DayText entry={entry} className="text-[1.08rem]" />
+        <WriteReadingButton jobs={[{ kind: "day", date: iso }]} again={!!entry?.summary} label={t.calendar.writeDay} />
         {entry?.note && <p className="font-serif text-lg italic text-muted">{entry.note}</p>}
         {ts.map((tr, i) => (
           <TransitCard key={tr.id} t={tr} style={stagger(i)} />
         ))}
         {/* Only a day with no transit, Moon phase or note is a quiet day */}
-        {!ts.length && !entry?.lunation && !entry?.note && (
+        {!ts.length && !entry?.lunation && !entry?.note && !entry?.summary && !entry?.advice && (
           <p className="rounded-lg border border-dashed border-line p-8 text-center italic text-muted">{t.calendar.quietDay}</p>
         )}
       </div>

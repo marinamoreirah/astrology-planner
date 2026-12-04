@@ -5,7 +5,7 @@ import { createPerson, updatePerson } from "@/lib/people/repository";
 import type { PersonInput } from "@/lib/people/repository";
 import { yearForecast } from "@/lib/forecast/year";
 import { voiceIssues } from "@/lib/voice/rules.mjs";
-import { monthSummary, transitReading, yearSummary } from "./generate";
+import { daySummary, monthSummary, transitReading, weekSummary, yearSummary } from "./generate";
 
 const input: PersonInput = {
   name: "Test",
@@ -120,6 +120,33 @@ describe("generating readings", () => {
     const second = mock(summary);
     expect(await monthSummary(id, 2027, 8, { db, model: second.model })).toMatchObject({ cached: false });
     expect(second.prompts[0]).toContain("Mudar de cidade");
+  });
+});
+
+describe("week and day summaries", () => {
+  const week = { ...summary, days: [{ date: "2027-01-07", text: "Anotar intenções na Lua Nova." }] };
+
+  it("writes a week, including one that starts in the previous year", async () => {
+    const { db, id } = setup();
+    const { model, prompts } = mock(week);
+    expect(await weekSummary(id, 2027, "2027-01-03", { db, model })).toMatchObject({ ok: true, reading: week });
+    expect(await weekSummary(id, 2027, "2026-12-27", { db, model })).toMatchObject({ ok: true });
+    expect(prompts[0]).toContain("2027-01-09");
+  });
+
+  it("writes a day in one or two sentences", async () => {
+    const { db, id } = setup();
+    const { model, prompts } = mock({ summary: "Um dia para anotar intenções." });
+    expect(await daySummary(id, 2027, "2027-01-07", { db, model })).toMatchObject({ ok: true, reading: { summary: "Um dia para anotar intenções." } });
+    expect(prompts[0]).toContain("one or two sentences");
+  });
+
+  it("refuses dates outside the plan's year or in the wrong format", async () => {
+    const { db, id } = setup();
+    const { model } = mock(week);
+    expect(await weekSummary(id, 2027, "2028-01-02", { db, model })).toMatchObject({ problem: "notFound" });
+    expect(await daySummary(id, 2027, "2026-12-31", { db, model })).toMatchObject({ problem: "notFound" });
+    expect(await daySummary(id, 2027, "7 de janeiro", { db, model })).toMatchObject({ problem: "notFound" });
   });
 });
 

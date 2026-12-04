@@ -79,6 +79,12 @@ describe("backups", () => {
       expect(backupSchema.safeParse(withReading({ kind: "transit" })).success).toBe(false);
     });
 
+    it("checks week and day readings with their own schemas", () => {
+      expect(backupSchema.safeParse(withReading({ kind: "day", ref: "2027-01-07", content: { summary: "Um dia." } })).success).toBe(true);
+      expect(backupSchema.safeParse(withReading({ kind: "day", ref: "2027-01-07", content: { theme: "Tema" } })).success).toBe(false);
+      expect(backupSchema.safeParse(withReading({ kind: "week", ref: "2027-01-03" })).success).toBe(true);
+    });
+
     it("accepts a period theme under its own reference", () => {
       expect(backupSchema.safeParse(withReading({ ref: "2027-period-1", content: { theme: "Recolhimento" } })).success).toBe(true);
     });
