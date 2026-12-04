@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/i18n/config";
 import { fold, GLOSSARY_CATEGORIES, glossaryText, TERMS, termsIn, type TermId } from ".";
+import { termFinder } from "./highlight";
 
 const ids = Object.keys(TERMS) as TermId[];
 
@@ -32,5 +33,25 @@ describe("glossary", () => {
 
   it("searches without case or accents", () => {
     expect(fold("Trígono")).toBe(fold("TRIGONO"));
+  });
+});
+
+describe("finding terms in a reading", () => {
+  const find = termFinder(glossaryText("pt-BR"));
+  const terms = (s: string) => find(s).flatMap((p) => (typeof p === "string" ? [] : [`${p.term}:${p.text}`]));
+
+  it("marks each term once, keeping the reading's own spelling", () => {
+    expect(terms("Saturno em Quadratura com o seu Sol; a quadratura volta em março.")).toEqual(["square:Quadratura"]);
+    expect(find("Um trígono leve.").map((p) => (typeof p === "string" ? p : p.text)).join("")).toBe("Um trígono leve.");
+  });
+
+  it("prefers the longest form and respects word edges", () => {
+    expect(terms("Vênus, regente do ano, toca a casa 10.")).toEqual(["lordOfTheYear:regente do ano", "house:casa 10"]);
+    expect(terms("A casa 1 e a casa 12.")).toEqual(["house:casa 1"]);
+    expect(terms("Um casamento em casa, com o seu Sol.")).toEqual([]);
+  });
+
+  it("finds inflected forms and multiword terms", () => {
+    expect(terms("Mercúrio retrógrado na Lua Nova em Áries.")).toEqual(["retrograde:retrógrado", "newMoon:Lua Nova"]);
   });
 });

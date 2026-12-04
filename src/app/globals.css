@@ -72,6 +72,8 @@
   --sky: var(--brand-cornflower);
   --on-sky: var(--brand-night);
   --sky-soft: light-dark(var(--brand-lavender), #2b3a8c);
+  /* The glossary's highlighter stroke behind a term */
+  --highlight: light-dark(color-mix(in oklab, var(--brand-lavender) 80%, transparent), color-mix(in oklab, var(--brand-cornflower) 34%, transparent));
   --ornament: light-dark(var(--brand-cornflower), var(--brand-cornflower-light));
   --focus: light-dark(var(--brand-cobalt), var(--brand-cornflower-light));
   --moon-lit: light-dark(var(--brand-cream), var(--brand-paper));
@@ -127,6 +129,7 @@
   --color-on-sky: var(--on-sky);
   --color-scrim: var(--scrim);
   --color-sky-soft: var(--sky-soft);
+  --color-highlight: var(--highlight);
   --color-ornament: var(--ornament);
   --color-focus: var(--focus);
   --color-favorable: var(--favorable);
@@ -311,6 +314,12 @@ body {
 @utility animate-draw {
   stroke-dasharray: var(--len, 400);
   animation: draw 1.6s var(--ease-gentle) both;
+}
+/* A highlighter stroke over the lower part of the text, as if marked by hand */
+@utility marker {
+  background-image: linear-gradient(transparent 52%, var(--highlight) 52%, var(--highlight) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 @utility animate-arrive {
   animation: arrive 2.4s var(--ease-gentle) 0.3s backwards;

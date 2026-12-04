@@ -6,6 +6,7 @@ import type { ComponentProps, ReactNode, RefObject } from "react";
 import { cn } from "@/lib/cn";
 import { Sparkle } from "@/components/ornaments/ornaments";
 import { useI18n } from "@/i18n/provider";
+import { GlossaryOff } from "@/components/glossary/glossary-text";
 
 /* ---------------- Tabs: abas em arco ---------------- */
 
@@ -57,7 +58,8 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
             sideOffset={6}
             className="z-50 max-w-64 rounded-md bg-surface-ink px-3 py-2 font-serif text-sm text-on-surface-ink shadow-card data-[state=delayed-open]:animate-rise"
           >
-            {content}
+            {/* A term inside a tooltip would open a popover over a popover */}
+            <GlossaryOff>{content}</GlossaryOff>
             <RTooltip.Arrow className="fill-surface-ink" />
           </RTooltip.Content>
         </RTooltip.Portal>

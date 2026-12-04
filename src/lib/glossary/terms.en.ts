@@ -1,7 +1,8 @@
 import type { GlossaryText } from "./terms";
 
 // The glossary in English. Written natively, following docs/voice.md.
-// `forms` lists how each term appears in a reading; planets and signs have none, since they are not highlighted.
+// `forms` lists how each term appears in a reading, where it is highlighted. Only technical words belong there:
+// planets and everyday words ("houses" alone, "exact") have none, so a reading is never painted over.
 
 export const glossaryEn: GlossaryText = {
   categories: {
@@ -16,7 +17,7 @@ export const glossaryEn: GlossaryText = {
   terms: {
     natalChart: {
       name: "Birth chart",
-      forms: ["birth chart", "birth charts", "natal chart", "natal"],
+      forms: ["birth chart", "birth charts", "natal chart"],
       short: "A picture of the sky at the exact moment and place of your birth.",
       long: "The birth chart shows where the Sun, the Moon and the planets stood when you were born, seen from the city of your birth. It stays the same for life. Everything that happens in the sky later, such as transits, is read against it.",
     },
@@ -28,7 +29,7 @@ export const glossaryEn: GlossaryText = {
     },
     house: {
       name: "House",
-      forms: ["house 1", "house 2", "house 3", "house 4", "house 5", "house 6", "house 7", "house 8", "house 9", "house 10", "house 11", "house 12", "1st house", "2nd house", "3rd house", "4th house", "5th house", "6th house", "7th house", "8th house", "9th house", "10th house", "11th house", "12th house", "houses"],
+      forms: ["house 1", "house 2", "house 3", "house 4", "house 5", "house 6", "house 7", "house 8", "house 9", "house 10", "house 11", "house 12", "1st house", "2nd house", "3rd house", "4th house", "5th house", "6th house", "7th house", "8th house", "9th house", "10th house", "11th house", "12th house"],
       short: "One of the 12 areas of life in the chart, such as work, home or relationships.",
       long: "The houses split the chart into 12 areas of life, counted from the Ascendant. House 4 speaks of home and family, house 7 of partnerships and house 10 of career. When a transit touches a point, that point's house shows the area of life where the theme appears.",
     },
@@ -64,7 +65,7 @@ export const glossaryEn: GlossaryText = {
     },
     ruler: {
       name: "Ruler",
-      forms: ["ruler", "rulers", "rules", "ruled", "rulership"],
+      forms: ["ruler", "rulers", "rulership"],
       short: "The planet that governs a sign, and so the houses that begin in that sign.",
       long: "Each sign has a ruling planet: Mars rules Aries, Venus rules Taurus and Libra, and so on. When a house begins in Libra, Venus speaks for the matters of that house. The ruler of the Ascendant carries special weight across the whole chart.",
     },
@@ -89,7 +90,7 @@ export const glossaryEn: GlossaryText = {
     },
     opposition: {
       name: "Opposition",
-      forms: ["opposition", "oppositions", "opposite"],
+      forms: ["opposition", "oppositions"],
       short: "Two points on opposite sides of the sky, which pull in contrary directions.",
       long: "In an opposition, the planets are 180 degrees apart. It tends to show as tension between two areas of life, or as something that arrives through other people. It also brings clarity, since it shows both sides of a question at once.",
     },
@@ -211,7 +212,7 @@ export const glossaryEn: GlossaryText = {
     },
     exactPass: {
       name: "Exact pass",
-      forms: ["pass", "passes", "exact"],
+      forms: ["exact pass", "exact passes", "first pass", "second pass", "third pass", "last pass"],
       short: "The moment a transit becomes exact, at the precise degree.",
       long: "A transit can become exact more than once. When the planet turns retrograde, it crosses the same degree two or three times, and each crossing is a pass. The theme tends to evolve from the first to the last.",
     },
@@ -229,7 +230,7 @@ export const glossaryEn: GlossaryText = {
     },
     ingress: {
       name: "Ingress",
-      forms: ["ingress", "ingresses", "enters", "changes sign"],
+      forms: ["ingress", "ingresses"],
       short: "A planet entering a new sign.",
       long: "When a planet changes sign, its style changes too, and so does the house of your chart it crosses. A retrograde planet can move back into the previous sign before going on.",
     },

@@ -16,6 +16,7 @@ import { LunationChip, MoonPhase } from "./moon-phase";
 import { EclipseMarker, IntensityMeter, PeriodSummaryCard, TransitCard, WriteReadingButton } from "./reading";
 import { stagger } from "@/lib/motion";
 import { useReadingModal } from "./transit-list";
+import { GlossaryOff, GlossaryText } from "@/components/glossary/glossary-text";
 
 type Zoom = "year" | "month" | "week" | "day";
 
@@ -241,7 +242,7 @@ function DayText({ entry, className }: { entry?: DayEntry; className?: string })
     <div className={cn("space-y-1.5", className)}>
       {lines.map((line) => (
         <p key={line} className="leading-relaxed">
-          {line}
+          <GlossaryText>{line}</GlossaryText>
         </p>
       ))}
     </div>
@@ -289,7 +290,10 @@ export function WeekList({
                   </div>
                 ))}
                 {e?.note && <p className="text-sm italic text-muted">{e.note}</p>}
-                <DayText entry={e} className="pt-1" />
+                {/* The whole row is a button, which cannot hold the terms' own buttons; the day view highlights them */}
+                <GlossaryOff>
+                  <DayText entry={e} className="pt-1" />
+                </GlossaryOff>
                 {!eventful(e, ts) && <p className="text-sm italic text-faint">{t.calendar.quietWeekday}</p>}
               </div>
               <ChevronRight className="mt-3 size-4 shrink-0 text-faint" />

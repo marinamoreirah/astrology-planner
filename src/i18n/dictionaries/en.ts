@@ -141,10 +141,11 @@ export const en = {
   glossary: {
     eyebrow: "Glossary",
     title: "The words of the sky",
-    intro: "The terms the readings use, explained in a few lines.",
+    intro: "The terms the readings use, explained in a few lines. In a reading, a highlighted term shows its meaning when you point at it or tap it.",
     search: "Search a term",
     sections: "Sections",
     related: "See also",
+    seeInGlossary: "See in the glossary",
     empty: (query: string) => `No term matches “${query}”.`,
   },
 
@@ -154,6 +155,10 @@ export const en = {
     language: "Language",
     theme: "Theme",
     themeHint: "Follows your system until you pick one.",
+    glossaryHighlight: "Highlight glossary terms",
+    glossaryHighlightHint: "Marks technical words in the readings, with a short definition.",
+    on: "On",
+    off: "Off",
     llm: {
       title: "Interpretations",
       provider: (name: string) => `Provider: ${name}`,

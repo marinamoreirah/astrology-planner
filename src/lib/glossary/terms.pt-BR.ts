@@ -1,7 +1,8 @@
 import type { GlossaryText } from "./terms";
 
 // The glossary in Brazilian Portuguese. Written natively, following docs/voice.md.
-// `forms` lists how each term appears in a reading; planets and signs have none, since they are not highlighted.
+// `forms` lists how each term appears in a reading, where it is highlighted. Only technical words belong there:
+// planets and everyday words ("casa" alone, "exato") have none, so a reading is never painted over.
 
 export const glossaryPtBR: GlossaryText = {
   categories: {
@@ -16,7 +17,7 @@ export const glossaryPtBR: GlossaryText = {
   terms: {
     natalChart: {
       name: "Mapa natal",
-      forms: ["mapa natal", "mapas natais", "natal", "natais"],
+      forms: ["mapa natal", "mapas natais"],
       short: "O retrato do céu no momento e no lugar exatos do seu nascimento.",
       long: "O mapa natal mostra onde o Sol, a Lua e os planetas estavam quando você nasceu, vistos da cidade onde você nasceu. Ele fica fixo a vida toda. Tudo o que acontece no céu depois, como os trânsitos, é lido em relação a ele.",
     },
@@ -28,7 +29,7 @@ export const glossaryPtBR: GlossaryText = {
     },
     house: {
       name: "Casa",
-      forms: ["casa 1", "casa 2", "casa 3", "casa 4", "casa 5", "casa 6", "casa 7", "casa 8", "casa 9", "casa 10", "casa 11", "casa 12", "casas"],
+      forms: ["casa 1", "casa 2", "casa 3", "casa 4", "casa 5", "casa 6", "casa 7", "casa 8", "casa 9", "casa 10", "casa 11", "casa 12"],
       short: "Uma das 12 áreas da vida no mapa, como trabalho, lar ou relacionamentos.",
       long: "As casas dividem o mapa em 12 áreas da vida, contadas a partir do Ascendente. A casa 4 fala do lar e da família, a casa 7 das parcerias e a casa 10 da carreira. Quando um trânsito toca um ponto, a casa desse ponto diz em que área da vida o tema aparece.",
     },
@@ -64,7 +65,7 @@ export const glossaryPtBR: GlossaryText = {
     },
     ruler: {
       name: "Regente",
-      forms: ["regente", "regentes", "rege", "regido", "regida", "regência"],
+      forms: ["regente", "regentes", "regência"],
       short: "O planeta que governa um signo, e por isso também as casas que começam nesse signo.",
       long: "Cada signo tem um planeta regente: Marte rege Áries, Vênus rege Touro e Libra, e assim por diante. Quando uma casa começa em Libra, Vênus passa a falar pelos assuntos dessa casa. O regente do Ascendente tem um peso especial no mapa inteiro.",
     },
@@ -211,7 +212,7 @@ export const glossaryPtBR: GlossaryText = {
     },
     exactPass: {
       name: "Passagem exata",
-      forms: ["passagem", "passagens", "exato", "exata", "exatos", "exatas"],
+      forms: ["passagem exata", "passagens exatas", "passagem", "passagens"],
       short: "O momento em que um trânsito fica exato, no grau preciso.",
       long: "Um trânsito pode ficar exato mais de uma vez. Quando o planeta fica retrógrado, ele passa pelo mesmo grau duas ou três vezes, e cada uma é uma passagem. O tema costuma evoluir da primeira à última.",
     },
@@ -223,13 +224,13 @@ export const glossaryPtBR: GlossaryText = {
     },
     station: {
       name: "Estação",
-      forms: ["estação", "estações", "estacionário", "estacionária", "estaciona", "fica direto", "fica direta"],
+      forms: ["estação", "estações", "estacionário", "estacionária"],
       short: "O momento em que um planeta para no céu antes de mudar de direção.",
       long: "Antes de ficar retrógrado ou de voltar a andar para frente, o planeta parece parado por alguns dias. Nesse período, o tema dele fica mais forte, principalmente se a estação cai sobre um ponto do seu mapa.",
     },
     ingress: {
       name: "Ingresso",
-      forms: ["ingresso", "ingressos", "muda de signo", "entra em"],
+      forms: ["ingresso", "ingressos"],
       short: "A entrada de um planeta em um novo signo.",
       long: "Quando um planeta muda de signo, muda também o estilo com que ele age e a casa do seu mapa que ele atravessa. Um planeta retrógrado pode voltar ao signo anterior antes de seguir em frente.",
     },

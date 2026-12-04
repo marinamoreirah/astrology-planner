@@ -84,7 +84,7 @@ export type TermId = keyof typeof TERMS;
 /** What each language says about a term. */
 export type TermText = {
   name: string;
-  /** Every way the term appears in a reading (plurals, gender, related words), used to find it in the text. */
+  /** The ways the term appears in a reading (plurals, gender), highlighted there; only unambiguous, technical words. */
   forms: string[];
   /** One sentence for the tooltip. */
   short: string;

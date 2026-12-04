@@ -16,6 +16,7 @@ import { PlanetGlyph, TransitFormula } from "./glyphs";
 import { stagger } from "@/lib/motion";
 import { useWriteReading } from "@/components/readings/plan-readings";
 import { Button } from "@/components/ui/button";
+import { GlossaryText } from "@/components/glossary/glossary-text";
 
 /* ---------------- Intensity: five sparkles ---------------- */
 
@@ -102,7 +103,9 @@ function ReadingBlock({ icon, title, items, tone }: { icon: ReactNode; title: st
         {items.map((it, i) => (
           <li key={i} className="flex gap-2.5 leading-snug">
             <span aria-hidden className={cn("mt-[0.55em] size-1 shrink-0 rounded-full bg-current opacity-60", tone)} />
-            <span>{it}</span>
+            <span>
+              <GlossaryText>{it}</GlossaryText>
+            </span>
           </li>
         ))}
       </ul>
@@ -160,7 +163,9 @@ export function TransitDetails({ t: transit, className }: { t: TransitReading; c
       </p>
 
       {transit.summary ? (
-        <p className="mt-4 text-[1.08rem] leading-relaxed">{transit.summary}</p>
+        <p className="mt-4 text-[1.08rem] leading-relaxed">
+          <GlossaryText>{transit.summary}</GlossaryText>
+        </p>
       ) : (
         <WriteReadingButton jobs={[{ kind: "transit", ref: transit.id }]} className="mt-4" />
       )}
@@ -325,7 +330,11 @@ export function PeriodSummaryCard({
         </div>
       )}
       <OracleCard className="animate-rise">
-        {s.body && <p className="mb-6 text-[1.08rem] leading-relaxed">{s.body}</p>}
+        {s.body && (
+          <p className="mb-6 text-[1.08rem] leading-relaxed">
+            <GlossaryText>{s.body}</GlossaryText>
+          </p>
+        )}
         {s.keyDates.length > 0 && (
           <>
             <h4 className="eyebrow text-muted">{t.summary.keyDates}</h4>
