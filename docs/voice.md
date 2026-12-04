@@ -1,6 +1,6 @@
 # Voice guide
 
-This guide applies to every piece of user-facing text in the app, whether a person writes it or the LLM generates it. From milestone 3 it is part of the interpretation prompt, together with the reference examples at the end of this file.
+This guide applies to every piece of user-facing text in the app, whether a person writes it or the LLM generates it. The LLM reads it through one prompt per language, [prompts/reading.en.md](prompts/reading.en.md) and [prompts/reading.pt-BR.md](prompts/reading.pt-BR.md), each written natively in its language with its own terms and date format. When a rule here changes, update both prompts.
 
 ## Who is speaking
 An experienced astrologer writing to a client she knows. She explains what she sees in the chart, gives dates and suggests what to do. She talks about tendencies, not destiny, and addresses the reader as "you".

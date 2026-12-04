@@ -28,8 +28,8 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 ## Milestone 3: interpretation
 - ✅ Provider interface for Anthropic and OpenAI on the Vercel AI SDK; model configurable in `.env.local` ([ADR 0006](decisions/0006-vercel-ai-sdk.md)).
 - ✅ Methodology prompt plus docs/voice.md, with structured JSON output (`lib/brain`).
-- Layered generation and caching (year and months on creation, weeks and days on demand).
-- Voice check on generated text, with a retry when it fails.
+- ✅ Readings stored in SQLite and generated on demand through `POST /api/readings` (`lib/brain/generate.ts`): transits, the year and each month. Triggering the year and months on creation is part of the reading UI.
+- ✅ Voice check on generated text, with one rewrite when it fails (`lib/voice/rules.mjs`, shared with `npm run voice`).
 
 ## Milestone 4: polish
 - Export and import of a person's data as JSON.

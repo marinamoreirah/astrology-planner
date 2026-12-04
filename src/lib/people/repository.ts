@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Db } from "@/lib/db";
+import { deleteReadings } from "@/lib/readings/repository";
 import type { City, HouseSystem, Person, TimePrecision } from "./types";
 
 /** Everything a person is made of, minus what the database assigns. */
@@ -66,14 +67,18 @@ export function createPerson(db: Db, input: PersonInput, plan: { year: number; r
   return id;
 }
 
+/** Updates a person. Their readings were written from the old birth data and goals, so they are discarded. */
 export function updatePerson(db: Db, id: string, input: PersonInput): boolean {
-  const result = db
-    .prepare(
-      `UPDATE people SET name = @name, birth_date = @birth_date, birth_time = @birth_time, time_precision = @time_precision,
-       city = @city, house_system = @house_system, goals = @goals, updated_at = datetime('now') WHERE id = @id`,
-    )
-    .run({ id, ...params(input) });
-  return result.changes > 0;
+  return db.transaction(() => {
+    const result = db
+      .prepare(
+        `UPDATE people SET name = @name, birth_date = @birth_date, birth_time = @birth_time, time_precision = @time_precision,
+         city = @city, house_system = @house_system, goals = @goals, updated_at = datetime('now') WHERE id = @id`,
+      )
+      .run({ id, ...params(input) });
+    if (result.changes) deleteReadings(db, id);
+    return result.changes > 0;
+  })();
 }
 
 /** Deletes a person; their plans go with them (ON DELETE CASCADE). */

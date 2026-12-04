@@ -35,6 +35,7 @@ Privacy note to share with the person: birth data and plans stay on their machin
 | `npm run setup` | Creates `.env.local` (interactive; `-- --yes` plus flags for agents) |
 | `npm run doctor` | Checks Node, dependencies and configuration; never prints secrets |
 | `npm run check` | Typecheck + lint + voice check + tests. Run before every commit |
+| `npm run try:reading` | Writes ONE real reading with the key in `.env.local` (billed). `READING_LOCALE`, `READING_TRANSIT`, `READING_GOALS=off` change what it writes |
 | `npm test` | Unit tests (vitest): engine, repository, validation, city search |
 | `npm run typecheck` | Regenerates Next route types, then `tsc --noEmit` |
 | `npm run voice` | Scans user-facing copy for banned writing patterns ([docs/voice.md](docs/voice.md)) |
@@ -59,7 +60,9 @@ src/
   lib/people/            Person types, validation, repository and server actions
   lib/places/            Offline city search over src/data/cities.json
   lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
-  lib/brain/             LLM layer: provider config, methodology prompt, schemas, facts payload, interpret calls
+  lib/brain/             LLM layer: provider config, prompts (docs/prompts), schemas, facts payload, interpret calls, generate.ts (cache + voice rewrite)
+  lib/readings/          Stored readings (SQLite)
+  lib/voice/             Banned writing patterns, shared by `npm run voice` and the generated readings
   lib/forecast/          Scoring, cycle links, the year forecast (year.ts) and its page view (plan-view.ts); weights in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting

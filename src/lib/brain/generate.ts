@@ -1,0 +1,119 @@
+import "server-only";
+import type { LanguageModel } from "ai";
+import { isLocale, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
+import { db as defaultDb, type Db } from "@/lib/db";
+import { ENGINE_VERSION } from "@/lib/astro/natal";
+import { yearForecast, type YearForecast } from "@/lib/forecast/year";
+import type { Person } from "@/lib/people/types";
+import { findPerson } from "@/lib/people/repository";
+import { findReading, planLocale, saveReading, type ReadingKey } from "@/lib/readings/repository";
+import { voiceIssues } from "@/lib/voice/rules.mjs";
+import { factsBuilder } from "./facts";
+import { interpretMonth, interpretTransit, interpretYear, type Context } from "./interpret";
+import { languageModel, providerConfig, type ProviderProblem } from "./provider";
+import type { PeriodSummaryText, TransitReadingText } from "./schemas";
+
+/*
+ * Readings on demand. Each one is written once, checked against the voice rules (with one rewrite when it
+ * breaks them), stored, and served from the database from then on. Its language is the plan's (ADR 0005).
+ */
+
+const KEY_TRANSITS = 10;
+
+export type ReadingResult<T> = { ok: true; reading: T; cached: boolean } | { ok: false; problem: ProviderProblem | "notFound" };
+
+/** What the caller may swap: the database and environment in tests, and the model to avoid real calls. */
+export type Deps = { db?: Db; env?: Record<string, string | undefined>; model?: LanguageModel };
+
+// The forecast takes about a second and a plan asks for many readings in a row, so the last few stay in memory
+const forecasts = new Map<string, YearForecast>();
+const MAX_FORECASTS = 8;
+
+function forecastFor(person: Person, year: number) {
+  const key = JSON.stringify([person.birthDate, person.birthTime, person.timePrecision, person.city, person.houseSystem, year]);
+  let f = forecasts.get(key);
+  if (!f) {
+    f = yearForecast(person, year);
+    if (forecasts.size >= MAX_FORECASTS) forecasts.delete(forecasts.keys().next().value!);
+    forecasts.set(key, f);
+  }
+  return f;
+}
+
+/** Every string of a reading, for the voice check. */
+const textsOf = (r: TransitReadingText | PeriodSummaryText) =>
+  "summary" in r ? [r.summary, ...r.positives, ...r.negatives, ...r.attention, ...r.opportunities] : [r.theme, r.body, ...r.focus, ...r.avoid];
+
+/** Each passage that breaks a voice rule, quoted with the rules it breaks. */
+const voiceFeedback = (texts: string[]) =>
+  texts.flatMap((text) => {
+    const issues = voiceIssues(text);
+    return issues.length ? [`"${text}" (${issues.join(", ")})`] : [];
+  });
+
+async function reading<T extends TransitReadingText | PeriodSummaryText>(
+  personId: string,
+  year: number,
+  kind: ReadingKey["kind"],
+  deps: Deps,
+  write: (args: { person: Person; forecast: YearForecast; locale: Locale }) => { ref: string; run: (ctx: Context) => Promise<T> } | null,
+): Promise<ReadingResult<T>> {
+  const db = deps.db ?? defaultDb();
+  const person = findPerson(db, personId);
+  const locale = planLocale(db, personId, year);
+  if (!person || !locale || !isLocale(locale)) return { ok: false, problem: "notFound" };
+
+  const job = write({ person, forecast: forecastFor(person, year), locale });
+  if (!job) return { ok: false, problem: "notFound" };
+
+  const key: ReadingKey = { personId, year, locale, kind, ref: job.ref };
+  const stored = findReading<T>(db, key, ENGINE_VERSION);
+  if (stored) return { ok: true, reading: stored, cached: true };
+
+  const config = providerConfig(deps.env);
+  const model = deps.model ?? (config.ok ? languageModel(config) : null);
+  if (!model) return { ok: false, problem: config.ok ? "unknownProvider" : config.problem };
+  const usage = { inputTokens: 0, outputTokens: 0 };
+  const ctx: Context = {
+    model,
+    locale,
+    goals: person.goals,
+    onUsage: (u) => {
+      usage.inputTokens += u.inputTokens ?? 0;
+      usage.outputTokens += u.outputTokens ?? 0;
+    },
+  };
+
+  let result = await job.run(ctx);
+  const feedback = voiceFeedback(textsOf(result));
+  // One rewrite at most: a second slip is rare, and the reader still gets a reading instead of an error
+  if (feedback.length) result = await job.run({ ...ctx, feedback });
+
+  saveReading(db, key, result, { engineVersion: ENGINE_VERSION, model: config.ok ? config.model : "mock", usage });
+  return { ok: true, reading: result, cached: false };
+}
+
+export function transitReading(personId: string, year: number, cycleId: string, deps: Deps = {}) {
+  return reading<TransitReadingText>(personId, year, "transit", deps, ({ person, forecast, locale }) => {
+    const scored = forecast.transits.find((s) => s.cycle.id === cycleId);
+    if (!scored) return null;
+    const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).transit(scored);
+    return { ref: cycleId, run: (ctx) => interpretTransit(facts, ctx) };
+  });
+}
+
+export function yearSummary(personId: string, year: number, deps: Deps = {}) {
+  return reading<PeriodSummaryText>(personId, year, "year", deps, ({ person, forecast, locale }) => {
+    const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).year(forecast.transits.slice(0, KEY_TRANSITS));
+    return { ref: String(year), run: (ctx) => interpretYear(facts, ctx) };
+  });
+}
+
+export function monthSummary(personId: string, year: number, month: number, deps: Deps = {}) {
+  return reading<PeriodSummaryText>(personId, year, "month", deps, ({ person, forecast, locale }) => {
+    if (month < 1 || month > 12) return null;
+    const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).month(month);
+    return { ref: facts.month, run: (ctx) => interpretMonth(facts, ctx) };
+  });
+}
