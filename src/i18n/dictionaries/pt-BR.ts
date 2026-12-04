@@ -153,9 +153,14 @@ export const ptBR: Dictionary = {
     },
     data: {
       title: "Seus dados",
-      body: "Tudo fica guardado neste computador. Exportar e importar como arquivo chegam num marco seguinte.",
+      body: "Tudo fica guardado neste computador. Exporte um arquivo de backup para proteger as pessoas, os planejamentos e as leituras já escritas, ou para levá-los a outro computador.",
       export: "Exportar",
       import: "Importar",
+      exportPerson: "Exportar backup",
+      importing: "Importando",
+      imported: (people, readings) =>
+        `${people === 1 ? "1 pessoa importada" : `${people} pessoas importadas`} e ${readings === 1 ? "1 leitura" : `${readings} leituras`}.`,
+      importFailed: "Este arquivo não é um backup do Astrology Planner, então nada foi importado.",
     },
   },
 

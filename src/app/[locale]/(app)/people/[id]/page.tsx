@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageSkeleton } from "@/components/app/page-skeleton";
-import { Pencil } from "lucide-react";
+import { Download, Pencil } from "lucide-react";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { fmtDayMonthYear } from "@/lib/format";
@@ -39,11 +39,18 @@ async function PersonContent({ params }: { params: PageProps<"/[locale]/people/[
           {t.people.born(fmtDayMonthYear(t, person.birthDate), person.city.name)}
           {person.timePrecision !== "unknown" && `, ${person.birthTime}`}
         </SectionTitle>
-        <Button asChild variant="outline" size="sm">
-          <Link href={`${base}/edit`}>
-            <Pencil /> {t.person.edit}
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild variant="ghost" size="sm">
+            <a href={`/api/backup?personId=${person.id}`} download>
+              <Download /> {t.settings.data.exportPerson}
+            </a>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`${base}/edit`}>
+              <Pencil /> {t.person.edit}
+            </Link>
+          </Button>
+        </div>
       </div>
       {person.timePrecision !== "exact" && <Notice tone="warning">{t.person.timeNote[person.timePrecision]}</Notice>}
 
