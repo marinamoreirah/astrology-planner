@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { openDb } from "@/lib/db";
+import { openDb, SCHEMA_VERSION } from "@/lib/db";
 import { createPerson, deletePerson, findPerson, listPeople, updatePerson, type PersonInput } from "./repository";
 import { validatePerson } from "./validation";
 
@@ -42,7 +42,7 @@ describe("people repository", () => {
 
   it("migrates a new database to the latest schema once", () => {
     const db = openDb(":memory:");
-    expect(db.pragma("user_version", { simple: true })).toBe(2);
+    expect(db.pragma("user_version", { simple: true })).toBe(SCHEMA_VERSION);
   });
 
   it("refuses to roll back a database written by newer code", () => {
