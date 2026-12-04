@@ -52,6 +52,12 @@ const inYear = (d: Date, year: number) => d.getUTCFullYear() === year;
 export const periodAt = (f: Pick<YearForecast, "periods">, date: Date): YearPeriod | undefined =>
   f.periods.findLast((p) => p.from <= date) ?? f.periods[0];
 
+/** Whether a fast contact involves the lord of the year in force on its date, as the planet moving or the point touched. */
+export const involvesLord = (f: Pick<YearForecast, "periods">, c: Contact) => {
+  const lord = periodAt(f, c.date)?.profection.lord;
+  return c.transiting === lord || c.natal === lord;
+};
+
 export function yearForecast(person: Person, year: number): YearForecast {
   const chart = natalChart(person);
   const birth = birthInstant(person.birthDate, person.birthTime, person.timePrecision, person.city.tz);
@@ -79,12 +85,15 @@ export function yearForecast(person: Person, year: number): YearForecast {
   const allStations = stations(from, to);
   const allLunations = lunations(from, to);
 
+  // Points the birth time leaves uncertain. Scoring halves them; fast contacts skip them, since a degree of
+  // doubt moves a contact by hours (the Moon) or days (the Sun, Mercury and Venus)
+  const uncertain: PlanetId[] = person.timePrecision === "unknown" ? ["moon"] : person.timePrecision === "approximate" ? ["asc", "mc"] : [];
   const ctx: ScoreContext = {
     natal: chart.points,
     ascRuler: asc !== undefined ? SIGN_RULER[signOf(asc)] : undefined,
     periods: periods.map((p) => ({ from: p.from, until: p.until, lord: p.profection.lord, angular: p.solarReturn?.angular ?? [] })),
     emphasized: [...new Set(progressed.map((p) => p.natal))],
-    uncertain: person.timePrecision === "unknown" ? ["moon"] : person.timePrecision === "approximate" ? ["asc", "mc"] : [],
+    uncertain,
     stations: allStations,
   };
 
@@ -107,7 +116,13 @@ export function yearForecast(person: Person, year: number): YearForecast {
     lunations: yearLunations.map(({ l, hit }) => (hit ? { ...l, touches: hit.natal, intensity: intensity(hit.score, max) } : l)),
     stations: allStations.filter((s) => inYear(s.date, year)),
     ingresses: ingresses(yearStart, yearEnd),
-    contacts: contacts(chart.points, yearStart, yearEnd, periods.map((p) => p.profection.lord)),
+    // A day of margin around the UTC year, so each civil date of the year in the person's time zone is covered
+    contacts: contacts(
+      chart.points.filter((p) => !uncertain.includes(p.id)),
+      new Date(Date.UTC(year - 1, 11, 31)),
+      new Date(Date.UTC(year + 1, 0, 2)),
+      periods.map((p) => p.profection.lord),
+    ),
     moonDays: moonByDay(year, person.city.tz),
   };
 }

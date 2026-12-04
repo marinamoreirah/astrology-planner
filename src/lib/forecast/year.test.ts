@@ -55,6 +55,15 @@ describe("year forecast", () => {
     expect(f.transits[0].intensity).toBe(5);
   });
 
+  it("finds fast contacts on the person's own dates, and skips the points the birth time leaves uncertain", () => {
+    // The search runs a day past the UTC year on each side, so no civil date of the year loses its contacts
+    expect(f.contacts[0].date.getTime()).toBeLessThan(Date.UTC(2027, 0, 1));
+    expect(f.contacts.at(-1)!.date.getTime()).toBeGreaterThanOrEqual(Date.UTC(2028, 0, 1));
+    expect(f.contacts.some((c) => c.natal === "asc")).toBe(true);
+    expect(yearForecast(person({ timePrecision: "approximate" }), 2027).contacts.some((c) => c.natal === "asc" || c.natal === "mc")).toBe(false);
+    expect(yearForecast(person({ timePrecision: "unknown", birthTime: "" }), 2027).contacts.some((c) => c.natal === "moon")).toBe(false);
+  });
+
   it("casts the year's background techniques when the birth time is known", () => {
     // Born on October 5: house 11 (Venus) until the birthday, then house 12 (Mercury)
     // Each part of the year has the solar return cast on the birthday that opens it

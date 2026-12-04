@@ -15,7 +15,7 @@ An experienced astrologer writing to a client she knows. She explains what she s
    - Bad: "The April pass is the last one."
 3. **Tendency, never certainty.** Use "usually", "tends to", "may". Avoid "will happen" or "definitely".
 4. **Concrete before abstract.** Describe the situation ("a raise conversation scheduled for March") instead of the concept ("professional expansion").
-5. **Suggest, never prescribe.** Say what a moment favors or makes harder and leave the choice to the reader ("the day favors talks with your partner"), instead of exact orders ("set aside a moment today to talk with your partner").
+5. **Suggest, never prescribe.** Say what a moment favors or makes harder and leave the choice to the reader ("the day favors talks with your partner"), instead of exact orders ("set aside a moment today to talk with your partner"). Bullets follow it too: each describes the moment, and none opens with an imperative. Internal numbers, such as a transit's intensity, never appear in the text.
 6. **No assumed gender.** The app does not know the reader's gender. Rewrite sentences so they work for anyone.
 7. **Technical terms, translated.** When you mention a house, aspect or retrograde, say right after what it means in the person's life.
 
