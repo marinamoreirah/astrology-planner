@@ -1,3 +1,4 @@
+import { DateTime } from "luxon";
 import { ASPECTS, type AspectId, type PlanetId } from "./symbols";
 import { crossings, longitudeAt, track } from "./search";
 
@@ -18,7 +19,7 @@ const MAJOR: AspectId[] = ["conjunction", "sextile", "square", "trine", "opposit
  * The points a fast contact counts on: the luminaries, the personal planets and the angles. Slow natal planets
  * are touched by the Moon every few days for everyone born that year, so they would only add noise.
  */
-export const PERSONAL: PlanetId[] = ["sun", "moon", "mercury", "venus", "mars", "asc", "mc"];
+const PERSONAL: PlanetId[] = ["sun", "moon", "mercury", "venus", "mars", "asc", "mc"];
 
 /** Every exact contact between `start` and `end`, in order. `extra` adds natal points, such as the lord of the year. */
 export function contacts(natal: { id: PlanetId; longitude: number }[], start: Date, end: Date, extra: PlanetId[] = []): Contact[] {
@@ -35,12 +36,14 @@ export function contacts(natal: { id: PlanetId; longitude: number }[], start: Da
   }).sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
-/** The Moon's longitude at noon UTC of each day from `start` to `end`: its sign and natal house for the day. */
-export function moonByDay(start: Date, end: Date): { date: Date; longitude: number }[] {
-  const days: { date: Date; longitude: number }[] = [];
-  for (let d = new Date(start); d < end; d = new Date(d.getTime() + 86_400_000)) {
-    const noon = new Date(d.getTime() + 12 * 3_600_000);
-    days.push({ date: d, longitude: longitudeAt("moon", noon) });
+/**
+ * The Moon at local noon of each day of `year` in time zone `tz`, labeled with the civil date (yyyy-mm-dd):
+ * its sign and natal house for that day as the person lives it.
+ */
+export function moonByDay(year: number, tz: string): { date: string; longitude: number }[] {
+  const days: { date: string; longitude: number }[] = [];
+  for (let d = DateTime.fromObject({ year, month: 1, day: 1, hour: 12 }, { zone: tz }); d.year === year; d = d.plus({ days: 1 })) {
+    days.push({ date: d.toISODate()!, longitude: longitudeAt("moon", d.toJSDate()) });
   }
   return days;
 }

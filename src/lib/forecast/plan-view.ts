@@ -6,7 +6,7 @@ import type { CalendarData, CycleHit, DayEntry, Lunation, PeriodSummary, Transit
 import { addDays, fmtRange, weekStartOf } from "@/lib/format";
 import { KEY_TRANSITS } from "@/lib/plans";
 import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
-import type { ScoredTransit, YearForecast } from "./year";
+import { periodAt, type ScoredTransit, type YearForecast } from "./year";
 
 /** Readings already written for this plan, looked up by the page on the server. */
 export type StoredReadings = {
@@ -117,7 +117,7 @@ export function planView(f: YearForecast, tz: string, t: Dictionary, stored: Sto
   for (const c of f.contacts) {
     const date = civil(c.date);
     if (!inYear(date)) continue;
-    const lord = f.periods.findLast((p) => p.from <= c.date)?.profection.lord;
+    const lord = periodAt(f, c.date)?.profection.lord;
     const d = day(date);
     d.contacts = [
       ...(d.contacts ?? []),

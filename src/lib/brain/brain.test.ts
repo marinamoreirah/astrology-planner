@@ -89,6 +89,10 @@ describe("facts sent to the provider", () => {
     expect(may.moons[0]).toMatchObject({ phase: "Lua Nova", sign: "Touro" });
     expect(may.moons[0].natalHouse).toBeGreaterThan(0);
     expect(may.sky.find((s) => s.event.startsWith("Plutão"))?.natalHouse).toBeGreaterThan(0);
+    // Sign changes carry the house the new sign begins in
+    const first = forecast.ingresses[0];
+    const month = facts.month(first.date.getUTCMonth() + 1);
+    expect(month.sky.find((s) => s.event.includes(getDictionary("pt-BR").signs[first.sign]))?.natalHouse).toBeGreaterThan(0);
   });
 
   it("carry the passes, the cycle and the natal house", () => {

@@ -1,9 +1,9 @@
 import { DateTime } from "luxon";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { ASPECTS, signOf, type PlanetId, type SignId } from "@/lib/astro/symbols";
+import { ASPECTS, SIGN_ORDER, signOf, type PlanetId, type SignId } from "@/lib/astro/symbols";
 import { houseOf } from "@/lib/astro/houses";
 import { arc } from "@/lib/astro/search";
-import type { ScoredTransit, YearForecast } from "@/lib/forecast/year";
+import { periodAt, type ScoredTransit, type YearForecast } from "@/lib/forecast/year";
 
 /*
  * The facts sent to the LLM. Privacy rule (AGENTS.md): only what the interpretation needs. No name, birth
@@ -156,8 +156,7 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
     const start = DateTime.fromISO(from, { zone: tz });
     const length = DateTime.fromISO(until, { zone: tz }).diff(start, "days").days;
     const mid = start.plus({ days: Math.floor(length / 2) }).toJSDate();
-    const theme = f.periods.findLast((p) => p.from <= mid) ?? f.periods[0];
-    const lordOn = (d: Date) => (f.periods.findLast((p) => p.from <= d) ?? f.periods[0])?.profection.lord;
+    const theme = periodAt(f, mid);
     return {
       from,
       until,
@@ -185,18 +184,24 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
             natalHouse: houseAt(x.longitude),
             onNatalPoint: pointNear(x.longitude),
           })),
-        ...f.ingresses.filter((x) => inSpan(x.date)).map((x) => ({ date: civil(x.date), event: t.plan.ingress(x.body, x.sign, x.retrograde) })),
+        ...f.ingresses
+          .filter((x) => inSpan(x.date))
+          .map((x) => ({
+            date: civil(x.date),
+            event: t.plan.ingress(x.body, x.sign, x.retrograde),
+            // The house where the new sign begins, which the planet now crosses
+            natalHouse: houseAt(SIGN_ORDER.indexOf(x.sign) * 30 + 0.5),
+          })),
       ].sort((a, b) => a.date.localeCompare(b.date)),
       contacts: f.contacts
         .filter((c) => detail.daily && inSpan(c.date))
-        .map((c) => ({
-          date: civil(c.date),
-          contact: t.plan.transitTitle(c.transiting, c.aspect, c.natal),
-          involvesLordOfTheYear: [c.transiting, c.natal].some((id) => id === lordOn(c.date)),
-        })),
+        .map((c) => {
+          const lord = periodAt(f, c.date)?.profection.lord;
+          return { date: civil(c.date), contact: t.plan.transitTitle(c.transiting, c.aspect, c.natal), involvesLordOfTheYear: c.transiting === lord || c.natal === lord };
+        }),
       moonByDay: f.moonDays
-        .filter((m) => detail.daily && inSpan(m.date))
-        .map((m) => ({ date: civil(m.date), sign: sign(signOf(m.longitude)), natalHouse: houseAt(m.longitude) })),
+        .filter((m) => detail.daily && m.date >= from && m.date <= until)
+        .map((m) => ({ date: m.date, sign: sign(signOf(m.longitude)), natalHouse: houseAt(m.longitude) })),
     };
   };
 

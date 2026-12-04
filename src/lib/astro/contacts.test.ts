@@ -27,9 +27,11 @@ describe("contacts", () => {
     year.slice(1).forEach((c, i) => expect(c.date.getTime()).toBeGreaterThanOrEqual(year[i].date.getTime()));
   });
 
-  it("places the Moon on each day at noon", () => {
-    const days = moonByDay(utc("2027-01-01"), utc("2027-01-08"));
-    expect(days).toHaveLength(7);
-    expect(days[0].longitude).toBeCloseTo(longitudeAt("moon", new Date("2027-01-01T12:00:00Z")), 5);
+  it("places the Moon at local noon of each civil date", () => {
+    const days = moonByDay(2027, "America/Recife");
+    expect(days).toHaveLength(365);
+    // Noon in Recife (UTC-3) is 15:00 UTC, and the label is the local date, not the UTC one
+    expect(days[0]).toEqual({ date: "2027-01-01", longitude: longitudeAt("moon", new Date("2027-01-01T15:00:00Z")) });
+    expect(days.at(-1)?.date).toBe("2027-12-31");
   });
 });
