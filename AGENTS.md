@@ -62,6 +62,7 @@ src/
   lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
   lib/brain/             LLM layer: provider config, prompts (docs/prompts), schemas, facts payload, interpret calls, generate.ts (cache + voice rewrite)
   lib/readings/          Stored readings (SQLite)
+  lib/backup/            Backup file format, export and import
   lib/voice/             Banned writing patterns, shared by `npm run voice` and the generated readings
   lib/forecast/          Scoring, cycle links, the year forecast (year.ts) and its page view (plan-view.ts); weights in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)

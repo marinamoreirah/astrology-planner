@@ -32,7 +32,8 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - ✅ Voice check on generated text, with one rewrite when it fails (`lib/voice/rules.mjs`, shared with `npm run voice`).
 
 ## Milestone 4: polish
-- Export and import of a person's data as JSON.
+- Optional: LLM-written summaries for each week and each day, generated on demand like the transit readings.
+- ✅ Export and import of people, plans and written readings as JSON (`lib/backup`, `/api/backup`), from Settings or a person's page.
 - Printable year summary.
 - Accessibility and performance pass.
 

@@ -48,7 +48,7 @@ Interpreting every day of a year at once would be slow and expensive, so reading
 
 Natal charts are not stored: the engine recomputes them on each request in a few milliseconds (`ENGINE_VERSION` in `lib/astro/natal.ts` marks calculation changes for future caches). `people`, `plans` and `readings` exist today. Forecasts are not stored: the last few stay in memory while readings are generated.
 
-A person can have several plans (one per year). Export and import as JSON is planned for backups.
+A person can have several plans (one per year). Backups (`src/lib/backup`) export people, plans and readings as one JSON file with a format version; importing writes all of it in one transaction and replaces a person already present with the same id.
 
 ## Request flow
 - Pages under `src/app/[locale]` are server components. They load data through `src/lib/data.ts` and pass plain objects to client components. Screens and flows are mapped in [flows.md](flows.md).
