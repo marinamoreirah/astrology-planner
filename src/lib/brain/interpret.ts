@@ -80,7 +80,7 @@ export function interpretWeek(facts: WeekFacts, ctx: Context): Promise<PeriodSum
 export function interpretDay(facts: DayFacts, ctx: Context): Promise<DaySummaryText> {
   return write(
     daySummarySchema,
-    `Write the summary of ${facts.date} in one or two sentences: what the day holds and how to use it. Lead with what is specific to this day: a transit exact on it, a Moon phase, a station or a sign change. Long transits active for weeks are background: mention one only when nothing specific happens, in a few words, and never open with it. Do not state that nothing is exact.`,
+    `Write the summary of ${facts.date} in one or two sentences: what the day holds and what it favors. Lead with what is specific to this day: a transit exact on it, a Moon phase, a station or a sign change. Long transits active for weeks are background: mention one only when nothing specific happens, in a few words, and never open with it. Do not state that nothing is exact.`,
     facts,
     ctx,
   );

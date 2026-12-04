@@ -37,6 +37,6 @@ export const periodThemeSchema = z.object({
 export type PeriodThemeText = z.infer<typeof periodThemeSchema>;
 
 export const daySummarySchema = z.object({
-  summary: z.string().min(1).max(420).describe("One or two sentences, at most 60 words, on what the day holds and how to use it."),
+  summary: z.string().min(1).max(420).describe("One or two sentences, at most 60 words, on what the day holds and what it favors."),
 });
 export type DaySummaryText = z.infer<typeof daySummarySchema>;

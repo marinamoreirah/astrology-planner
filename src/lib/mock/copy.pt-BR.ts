@@ -45,7 +45,7 @@ export const sampleCopyPtBR: SampleCopy = {
         "Por volta de 11 de fevereiro, com Júpiter retrógrado, releia contratos e orçamentos antes de assinar.",
       ],
       opportunities: [
-        "Se existe um projeto com o seu nome que você vem adiando, comece agora.",
+        "Um projeto com o seu nome que você vem adiando tende a encontrar o seu momento agora.",
         "Em 14 de abril, Júpiter toca o seu Sol pela última vez, e o que você começou em outubro tende a se firmar.",
       ],
       connections: ["Primeira passagem pelo Sol", "Segunda passagem, com Júpiter retrógrado", "Última passagem pelo Sol", "Júpiter volta ao seu Sol"],

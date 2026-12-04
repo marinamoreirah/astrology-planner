@@ -230,14 +230,17 @@ function WeekSummary({ start, summary, byDate, year }: { start: string; summary?
 const eventful = (e: DayEntry | undefined, transits: TransitReading[]) =>
   transits.length > 0 || !!e?.lunation || !!e?.note || !!e?.summary || !!e?.advice?.length;
 
-/** A day's written summary and the advice its month and week tie to it. */
+/**
+ * A day's written summary. Until the day has one, the advice its month and week tie to it stands in; once the
+ * day is written, that advice would only repeat it.
+ */
 function DayText({ entry, className }: { entry?: DayEntry; className?: string }) {
   const { t } = useI18n();
   if (!entry?.summary && !entry?.advice?.length) return null;
   return (
     <div className={cn("space-y-2", className)}>
       {entry.summary && <p className="leading-relaxed">{entry.summary}</p>}
-      {entry.advice?.length ? (
+      {!entry.summary && entry.advice?.length ? (
         <div>
           <p className="eyebrow text-[0.58rem] text-primary">{t.calendar.advice}</p>
           <ul className="mt-1 space-y-1">
