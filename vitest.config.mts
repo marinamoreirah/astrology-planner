@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
@@ -9,5 +9,6 @@ export default defineConfig({
       "server-only": fileURLToPath(new URL("./src/test/empty-module.ts", import.meta.url)),
     },
   },
-  test: { include: ["src/**/*.test.ts"] },
-});
+  // `--mode try` runs only the manual checks against real providers (*.try.ts), which spend money
+  test: { include: mode === "try" ? ["src/**/*.try.ts"] : ["src/**/*.test.ts"] },
+}));

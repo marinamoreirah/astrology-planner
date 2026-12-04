@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MockLanguageModelV4 } from "ai/test";
 import type { Person } from "@/lib/people/types";
 import { yearForecast } from "@/lib/forecast/year";
+import { getDictionary } from "@/i18n/dictionaries";
 import { factsBuilder } from "./facts";
 import { interpretTransit, interpretYear } from "./interpret";
 import { systemPrompt } from "./methodology";
@@ -19,7 +20,7 @@ const person: Person = {
   planYears: [2027],
 };
 const forecast = yearForecast(person, 2027);
-const facts = factsBuilder(forecast, person.city.tz);
+const facts = factsBuilder(forecast, person.city.tz, getDictionary("pt-BR"));
 
 /** A model that answers every call with `json` and records the prompts it received. */
 function mockModel(json: unknown) {
@@ -65,9 +66,15 @@ describe("facts sent to the provider", () => {
     for (const secret of ["Unmistakable", "1992", "00:20", "Recife", "-8.05", "-34.88"]) expect(json).not.toContain(secret);
   });
 
+  it("name planets and signs in the reading's language", () => {
+    const json = JSON.stringify(facts.transit(forecast.transits[0]));
+    expect(json).toContain("Saturno");
+    expect(json).not.toMatch(/"saturn"|"aries"/);
+  });
+
   it("carry the passes, the cycle and the natal house", () => {
     // Angles have no house of their own, so take the strongest transit to a planet
-    const top = facts.transit(forecast.transits.find((t) => t.cycle.natal !== "asc" && t.cycle.natal !== "mc")!);
+    const top = facts.transit(forecast.transits.find((s) => s.cycle.natal !== "asc" && s.cycle.natal !== "mc")!);
     expect(top.exactPasses.length).toBeGreaterThan(0);
     expect(top.natalPoint.house).toBeGreaterThan(0);
   });
@@ -78,7 +85,7 @@ describe("interpretation", () => {
     const { model, calls } = mockModel(reading);
     const result = await interpretTransit(facts.transit(forecast.transits[0]), { model, locale: "en", goals: "Finish my degree" });
     expect(result).toEqual(reading);
-    expect(calls[0]).toContain("Voice guide");
+    expect(calls[0]).toContain("Answer in English only");
     expect(calls[0]).toContain("Finish my degree");
   });
 
@@ -93,7 +100,10 @@ describe("interpretation", () => {
     expect(await interpretYear(facts.year(forecast.transits.slice(0, 10)), { model, locale: "pt-BR" })).toEqual(summary);
   });
 
-  it("asks for Portuguese with você in pt-BR", () => {
-    expect(systemPrompt("pt-BR")).toContain("Brazilian Portuguese");
+  it("writes the Portuguese prompt in Portuguese, with the language of the answer stated", () => {
+    const prompt = systemPrompt("pt-BR");
+    expect(prompt).toContain("Responda somente em português do Brasil");
+    expect(prompt).toContain("Nunca escreva \"passe\"");
+    expect(prompt).not.toContain("<!--");
   });
 });

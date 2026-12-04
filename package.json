@@ -12,7 +12,8 @@
     "doctor": "node scripts/doctor.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm run voice && npm test",
-    "test": "vitest run"
+    "test": "vitest run",
+    "try:reading": "vitest run --mode try --reporter=verbose"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.106",

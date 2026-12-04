@@ -39,7 +39,7 @@ describe("people repository", () => {
 
   it("migrates a new database to the latest schema once", () => {
     const db = openDb(":memory:");
-    expect(db.pragma("user_version", { simple: true })).toBe(1);
+    expect(db.pragma("user_version", { simple: true })).toBe(2);
   });
 });
 

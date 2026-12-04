@@ -1,0 +1,44 @@
+import "server-only";
+import type { Db } from "@/lib/db";
+
+/*
+ * Stored readings. A reading is identified by person, plan year, language, kind and reference (a transit
+ * cycle id, the year, or a month "2027-08"). One written by an older engine version counts as missing,
+ * since the facts behind it may have changed.
+ */
+
+export type ReadingKind = "transit" | "year" | "month";
+export type ReadingKey = { personId: string; year: number; locale: string; kind: ReadingKind; ref: string };
+export type ReadingUsage = { inputTokens: number; outputTokens: number };
+
+type Row = { content: string };
+
+export function findReading<T>(db: Db, key: ReadingKey, engineVersion: number): T | null {
+  const row = db
+    .prepare(
+      `SELECT content FROM readings
+       WHERE person_id = @personId AND year = @year AND locale = @locale AND kind = @kind AND ref = @ref AND engine_version = @engineVersion`,
+    )
+    .get({ ...key, engineVersion }) as Row | undefined;
+  return row ? (JSON.parse(row.content) as T) : null;
+}
+
+export function saveReading(db: Db, key: ReadingKey, content: unknown, meta: { engineVersion: number; model: string; usage: ReadingUsage }) {
+  db.prepare(
+    `INSERT OR REPLACE INTO readings (person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens)
+     VALUES (@personId, @year, @locale, @kind, @ref, @engineVersion, @model, @content, @inputTokens, @outputTokens)`,
+  ).run({ ...key, engineVersion: meta.engineVersion, model: meta.model, content: JSON.stringify(content), ...meta.usage });
+}
+
+/** Readings depend on the birth data, so editing a person discards theirs. */
+export function deleteReadings(db: Db, personId: string) {
+  db.prepare("DELETE FROM readings WHERE person_id = ?").run(personId);
+}
+
+/** The language a plan's readings are written in (ADR 0005), or null when the plan does not exist. */
+export function planLocale(db: Db, personId: string, year: number): string | null {
+  const row = db.prepare("SELECT reading_locale FROM plans WHERE person_id = ? AND year = ?").get(personId, year) as
+    | { reading_locale: string }
+    | undefined;
+  return row?.reading_locale ?? null;
+}

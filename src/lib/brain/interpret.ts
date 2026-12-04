@@ -1,35 +1,51 @@
 import "server-only";
-import { generateText, Output, type LanguageModel } from "ai";
+import { generateText, Output, type LanguageModel, type LanguageModelUsage } from "ai";
+import type { z } from "zod";
 import type { Locale } from "@/i18n/config";
-import type { TransitFacts, YearFacts } from "./facts";
+import type { MonthFacts, TransitFacts, YearFacts } from "./facts";
 import { systemPrompt } from "./methodology";
 import { periodSummarySchema, transitReadingSchema, type PeriodSummaryText, type TransitReadingText } from "./schemas";
 
 /*
- * One call per reading: the methodology and voice guide as the system prompt, the facts as JSON, and a
- * schema the answer must match. The model is passed in, so tests run against a mock and never spend money.
+ * One call per reading: the prompt of the reading's language as the system message, the facts as JSON,
+ * and a schema the answer must match. The model is passed in, so tests run against a mock and never spend money.
  */
 
-type Context = { model: LanguageModel; locale: Locale; goals?: string };
+export type Context = {
+  model: LanguageModel;
+  locale: Locale;
+  goals?: string;
+  /** Problems found in a previous answer, which this call must fix. */
+  feedback?: string[];
+  /** Receives the tokens each call used, for cost tracking. */
+  onUsage?: (usage: LanguageModelUsage) => void;
+};
 
-const goalsBlock = (goals?: string) => (goals?.trim() ? `\n\nThe person's goals for the year, in their own words:\n<goals>\n${goals.trim()}\n</goals>` : "");
-
-export async function interpretTransit(facts: TransitFacts, { model, locale, goals }: Context): Promise<TransitReadingText> {
-  const { output } = await generateText({
+async function write<T>(schema: z.ZodType<T>, task: string, facts: unknown, { model, locale, goals, feedback, onUsage }: Context): Promise<T> {
+  const parts = [task, `<facts>\n${JSON.stringify(facts, null, 2)}\n</facts>`];
+  if (goals?.trim()) parts.push(`The person's goals for the year, in their own words:\n<goals>\n${goals.trim()}\n</goals>`);
+  if (feedback?.length) {
+    parts.push(`A previous answer broke these voice rules. Rewrite the passages involved and keep everything else:\n${feedback.map((f) => `- ${f}`).join("\n")}`);
+  }
+  const { output, usage } = await generateText({
     model,
-    system: systemPrompt(locale),
-    output: Output.object({ schema: transitReadingSchema }),
-    prompt: `Write the reading for this transit.\n\n<facts>\n${JSON.stringify(facts, null, 2)}\n</facts>${goalsBlock(goals)}`,
+    output: Output.object({ schema }),
+    // The instructions are the same for every reading in a language, so Anthropic can serve them from cache
+    instructions: { role: "system", content: systemPrompt(locale), providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } } },
+    prompt: parts.join("\n\n"),
   });
+  onUsage?.(usage);
   return output;
 }
 
-export async function interpretYear(facts: YearFacts, { model, locale, goals }: Context): Promise<PeriodSummaryText> {
-  const { output } = await generateText({
-    model,
-    system: systemPrompt(locale),
-    output: Output.object({ schema: periodSummarySchema }),
-    prompt: `Write the summary of the year ${facts.year}: its theme, how the key transits combine, and what to lean into or avoid.\n\n<facts>\n${JSON.stringify(facts, null, 2)}\n</facts>${goalsBlock(goals)}`,
-  });
-  return output;
+export function interpretTransit(facts: TransitFacts, ctx: Context): Promise<TransitReadingText> {
+  return write(transitReadingSchema, "Write the reading for this transit.", facts, ctx);
+}
+
+export function interpretYear(facts: YearFacts, ctx: Context): Promise<PeriodSummaryText> {
+  return write(periodSummarySchema, `Write the summary of the year ${facts.year}: its theme, how the key transits combine, and what to lean into or avoid.`, facts, ctx);
+}
+
+export function interpretMonth(facts: MonthFacts, ctx: Context): Promise<PeriodSummaryText> {
+  return write(periodSummarySchema, `Write the summary of the month ${facts.month}: its theme, the transits and Moons that mark it, and what to lean into or avoid.`, facts, ctx);
 }
