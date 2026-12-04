@@ -3,6 +3,8 @@ import { MockLanguageModelV4 } from "ai/test";
 import type { Person } from "@/lib/people/types";
 import { yearForecast } from "@/lib/forecast/year";
 import { getDictionary } from "@/i18n/dictionaries";
+import { SIGN_ORDER } from "@/lib/astro/symbols";
+import { houseOf } from "@/lib/astro/houses";
 import { factsBuilder } from "./facts";
 import { interpretTransit, interpretYear } from "./interpret";
 import { systemPrompt } from "./methodology";
@@ -93,6 +95,15 @@ describe("facts sent to the provider", () => {
     const first = forecast.ingresses[0];
     const month = facts.month(first.date.getUTCMonth() + 1);
     expect(month.sky.find((s) => s.event.includes(getDictionary("pt-BR").signs[first.sign]))?.natalHouse).toBeGreaterThan(0);
+  });
+
+  it("place a planet moving back into a sign where that sign ends", () => {
+    const back = forecast.ingresses.find((x) => x.retrograde);
+    if (!back) return;
+    const month = facts.month(back.date.getUTCMonth() + 1);
+    const label = getDictionary("pt-BR").plan.ingress(back.body, back.sign, true);
+    const end = (SIGN_ORDER.indexOf(back.sign) * 30 + 29.5) % 360;
+    expect(month.sky.find((s) => s.event === label)?.natalHouse).toBe(houseOf(end, forecast.chart.cusps));
   });
 
   it("carry the passes, the cycle and the natal house", () => {

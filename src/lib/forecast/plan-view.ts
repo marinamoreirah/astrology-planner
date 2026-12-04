@@ -6,7 +6,7 @@ import type { CalendarData, CycleHit, DayEntry, Lunation, PeriodSummary, Transit
 import { addDays, fmtRange, weekStartOf } from "@/lib/format";
 import { KEY_TRANSITS } from "@/lib/plans";
 import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
-import { periodAt, type ScoredTransit, type YearForecast } from "./year";
+import { involvesLord, type ScoredTransit, type YearForecast } from "./year";
 
 /** Readings already written for this plan, looked up by the page on the server. */
 export type StoredReadings = {
@@ -117,11 +117,10 @@ export function planView(f: YearForecast, tz: string, t: Dictionary, stored: Sto
   for (const c of f.contacts) {
     const date = civil(c.date);
     if (!inYear(date)) continue;
-    const lord = periodAt(f, c.date)?.profection.lord;
     const d = day(date);
     d.contacts = [
       ...(d.contacts ?? []),
-      { label: t.plan.transitTitle(c.transiting, c.aspect, c.natal), nature: ASPECTS[c.aspect].nature, lord: c.transiting === lord || c.natal === lord },
+      { label: t.plan.transitTitle(c.transiting, c.aspect, c.natal), nature: ASPECTS[c.aspect].nature, lord: involvesLord(f, c) },
     ];
   }
   for (const s of f.stations) note(civil(s.date), t.plan.station(s.body, s.kind));

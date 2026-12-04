@@ -20,14 +20,14 @@ export type TransitReadingText = z.infer<typeof transitReadingSchema>;
 export const periodSummarySchema = z.object({
   theme: z.string().min(1).max(80).describe("A short phrase naming the period's main theme, with no subtitle or wordplay."),
   body: z.string().min(1).max(1200).describe("Three to six sentences on what the period holds and how the main transits combine."),
-  focus: bullets.describe("What to lean into"),
-  avoid: bullets.describe("What to avoid"),
+  focus: bullets.describe("What the period favors, each a full sentence about the moment, never a task to do"),
+  avoid: bullets.describe("What the period makes harder, each a full sentence about the moment, never an order"),
   // Optional because summaries written before dated advice existed do not have it
   days: z
     .array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), text: z.string().min(1).max(240) }))
     .max(8)
     .optional()
-    .describe("Each piece of advice tied to one date of the period, as yyyy-mm-dd plus a full sentence; the calendar shows it on that day"),
+    .describe("Each piece of advice tied to one date of the period, as yyyy-mm-dd plus a full sentence on what that day favors; the calendar shows it on that day"),
 });
 export type PeriodSummaryText = z.infer<typeof periodSummarySchema>;
 
