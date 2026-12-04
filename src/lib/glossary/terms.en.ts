@@ -10,7 +10,7 @@ export const glossaryEn: GlossaryText = {
     planets: { title: "Planets and points", intro: "The actors of the chart. Each planet stands for a part of life and a way of acting." },
     motion: { title: "Movement in the sky", intro: "How the planets keep moving after your birth and reach your chart." },
     moon: { title: "The Moon and eclipses", intro: "The fastest rhythm of the sky, which sets the timing of weeks and months." },
-    techniques: { title: "Techniques of the year", intro: "The tools that give each year of your life its theme." },
+    techniques: { title: "Techniques", intro: "The tools that give each year of your life its theme." },
   },
 
   terms: {

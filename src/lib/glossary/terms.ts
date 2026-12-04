@@ -72,7 +72,7 @@ export const TERMS = defineTerms({
   quarterMoon: { category: "moon", related: ["lunation"] },
   eclipse: { category: "moon", related: ["lunarNodes", "lunation"] },
 
-  // Techniques of the year
+  // Techniques
   profection: { category: "techniques", related: ["lordOfTheYear", "house"] },
   lordOfTheYear: { category: "techniques", related: ["profection", "ruler"] },
   solarReturn: { category: "techniques", related: ["profection"] },

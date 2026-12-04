@@ -10,7 +10,7 @@ export const glossaryPtBR: GlossaryText = {
     planets: { title: "Planetas e pontos", intro: "Quem age no mapa. Cada planeta representa uma parte da vida e um jeito de agir." },
     motion: { title: "Movimento no céu", intro: "Como os planetas se movem depois do seu nascimento e tocam o seu mapa." },
     moon: { title: "Lua e eclipses", intro: "O ritmo mais rápido do céu, que marca o tempo de semanas e meses." },
-    techniques: { title: "Técnicas do ano", intro: "As ferramentas que dão o tema de cada ano da sua vida." },
+    techniques: { title: "Técnicas", intro: "As ferramentas que dão o tema de cada ano da sua vida." },
   },
 
   terms: {

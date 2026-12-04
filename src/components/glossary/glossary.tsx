@@ -96,7 +96,8 @@ function TermCard({ id, text, style, onFollow }: { id: TermId; text: GlossaryTex
       id={id}
       pad="sm"
       style={style}
-      className="animate-rise scroll-mt-20 transition-colors target:bg-sky-soft/50"
+      // The term a link leads to lights up briefly, so the eye finds it
+      className="animate-rise scroll-mt-20 target:animate-arrive"
     >
       <article className="flex gap-4">
         <ArchMedallion size="sm" className="border-line-strong text-ink">
