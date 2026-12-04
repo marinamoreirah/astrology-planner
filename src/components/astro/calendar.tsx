@@ -231,28 +231,19 @@ const eventful = (e: DayEntry | undefined, transits: TransitReading[]) =>
   transits.length > 0 || !!e?.lunation || !!e?.note || !!e?.summary || !!e?.advice?.length;
 
 /**
- * A day's written summary. Until the day has one, the advice its month and week tie to it stands in; once the
- * day is written, that advice would only repeat it.
+ * A day's text: its own summary once written, or until then what its week and month say about it. Both read
+ * as the same plain text, since they answer the same question.
  */
 function DayText({ entry, className }: { entry?: DayEntry; className?: string }) {
-  const { t } = useI18n();
-  if (!entry?.summary && !entry?.advice?.length) return null;
+  const lines = entry?.summary ? [entry.summary] : (entry?.advice ?? []);
+  if (!lines.length) return null;
   return (
-    <div className={cn("space-y-2", className)}>
-      {entry.summary && <p className="leading-relaxed">{entry.summary}</p>}
-      {!entry.summary && entry.advice?.length ? (
-        <div>
-          <p className="eyebrow text-[0.58rem] text-primary">{t.calendar.advice}</p>
-          <ul className="mt-1 space-y-1">
-            {entry.advice.map((a) => (
-              <li key={a} className="flex gap-2 text-sm leading-snug">
-                <Sparkle size={9} className="mt-[0.35em] shrink-0 text-primary" />
-                <span>{a}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+    <div className={cn("space-y-1.5", className)}>
+      {lines.map((line) => (
+        <p key={line} className="leading-relaxed">
+          {line}
+        </p>
+      ))}
     </div>
   );
 }

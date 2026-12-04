@@ -282,7 +282,6 @@ export const ptBR: Dictionary = {
     writeWeek: "Escrever o resumo da semana",
     writeWeekDays: "Escrever o resumo de cada dia",
     writeDay: "Escrever o resumo do dia",
-    advice: "Para este dia",
     alsoToday: "Também hoje",
     lordOfTheYear: "regente do ano",
   },
