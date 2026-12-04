@@ -14,27 +14,26 @@ import { writeReading } from "./plan-readings";
 /** Readings written at the same time: fast enough for a batch, gentle enough on provider rate limits. */
 const PARALLEL = 3;
 
-/** The plan's first batch of readings: what is missing, what it costs, and the progress while it is written. */
+/** The plan's missing readings: how many there are, and the progress while they are written. */
 export function WriteReadings({
   personId,
   year,
   missing,
-  provider,
-  estimate,
+  problem,
 }: {
   personId: string;
   year: number;
   missing: ReadingJob[];
-  provider: { ok: true; model: string } | { ok: false; problem: ProviderProblem };
-  estimate: number | null;
+  /** What keeps readings from being written, shown instead of the button; null when they can be written. */
+  problem: ProviderProblem | null;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const router = useRouter();
   const [done, setDone] = useState<number | null>(null);
   const [failed, setFailed] = useState(0);
 
   if (!missing.length) return null;
-  if (!provider.ok) return <Notice tone="warning">{t.readings.problems[provider.problem]}</Notice>;
+  if (problem) return <Notice tone="warning">{t.readings.problems[problem]}</Notice>;
 
   const run = async () => {
     setDone(0);
@@ -58,9 +57,7 @@ export function WriteReadings({
     <OracleCard className="animate-rise">
       {done === null ? (
         <div className="flex flex-col items-start gap-5">
-          <p className="leading-relaxed">
-            {t.readings.intro(missing.length, estimate === null ? null : estimate.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}
-          </p>
+          <p className="leading-relaxed">{t.readings.intro(missing.length)}</p>
           {failed > 0 && <Notice tone="warning">{t.readings.failed(failed)}</Notice>}
           <Button onClick={run}>
             <Sparkle size={12} /> {t.readings.writeAll}

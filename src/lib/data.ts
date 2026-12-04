@@ -12,7 +12,6 @@ import { ENGINE_VERSION } from "@/lib/astro/natal";
 import { KEY_TRANSITS } from "@/lib/plans";
 import { findReading, periodRef, planLocale, type ReadingKey } from "@/lib/readings/repository";
 import { providerConfig } from "@/lib/brain/provider";
-import { estimateCost } from "@/lib/brain/pricing";
 import type { PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
 
 /*
@@ -71,8 +70,8 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
     ...planView(forecast, person.city.tz, getDictionary(locale), stored),
     readings: {
       missing,
-      provider: provider.ok ? { ok: true as const, model: provider.model } : { ok: false as const, problem: provider.problem },
-      estimate: provider.ok ? estimateCost(provider.model, missing.length) : null,
+      // What keeps readings from being written (no key, no model), or null when they can be
+      problem: provider.ok ? null : provider.problem,
     },
   };
 }

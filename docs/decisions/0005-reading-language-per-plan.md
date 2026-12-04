@@ -6,7 +6,7 @@ The interface switches between English and Portuguese instantly. LLM readings ca
 ## Decision
 - Each plan has a reading language, chosen when the plan is created. It defaults to the interface language at that moment.
 - Switching the interface language changes labels, dates and navigation only. Readings stay in the plan's language, with a short note saying which language they are in.
-- Generating the readings in another language is an explicit action ("Generate readings in English") that shows a cost estimate before it runs.
+- Generating the readings in another language is an explicit action ("Generate readings in English"). Like every action that writes readings, it shows no cost: prices depend on each person's provider and model, so the app never displays them.
 - Generated readings are cached per plan, level, period and language, so both versions are kept and switching back is free.
 - Regenerating follows the same layers as the first generation: the year and the 12 months right away, weeks and days only when opened.
 - Readings are generated natively in the target language, following that language's section of docs/voice.md, instead of being translated.
