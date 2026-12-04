@@ -33,6 +33,7 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 
 ## Milestone 4: polish
 - ✅ LLM-written summaries for each week and each day, on demand; advice the month and week summaries tie to a date shows on that day.
+- ✅ The rhythm of each day: the fast planets' contacts to personal points (the lord of the year marked) and the Moon's sign and natal house, in the day view and in the facts of week and day summaries (`lib/astro/contacts.ts`).
 - ✅ Export and import of people, plans and written readings as JSON (`lib/backup`, `/api/backup`), from Settings or a person's page.
 - Printable year summary.
 - Accessibility and performance pass.
