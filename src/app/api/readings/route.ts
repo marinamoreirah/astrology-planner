@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { jsonBody } from "@/lib/http";
 import { monthSummary, periodTheme, transitReading, yearSummary } from "@/lib/brain/generate";
 
 /*
@@ -14,7 +15,7 @@ const request = z.discriminatedUnion("kind", [
 ]);
 
 export async function POST(req: Request) {
-  const parsed = request.safeParse(await req.json().catch(() => null));
+  const parsed = request.safeParse(await jsonBody(req));
   if (!parsed.success) return Response.json({ problem: "badRequest" }, { status: 400 });
   const r = parsed.data;
   try {

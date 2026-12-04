@@ -151,9 +151,14 @@ export const en = {
     },
     data: {
       title: "Your data",
-      body: "Everything is stored on this computer. Export and import as a file arrive in a later milestone.",
+      body: "Everything is stored on this computer. Export a backup file to keep your people, plans and written readings safe, or to move them to another computer.",
       export: "Export",
       import: "Import",
+      exportPerson: "Export backup",
+      importing: "Importing",
+      imported: (people: number, readings: number) =>
+        `Imported ${people} ${people === 1 ? "person" : "people"} and ${readings} ${readings === 1 ? "reading" : "readings"}.`,
+      importFailed: "This file is not an Astrology Planner backup, so nothing was imported.",
     },
   },
 

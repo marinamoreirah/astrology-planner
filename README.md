@@ -35,7 +35,7 @@ npm run dev
 Then open http://localhost:3000. The app picks English or Portuguese from your browser; you can switch at any time. The design system is at http://localhost:3000/en/design-system.
 
 ## Your data and your key
-- Birth details and plans stay on your computer (a local SQLite file in `data/`). You can keep plans for several people.
+- Birth details, plans and readings stay on your computer (a local SQLite file in `data/`). You can keep plans for several people, and export a backup file from Settings to keep them safe or move them to another computer.
 - Your API key lives in `.env.local`, which git ignores, and only the local server reads it.
 - Only the text needed for an interpretation is sent to the LLM provider you chose, and that usage is billed to your account.
 
