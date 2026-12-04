@@ -59,6 +59,7 @@ src/
   lib/people/            Person types, validation, repository and server actions
   lib/places/            Offline city search over src/data/cities.json
   lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
+  lib/brain/             LLM layer: provider config, methodology prompt, schemas, facts payload, interpret calls
   lib/forecast/          Scoring, cycle links, the year forecast (year.ts) and its page view (plan-view.ts); weights in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
@@ -69,7 +70,7 @@ docs/                    Architecture, roadmap, design system, voice, i18n, deci
 Three layers, kept separate on purpose:
 1. **Calculation** (`lib/astro`, milestone 1–2): deterministic astronomy. Never ask an LLM for positions or dates.
 2. **Forecast logic** (`lib/forecast`, milestone 2): scoring and cycle linking, deterministic.
-3. **Interpretation** (`lib/brain`, milestone 3): the LLM turns structured facts into readings, following [docs/voice.md](docs/voice.md).
+3. **Interpretation** (`lib/brain`, milestone 3): the LLM turns structured facts into readings, following [docs/voice.md](docs/voice.md). Calls go through the Vercel AI SDK ([ADR 0006](docs/decisions/0006-vercel-ai-sdk.md)); facts never include the name, birth data or place.
 
 ## Conventions
 - **Language:** code, comments, docs, commit messages and PRs are in English. User-facing text lives only in `src/i18n/dictionaries/*` and in localized content files, never inline in components.

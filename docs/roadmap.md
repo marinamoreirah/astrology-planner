@@ -26,8 +26,8 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - ✅ Year view and calendar fed by real data, before any LLM text (`lib/forecast/year.ts`, `plan-view.ts`). Cards show the facts; the written readings and the month and week summaries arrive with milestone 3.
 
 ## Milestone 3: interpretation
-- Provider interface for Anthropic and OpenAI; model configurable in `.env.local`.
-- Methodology prompt plus docs/voice.md, with structured JSON output.
+- ✅ Provider interface for Anthropic and OpenAI on the Vercel AI SDK; model configurable in `.env.local` ([ADR 0006](decisions/0006-vercel-ai-sdk.md)).
+- ✅ Methodology prompt plus docs/voice.md, with structured JSON output (`lib/brain`).
 - Layered generation and caching (year and months on creation, weeks and days on demand).
 - Voice check on generated text, with a retry when it fails.
 
