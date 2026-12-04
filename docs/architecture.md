@@ -44,7 +44,7 @@ Interpreting every day of a year at once would be slow and expensive, so reading
 - `people`: name, birth date and time, time precision (exact, approximate, unknown), place, time zone, goals for the year.
 - `plans`: one per person and year, with the language its readings are written in ([ADR 0005](decisions/0005-reading-language-per-plan.md)).
 - `forecasts`: scored events and cycles for a year.
-- `readings`: LLM output per person, plan year, language, kind (transit, year, month) and reference, with the engine version, model and tokens used. Editing a person discards their readings.
+- `readings`: LLM output per person, plan year, language, kind (transit, year, month, week, day) and reference, with the engine version, model and tokens used. Editing a person discards their readings.
 
 Natal charts are not stored: the engine recomputes them on each request in a few milliseconds (`ENGINE_VERSION` in `lib/astro/natal.ts` marks calculation changes for future caches). `people`, `plans` and `readings` exist today. Forecasts are not stored: the last few stay in memory while readings are generated.
 
