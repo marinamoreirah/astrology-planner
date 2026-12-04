@@ -58,11 +58,18 @@ export function openDb(path: string): Db {
   const db = new Database(path);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
-  const current = db.pragma("user_version", { simple: true }) as number;
+  // IMMEDIATE takes the write lock before reading the version, so two servers opening the file at once
+  // cannot both run the same migration
   db.transaction(() => {
+    const current = db.pragma("user_version", { simple: true }) as number;
+    // A database written by newer code must never be rolled back to an older version number
+    if (current > MIGRATIONS.length) {
+      throw new Error(`The database at ${path} uses schema version ${current}, newer than this code (${MIGRATIONS.length}). Update the app.`);
+    }
+    if (current === MIGRATIONS.length) return;
     MIGRATIONS.slice(current).forEach((sql) => db.exec(sql));
     db.pragma(`user_version = ${MIGRATIONS.length}`);
-  })();
+  }).immediate();
   return db;
 }
 

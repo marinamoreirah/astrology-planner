@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/db";
 import { createPerson, deletePerson, findPerson, listPeople, updatePerson, type PersonInput } from "./repository";
@@ -40,6 +43,12 @@ describe("people repository", () => {
   it("migrates a new database to the latest schema once", () => {
     const db = openDb(":memory:");
     expect(db.pragma("user_version", { simple: true })).toBe(2);
+  });
+
+  it("refuses to roll back a database written by newer code", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "astro-")), "test.db");
+    openDb(path).pragma("user_version = 99");
+    expect(() => openDb(path)).toThrow(/newer than this code/);
   });
 });
 
