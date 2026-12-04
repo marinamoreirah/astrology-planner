@@ -22,7 +22,7 @@ Input for `lib/forecast/scoring.ts` (milestone 2, part 2). These are practitione
 | Stations | not scored | a station within 1° of a natal point or angle: ×1.5 on that cycle |
 | Eclipses | flat weight 6 | conjunction to a natal point within 3° (5° for luminaries and angles) scores like a slow transit; other eclipses show on the calendar without score |
 | Passes | +20% per extra pass | keep (three passes ×1.4) |
-| Profection lord | +50% | keep, applied to transits to or from the lord |
+| Profection lord | +50% | keep, applied to transits to or from the lord, only when they perfect within that lord's profection year (birthday to birthday) |
 | Uncertain birth time | not handled | angles (approximate time) and the Moon (unknown time) at half weight |
 | Agreement | +30% solar return angular, +30% progression | keep as "agreement" bonuses, capped so one transit cannot dominate on bonuses alone |
 

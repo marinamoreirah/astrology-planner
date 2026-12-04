@@ -11,7 +11,7 @@ Guide for coding agents (Claude Code, Cursor, Codex, Copilot, Gemini and others)
 Everything runs on the user's machine. Interpretations are written by an LLM (Anthropic or OpenAI) using the user's own API key. The UI is available in English and Brazilian Portuguese.
 
 ## Current status
-See [docs/roadmap.md](docs/roadmap.md). Milestone 0 (design system, i18n, project setup), the screens-and-flows prototype milestones 1 (people and natal chart) and 2 (the year's events) are done. People are stored in SQLite; charts, transits, Moons and the year's techniques come from the engine, and the plan page shows them as facts. The LLM layer (written readings) is not built yet. Do not start a milestone without the maintainer's go-ahead.
+See [docs/roadmap.md](docs/roadmap.md). Milestone 0 (design system, i18n, project setup), the screens-and-flows prototype milestones 1 (people and natal chart), 2 (the year's events) and 3 (interpretation) are done. People and readings are stored in SQLite; charts, transits, Moons and the year's techniques come from the engine; readings are written by the person's chosen LLM and stored. Do not start a milestone without the maintainer's go-ahead.
 
 ## Helping someone set up (agent playbook)
 Follow these steps in order when a person asks you to install, configure or run the project. Explain each step briefly in the person's language.

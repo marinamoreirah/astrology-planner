@@ -1,6 +1,6 @@
 # Screens and flows
 
-Every screen lives under `src/app/[locale]/`. App screens share the `(app)` route group, which adds the header (`AppHeader`). Pages read data only through `src/lib/data.ts`. People, charts and year plans are real (local database, engine and forecast). Until milestone 3 the plan shows facts only, with a notice that the written readings come next.
+Every screen lives under `src/app/[locale]/`. App screens share the `(app)` route group, which adds the header (`AppHeader`). Pages read data only through `src/lib/data.ts`. People, charts and year plans are real (local database, engine and forecast). The plan shows the facts at once and the written readings as they exist: a card offers to write the first batch (with its estimated cost), each transit without a reading offers to write it, and a missing key or model shows what to set instead.
 
 ## Screens
 
