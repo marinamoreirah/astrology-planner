@@ -48,17 +48,23 @@ export type PeriodFacts = PeriodBackground & { year: number; transitsExactInPeri
 /** Transits listed for a period's theme: its strongest, which the theme should reflect. */
 const PERIOD_TRANSITS = 6;
 
-export type MonthFacts = {
-  month: string;
+/** What happens in a span of days: the base of the month, week and day summaries. */
+export type SpanFacts = {
+  /** First and last day of the span (yyyy-mm-dd, both included). */
+  from: string;
+  until: string;
   yearTheme?: { profectionHouse: number; lordOfTheYear: string };
-  /** Transits active during the month, strongest first; `exactThisMonth` marks the ones that perfect in it. */
-  transits: (TransitFacts & { exactThisMonth: boolean })[];
+  /** Transits active during the span, strongest first; `exactInSpan` marks the ones that perfect in it. */
+  transits: (TransitFacts & { exactInSpan: boolean })[];
   moons: { date: string; phase: string; eclipse?: string; touches?: string }[];
   sky: string[];
 };
+export type MonthFacts = SpanFacts & { month: string };
+export type WeekFacts = SpanFacts;
+export type DayFacts = SpanFacts & { date: string };
 
-/** Transits listed in a month's facts: enough for the summary to choose from, few enough to stay focused. */
-const MONTH_TRANSITS = 8;
+/** Transits listed for a span: enough for the summary to choose from, few enough to stay focused. */
+const SPAN_TRANSITS = { month: 8, week: 6, day: 4 };
 
 export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
   const civil = (d: Date) => DateTime.fromJSDate(d).setZone(tz).toISODate()!;
@@ -115,26 +121,45 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
       .map((l) => ({ date: civil(l.date), kind: l.eclipse!, touches: l.touches && planet(l.touches) })),
   });
 
-  const month = (m: number): MonthFacts => {
-    const prefix = `${f.year}-${String(m).padStart(2, "0")}`;
-    const inMonth = (d: Date) => civil(d).startsWith(prefix);
-    const active = f.transits.filter((s) => civil(s.cycle.start) <= `${prefix}-31` && civil(s.cycle.end) >= `${prefix}-01`);
-    // The part of the year running in the middle of the month
-    const mid = DateTime.fromISO(`${prefix}-15`, { zone: tz }).toJSDate();
+  /** Everything happening between two civil dates (yyyy-mm-dd, both included). */
+  const span = (from: string, until: string, limit: number): SpanFacts => {
+    const inSpan = (d: Date) => {
+      const day = civil(d);
+      return day >= from && day <= until;
+    };
+    // The part of the year running in the middle of the span
+    const start = DateTime.fromISO(from, { zone: tz });
+    const length = DateTime.fromISO(until, { zone: tz }).diff(start, "days").days;
+    const mid = start.plus({ days: Math.floor(length / 2) }).toJSDate();
     const theme = f.periods.findLast((p) => p.from <= mid) ?? f.periods[0];
     return {
-      month: prefix,
+      from,
+      until,
       yearTheme: theme && { profectionHouse: theme.profection.house, lordOfTheYear: planet(theme.profection.lord) },
-      transits: active.slice(0, MONTH_TRANSITS).map((s) => ({ ...transit(s), exactThisMonth: s.cycle.exact.some(inMonth) })),
+      transits: f.transits
+        .filter((s) => civil(s.cycle.start) <= until && civil(s.cycle.end) >= from)
+        .slice(0, limit)
+        .map((s) => ({ ...transit(s), exactInSpan: s.cycle.exact.some(inSpan) })),
       moons: f.lunations
-        .filter((l) => inMonth(l.date))
+        .filter((l) => inSpan(l.date))
         .map((l) => ({ date: civil(l.date), phase: t.lunations[l.kind], eclipse: l.eclipse, touches: l.touches && planet(l.touches) })),
       sky: [
-        ...f.stations.filter((x) => inMonth(x.date)).map((x) => `${civil(x.date)}: ${t.plan.station(x.body, x.kind)}`),
-        ...f.ingresses.filter((x) => inMonth(x.date)).map((x) => `${civil(x.date)}: ${t.plan.ingress(x.body, x.sign, x.retrograde)}`),
+        ...f.stations.filter((x) => inSpan(x.date)).map((x) => `${civil(x.date)}: ${t.plan.station(x.body, x.kind)}`),
+        ...f.ingresses.filter((x) => inSpan(x.date)).map((x) => `${civil(x.date)}: ${t.plan.ingress(x.body, x.sign, x.retrograde)}`),
       ].sort(),
     };
   };
 
-  return { transit, year, month, period };
+  const month = (m: number): MonthFacts => {
+    const prefix = `${f.year}-${String(m).padStart(2, "0")}`;
+    const last = DateTime.fromISO(`${prefix}-01`).endOf("month").toISODate()!;
+    return { month: prefix, ...span(`${prefix}-01`, last, SPAN_TRANSITS.month) };
+  };
+
+  /** The week starting on `from` (a Sunday, like the calendar). */
+  const week = (from: string): WeekFacts => span(from, DateTime.fromISO(from).plus({ days: 6 }).toISODate()!, SPAN_TRANSITS.week);
+
+  const day = (date: string): DayFacts => ({ date, ...span(date, date, SPAN_TRANSITS.day) });
+
+  return { transit, year, month, week, day, period };
 }

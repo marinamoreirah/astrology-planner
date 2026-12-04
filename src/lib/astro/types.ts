@@ -64,6 +64,10 @@ export type DayEntry = {
   transitIds: string[];
   highlight?: boolean;
   note?: string;
+  /** The day's own summary, written by the LLM. */
+  summary?: string;
+  /** Advice the month and week summaries tie to this day. */
+  advice?: string[];
 };
 
 export type PeriodSummary = {
@@ -84,10 +88,8 @@ export type CalendarData = {
   days: DayEntry[];
   /** Summaries of the months that have one, by month (1–12). */
   monthSummaries?: Record<number, PeriodSummary>;
-  /** A written summary of one week, when there is one. */
-  weekSummary?: PeriodSummary;
-  /** ISO date of the first day of the week `weekSummary` describes. */
-  weekStart?: string;
+  /** Summaries of the weeks that have one, by the ISO date of the week's Sunday. */
+  weekSummaries?: Record<string, PeriodSummary>;
   yearBars: TransitReading[];
   eclipses: { date: string; label: string; kind: "solar" | "lunar" }[];
 };

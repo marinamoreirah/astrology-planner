@@ -7,7 +7,8 @@ import type { Db } from "@/lib/db";
  * since the facts behind it may have changed.
  */
 
-export type ReadingKind = "transit" | "year" | "month";
+export const READING_KINDS = ["transit", "year", "month", "week", "day"] as const;
+export type ReadingKind = (typeof READING_KINDS)[number];
 export type ReadingKey = { personId: string; year: number; locale: string; kind: ReadingKind; ref: string };
 export type ReadingUsage = { inputTokens: number; outputTokens: number };
 
@@ -25,6 +26,24 @@ export function findReading<T>(db: Db, key: ReadingKey, engineVersion: number): 
     )
     .get({ ...key, engineVersion }) as Row | undefined;
   return row ? (JSON.parse(row.content) as T) : null;
+}
+
+/**
+ * Every current reading of a plan in one query, looked up by kind and reference: the plan page shows hundreds
+ * (each day of the year among them), which one query per reading would make slow.
+ */
+export function planReadings(db: Db, plan: Omit<ReadingKey, "kind" | "ref">, engineVersion: number) {
+  const rows = db
+    .prepare(
+      `SELECT kind, ref, content FROM readings
+       WHERE person_id = @personId AND year = @year AND locale = @locale AND engine_version = @engineVersion`,
+    )
+    .all({ ...plan, engineVersion }) as { kind: ReadingKind; ref: string; content: string }[];
+  const byKey = new Map(rows.map((r) => [`${r.kind}:${r.ref}`, r.content]));
+  return <T>(kind: ReadingKind, ref: string): T | null => {
+    const content = byKey.get(`${kind}:${ref}`);
+    return content === undefined ? null : (JSON.parse(content) as T);
+  };
 }
 
 export function saveReading(db: Db, key: ReadingKey, content: unknown, meta: { engineVersion: number; model: string; usage: ReadingUsage }) {

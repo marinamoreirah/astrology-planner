@@ -110,8 +110,7 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
               transits: sample.transits,
               days: sample.days,
               monthSummaries: { 8: sample.monthSummary },
-              weekSummary: sample.weekSummary,
-              weekStart: sample.weekStart,
+              weekSummaries: { [sample.weekStart]: sample.weekSummary },
               yearBars: sample.yearBars,
               eclipses: sample.eclipses,
             }}

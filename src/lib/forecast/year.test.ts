@@ -105,8 +105,19 @@ describe("plan view with stored readings", () => {
   const view = planView(f, "America/Recife", getDictionary("pt-BR"), {
     transit: (id) => (id === f.transits[0].cycle.id ? transit : null),
     year: () => period,
-    month: (m) => (m === 8 ? period : null),
+    month: (m) =>
+      m === 8
+        ? {
+            ...period,
+            days: [
+              { date: "2027-08-02", text: "Usar o eclipse para revisar planos." },
+              { date: "2027-09-01", text: "Fora do mês, não aparece." },
+            ],
+          }
+        : null,
     period: (i) => (i === 1 ? { theme: "Recolhimento" } : null),
+    week: (start) => (start === "2027-08-01" ? { ...period, days: [{ date: "2027-08-03", text: "Conversar com calma." }] } : null),
+    day: (date) => (date === "2027-08-03" ? { summary: "Um dia de conversas." } : null),
   });
 
   it("fills the cards and summaries that have a reading and leaves the rest as facts", () => {
@@ -116,6 +127,14 @@ describe("plan view with stored readings", () => {
     expect(Object.keys(view.calendar.monthSummaries!)).toEqual(["8"]);
     expect(view.calendar.monthSummaries![8].title).toBe("Agosto 2027");
     expect(view.periods.map((p) => p.theme)).toEqual(["Ano de casa 11, regido por Vênus", "Recolhimento"]);
+  });
+
+  it("puts each dated piece of advice on its day, and only days inside its period", () => {
+    const byDate = new Map(view.calendar.days.map((d) => [d.date, d]));
+    expect(byDate.get("2027-08-02")?.advice).toEqual(["Usar o eclipse para revisar planos."]);
+    expect(byDate.get("2027-08-03")).toMatchObject({ summary: "Um dia de conversas.", advice: ["Conversar com calma."] });
+    expect(byDate.get("2027-09-01")?.advice).toBeUndefined();
+    expect(Object.keys(view.calendar.weekSummaries!)).toEqual(["2027-08-01"]);
   });
 });
 

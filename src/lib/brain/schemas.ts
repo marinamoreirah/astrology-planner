@@ -22,6 +22,12 @@ export const periodSummarySchema = z.object({
   body: z.string().min(1).max(1200).describe("Three to six sentences on what the period holds and how the main transits combine."),
   focus: bullets.describe("What to lean into"),
   avoid: bullets.describe("What to avoid"),
+  // Optional because summaries written before dated advice existed do not have it
+  days: z
+    .array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), text: z.string().min(1).max(240) }))
+    .max(8)
+    .optional()
+    .describe("Each piece of advice tied to one date of the period, as yyyy-mm-dd plus a full sentence; the calendar shows it on that day"),
 });
 export type PeriodSummaryText = z.infer<typeof periodSummarySchema>;
 
@@ -29,3 +35,8 @@ export const periodThemeSchema = z.object({
   theme: z.string().min(1).max(80).describe("A short phrase naming this part of the year's main theme, with no subtitle or wordplay."),
 });
 export type PeriodThemeText = z.infer<typeof periodThemeSchema>;
+
+export const daySummarySchema = z.object({
+  summary: z.string().min(1).max(320).describe("One or two sentences on what the day holds and how to use it."),
+});
+export type DaySummaryText = z.infer<typeof daySummarySchema>;

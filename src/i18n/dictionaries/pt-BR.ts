@@ -279,6 +279,10 @@ export const ptBR: Dictionary = {
     quietDay: "Nenhum trânsito importante para o seu mapa neste dia. É um bom dia para cuidar da rotina.",
     exactTooltip: (date) => `Exato em ${date}`,
     house: (n) => `casa ${n}`,
+    writeWeek: "Escrever o resumo da semana",
+    writeWeekDays: "Escrever o resumo de cada dia",
+    writeDay: "Escrever o resumo do dia",
+    advice: "Para este dia",
   },
 
   chart: {

@@ -188,15 +188,29 @@ export function TransitDetails({ t: transit, className }: { t: TransitReading; c
  * design system, it renders nothing. While a reading is written again, the current text stays on screen until
  * the new one is saved.
  */
-export function WriteReadingButton({ jobs, again = false, className }: { jobs: ReadingJob[]; again?: boolean; className?: string }) {
+export function WriteReadingButton({
+  jobs,
+  again = false,
+  label: idle,
+  quiet = false,
+  className,
+}: {
+  jobs: ReadingJob[];
+  again?: boolean;
+  /** Names what the button writes ("the week's summary"); a single transit reading is the default. */
+  label?: string;
+  /** Without a border, for buttons repeated down a list. */
+  quiet?: boolean;
+  className?: string;
+}) {
   const { t } = useI18n();
   const writer = useWriteReading();
   if (!writer) return null;
   const writing = writer.state === "writing";
-  const label = again ? { idle: t.readings.rewrite, busy: t.readings.rewriting } : { idle: t.readings.writeOne, busy: t.readings.writing };
+  const label = again ? { idle: t.readings.rewrite, busy: t.readings.rewriting } : { idle: idle ?? t.readings.writeOne, busy: t.readings.writing };
   return (
     <div className={cn("flex flex-wrap items-center gap-3", className)}>
-      <Button variant={again ? "ghost" : "outline"} size="sm" disabled={writing} onClick={() => writer.write(jobs, { regenerate: again })}>
+      <Button variant={again || quiet ? "ghost" : "outline"} size="sm" disabled={writing} onClick={() => writer.write(jobs, { regenerate: again })}>
         <Sparkle size={11} className={writing ? "animate-spin-slow" : undefined} />
         {writing ? label.busy : label.idle}
       </Button>
@@ -312,16 +326,20 @@ export function PeriodSummaryCard({
       )}
       <OracleCard className="animate-rise">
         {s.body && <p className="mb-6 text-[1.08rem] leading-relaxed">{s.body}</p>}
-        <h4 className="eyebrow text-muted">{t.summary.keyDates}</h4>
-        <ul className="mt-2 divide-y divide-dashed divide-line">
-          {s.keyDates.map((k) => (
-            <li key={k.date + k.label} className="flex items-center gap-3 py-2">
-              <span className={cn("size-2 shrink-0 rounded-full", NATURE_STYLES[k.nature].fill)} />
-              <span className="eyebrow w-14 shrink-0 text-[0.64rem] tabular-nums">{fmtShort(t, k.date)}</span>
-              <span className="leading-snug">{k.label}</span>
-            </li>
-          ))}
-        </ul>
+        {s.keyDates.length > 0 && (
+          <>
+            <h4 className="eyebrow text-muted">{t.summary.keyDates}</h4>
+            <ul className="mt-2 divide-y divide-dashed divide-line">
+              {s.keyDates.map((k) => (
+                <li key={k.date + k.label} className="flex items-center gap-3 py-2">
+                  <span className={cn("size-2 shrink-0 rounded-full", NATURE_STYLES[k.nature].fill)} />
+                  <span className="eyebrow w-14 shrink-0 text-[0.64rem] tabular-nums">{fmtShort(t, k.date)}</span>
+                  <span className="leading-snug">{k.label}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <ReadingBlock icon={<Key size={15} />} title={t.summary.focus} items={s.focus} tone="text-favorable" />
           <ReadingBlock icon={<Eye size={15} />} title={t.summary.avoid} items={s.avoid} tone="text-tense" />

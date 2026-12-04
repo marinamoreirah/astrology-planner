@@ -10,9 +10,9 @@ import { cachedForecast } from "@/lib/forecast/cache";
 import { planView, type StoredReadings } from "@/lib/forecast/plan-view";
 import { ENGINE_VERSION } from "@/lib/astro/natal";
 import { KEY_TRANSITS } from "@/lib/plans";
-import { findReading, periodRef, planLocale, type ReadingKey } from "@/lib/readings/repository";
+import { periodRef, planLocale, planReadings } from "@/lib/readings/repository";
 import { providerConfig } from "@/lib/brain/provider";
-import type { PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
+import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
 
 /*
  * The only place pages read data from. People come from the local database and charts from the engine.
@@ -32,7 +32,13 @@ export async function getPerson(id: string) {
 }
 
 /** A reading the plan still lacks, in the form the readings route expects. */
-export type ReadingJob = { kind: "year" } | { kind: "period"; index: number } | { kind: "transit"; ref: string } | { kind: "month"; month: number };
+export type ReadingJob =
+  | { kind: "year" }
+  | { kind: "period"; index: number }
+  | { kind: "transit"; ref: string }
+  | { kind: "month"; month: number }
+  | { kind: "week"; start: string }
+  | { kind: "day"; date: string };
 
 export async function getPlan(personId: string, year: number, locale: Locale) {
   await connection();
@@ -42,12 +48,14 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
   if (!person?.planYears.includes(year) || !readingLocale) return null;
 
   const forecast = cachedForecast(person, year);
-  const key = (kind: ReadingKey["kind"], ref: string): ReadingKey => ({ personId, year, locale: readingLocale, kind, ref });
+  const find = planReadings(database, { personId, year, locale: readingLocale }, ENGINE_VERSION);
   const stored: StoredReadings = {
-    transit: (id) => findReading<TransitReadingText>(database, key("transit", id), ENGINE_VERSION),
-    year: () => findReading<PeriodSummaryText>(database, key("year", String(year)), ENGINE_VERSION),
-    period: (i) => findReading<PeriodThemeText>(database, key("year", periodRef(year, i)), ENGINE_VERSION),
-    month: (m) => findReading<PeriodSummaryText>(database, key("month", `${year}-${String(m).padStart(2, "0")}`), ENGINE_VERSION),
+    transit: (id) => find<TransitReadingText>("transit", id),
+    year: () => find<PeriodSummaryText>("year", String(year)),
+    period: (i) => find<PeriodThemeText>("year", periodRef(year, i)),
+    month: (m) => find<PeriodSummaryText>("month", `${year}-${String(m).padStart(2, "0")}`),
+    week: (start) => find<PeriodSummaryText>("week", start),
+    day: (date) => find<DaySummaryText>("day", date),
   };
 
   // The first batch: the year and the theme of each of its parts, its key transits and the twelve months.

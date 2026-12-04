@@ -2,12 +2,14 @@ import "server-only";
 import { generateText, Output, type LanguageModel, type LanguageModelUsage } from "ai";
 import type { z } from "zod";
 import type { Locale } from "@/i18n/config";
-import type { MonthFacts, PeriodFacts, TransitFacts, YearFacts } from "./facts";
+import type { DayFacts, MonthFacts, PeriodFacts, TransitFacts, WeekFacts, YearFacts } from "./facts";
 import { systemPrompt } from "./methodology";
 import {
+  daySummarySchema,
   periodSummarySchema,
   periodThemeSchema,
   transitReadingSchema,
+  type DaySummaryText,
   type PeriodSummaryText,
   type PeriodThemeText,
   type TransitReadingText,
@@ -53,8 +55,35 @@ export function interpretYear(facts: YearFacts, ctx: Context): Promise<PeriodSum
   return write(periodSummarySchema, `Write the summary of the year ${facts.year}: its theme, how the key transits combine, and what to lean into or avoid.`, facts, ctx);
 }
 
+/** Asks for the advice tied to a date in `days` too, so the calendar can show it on that day. */
+const DATED_ADVICE = (from: string, until: string) =>
+  `Whenever a piece of advice is tied to one date, also list it in "days" with that date (between ${from} and ${until}), as a full sentence without the date: the calendar shows it on that day.`;
+
 export function interpretMonth(facts: MonthFacts, ctx: Context): Promise<PeriodSummaryText> {
-  return write(periodSummarySchema, `Write the summary of the month ${facts.month}: its theme, the transits and Moons that mark it, and what to lean into or avoid.`, facts, ctx);
+  return write(
+    periodSummarySchema,
+    `Write the summary of the month ${facts.month}: its theme, the transits and Moons that mark it, and what to lean into or avoid. ${DATED_ADVICE(facts.from, facts.until)}`,
+    facts,
+    ctx,
+  );
+}
+
+export function interpretWeek(facts: WeekFacts, ctx: Context): Promise<PeriodSummaryText> {
+  return write(
+    periodSummarySchema,
+    `Write the summary of the week from ${facts.from} to ${facts.until}: its theme, the transits and Moons that mark it, and what to lean into or avoid. Keep it shorter than a month summary. ${DATED_ADVICE(facts.from, facts.until)}`,
+    facts,
+    ctx,
+  );
+}
+
+export function interpretDay(facts: DayFacts, ctx: Context): Promise<DaySummaryText> {
+  return write(
+    daySummarySchema,
+    `Write the summary of ${facts.date} in one or two sentences: what the day holds and how to use it. Lead with what is specific to this day: a transit exact on it, a Moon phase, a station or a sign change. Long transits active for weeks are background: mention one only when nothing specific happens, in a few words, and never open with it. Do not state that nothing is exact.`,
+    facts,
+    ctx,
+  );
 }
 
 export function interpretPeriodTheme(facts: PeriodFacts, ctx: Context): Promise<PeriodThemeText> {

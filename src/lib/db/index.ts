@@ -48,9 +48,33 @@ const MIGRATIONS = [
     PRIMARY KEY (person_id, year, locale, kind, ref)
   );
   `,
+  // 3: week and day readings. SQLite cannot change a CHECK constraint, so the table is rebuilt with the rows
+  `
+  CREATE TABLE readings_new (
+    person_id TEXT NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+    year INTEGER NOT NULL,
+    locale TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('transit', 'year', 'month', 'week', 'day')),
+    ref TEXT NOT NULL,
+    engine_version INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    content TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (person_id, year, locale, kind, ref)
+  );
+  INSERT INTO readings_new (person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens, created_at)
+    SELECT person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens, created_at FROM readings;
+  DROP TABLE readings;
+  ALTER TABLE readings_new RENAME TO readings;
+  `,
 ];
 
 export type Db = Database.Database;
+
+/** The schema version a database reaches once every migration has run. */
+export const SCHEMA_VERSION = MIGRATIONS.length;
 
 /** Opens a database and brings its schema up to date. ":memory:" gives a throwaway database for tests. */
 export function openDb(path: string): Db {
