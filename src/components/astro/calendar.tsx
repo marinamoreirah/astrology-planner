@@ -57,7 +57,7 @@ export function CalendarExplorer({ data }: { data: CalendarData }) {
       </TabsContent>
 
       <TabsContent value="month" className="space-y-8">
-        {data.monthSummaries?.[month] && <PeriodSummaryCard s={data.monthSummaries[month]} level="month" />}
+        {data.monthSummaries?.[month] && <PeriodSummaryCard s={data.monthSummaries[month]} level="month" rewrite={[{ kind: "month", month }]} />}
         <MonthGrid year={data.year} month={month} byDate={byDate} byId={byId} selected={selected} onPick={(iso) => open(iso, "day")} />
       </TabsContent>
 

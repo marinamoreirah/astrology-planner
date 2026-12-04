@@ -124,12 +124,13 @@ export const ptBR: Dictionary = {
   },
 
   readings: {
-    intro: (count, cost) =>
-      `${count === 1 ? "Falta escrever 1 leitura" : `Faltam escrever ${count} leituras`} deste planejamento.${cost ? ` Custo estimado: cerca de US$ ${cost}, cobrado pelo seu provedor.` : ""}`,
+    intro: (count) => `${count === 1 ? "Falta escrever 1 leitura" : `Faltam escrever ${count} leituras`} deste planejamento.`,
     writeAll: "Escrever as leituras",
     progress: (done, total) => `Escrevendo a leitura ${done} de ${total}. Você pode continuar lendo o planejamento enquanto isso.`,
     failed: (count) => `${count === 1 ? "Uma leitura não pôde ser escrita" : `${count} leituras não puderam ser escritas`}. Tente de novo daqui a pouco.`,
     writeOne: "Escrever esta leitura",
+    rewrite: "Escrever de novo",
+    rewriting: "Escrevendo de novo",
     writing: "Escrevendo a leitura",
     oneFailed: "Não foi possível escrever a leitura. Tente de novo daqui a pouco.",
     problems: {

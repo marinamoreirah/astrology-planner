@@ -122,12 +122,13 @@ export const en = {
   },
 
   readings: {
-    intro: (count: number, cost: string | null) =>
-      `${count} ${count === 1 ? "reading is" : "readings are"} still to be written for this plan.${cost ? ` Estimated cost: about US$ ${cost}, billed by your provider.` : ""}`,
+    intro: (count: number) => `${count} ${count === 1 ? "reading is" : "readings are"} still to be written for this plan.`,
     writeAll: "Write the readings",
     progress: (done: number, total: number) => `Writing reading ${done} of ${total}. You can keep reading the plan meanwhile.`,
     failed: (count: number) => `${count === 1 ? "One reading" : `${count} readings`} could not be written. Try again in a moment.`,
     writeOne: "Write this reading",
+    rewrite: "Write again",
+    rewriting: "Writing again",
     writing: "Writing the reading",
     oneFailed: "The reading could not be written. Try again in a moment.",
     problems: {

@@ -5,7 +5,6 @@ import { profection, progressedAspects, solarReturn } from "@/lib/astro/techniqu
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Person } from "@/lib/people/types";
 import { planView } from "./plan-view";
-import { estimateCost } from "@/lib/brain/pricing";
 import { yearForecast } from "./year";
 
 const recife = { name: "Recife", region: "Pernambuco", country: "BR", lat: -8.05, lon: -34.88, tz: "America/Recife" };
@@ -120,9 +119,3 @@ describe("plan view with stored readings", () => {
   });
 });
 
-describe("cost estimate", () => {
-  it("prices known models and declines to guess the rest", () => {
-    expect(estimateCost("claude-sonnet-5-5", 10)).toBeCloseTo(0.382, 2);
-    expect(estimateCost("some-other-model", 10)).toBeNull();
-  });
-});

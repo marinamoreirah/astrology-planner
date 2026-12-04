@@ -59,6 +59,28 @@ describe("generating readings", () => {
     expect(prompts).toHaveLength(1);
   });
 
+  it("writes a stored reading again when asked, replacing it", async () => {
+    const { db, id } = setup();
+    await transitReading(id, 2027, topCycle, { db, model: mock(clean).model });
+    const again = { ...clean, summary: "Uma leitura nova." };
+    const { model, prompts } = mock(again);
+    expect(await transitReading(id, 2027, topCycle, { db, model, regenerate: true })).toEqual({ ok: true, reading: again, cached: false });
+    expect(prompts).toHaveLength(1);
+    expect(await transitReading(id, 2027, topCycle, { db, model })).toMatchObject({ reading: again, cached: true });
+  });
+
+  it("keeps the stored reading when writing it again fails", async () => {
+    const { db, id } = setup();
+    await transitReading(id, 2027, topCycle, { db, model: mock(clean).model });
+    const failing = new MockLanguageModelV4({
+      doGenerate: async () => {
+        throw new Error("provider down");
+      },
+    });
+    await expect(transitReading(id, 2027, topCycle, { db, model: failing, regenerate: true })).rejects.toThrow();
+    expect(await transitReading(id, 2027, topCycle, { db, model: failing })).toMatchObject({ reading: clean, cached: true });
+  });
+
   it("asks for one rewrite when the reading breaks a voice rule, quoting the passage", async () => {
     const { db, id } = setup();
     const slipped = { ...clean, negatives: ["A sensação de carregar tudo sozinho é comum."] };

@@ -19,13 +19,17 @@ export function PlanReadingsProvider({ value, children }: { value: PlanReadings;
 }
 
 /** Posts one job to the readings route; true when the reading was written or already existed. */
-export async function writeReading(plan: { personId: string; year: number }, job: ReadingJob) {
-  const body = job.kind === "transit" ? { ...plan, kind: job.kind, ref: job.ref } : { ...plan, ...job };
+export async function writeReading(plan: { personId: string; year: number }, job: ReadingJob, regenerate = false) {
+  const body = { ...plan, ...job, regenerate };
   const res = await fetch("/api/readings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   return res.ok;
 }
 
-/** Writes one reading for the plan in context, or null outside a plan (the design system). */
+/**
+ * Writes readings for the plan in context, or null outside a plan (the design system). The jobs run one after
+ * another; `regenerate` replaces readings already written. Afterwards the page refreshes to show what was saved,
+ * even when one of them failed.
+ */
 export function useWriteReading() {
   const plan = useContext(Context);
   const router = useRouter();
@@ -33,11 +37,12 @@ export function useWriteReading() {
   if (!plan?.canWrite) return null;
   return {
     state,
-    write: async (job: ReadingJob) => {
+    write: async (jobs: ReadingJob[], { regenerate = false } = {}) => {
       setState("writing");
-      const ok = await writeReading(plan, job);
+      let ok = true;
+      for (const job of jobs) ok = (await writeReading(plan, job, regenerate)) && ok;
       setState(ok ? "idle" : "failed");
-      if (ok) router.refresh();
+      router.refresh();
     },
   };
 }
