@@ -77,7 +77,6 @@ export const ptBR: Dictionary = {
 
   plan: {
     title: (year) => `Planejamento ${year}`,
-    factsNotice: "As datas, as intensidades e os ciclos abaixo são calculados a partir deste mapa. As leituras escritas chegam na próxima etapa.",
     transitTitle: (transiting, aspect, natal) =>
       `${ptBR.planets[transiting]} em ${ASPECT_NOUN[aspect]} com ${yourPt(natal)} ${ptBR.planets[natal]}`,
     touches: (natal) => `Sobre ${yourPt(natal)} ${ptBR.planets[natal]} natal`,
@@ -88,9 +87,31 @@ export const ptBR: Dictionary = {
       lunation: "Lua sobre o mesmo grau",
     },
     yearTheme: (house, lord) => `Ano de casa ${house}, regido ${byPt(lord)}`,
+    profectionStarts: (house, lord) => `Começa o ano de casa ${house}, regido ${byPt(lord)}`,
+    periods: {
+      choose: "Parte do ano",
+      until: (date) => `Até ${date}`,
+      from: (date) => `A partir de ${date}`,
+      line: (house, sign, lord) => `Casa ${house} · ${ptBR.signs[sign]} · regente ${ptBR.planets[lord]}`,
+      solarReturn: (date, sign, angular) =>
+        `Revolução Solar de ${date}, com Ascendente em ${sign}${angular.length ? ` e ${listPt(angular.map((p) => ptBR.planets[p]))} nos ângulos` : ""}.`,
+      hint: "A cada aniversário, o tema do ano passa para a casa seguinte do seu mapa (a profecção anual) e começa uma nova Revolução Solar. Por isso o ano é lido em duas partes.",
+      houses: [
+        "Você, o seu corpo e o jeito como você começa as coisas.",
+        "Dinheiro, renda e aquilo que você valoriza.",
+        "Estudos, irmãos, viagens curtas e conversas do dia a dia.",
+        "Lar, família e as suas raízes.",
+        "Criatividade, romance, filhos e prazer.",
+        "Rotina de trabalho, saúde e hábitos diários.",
+        "Parcerias, casamento e colaboradores próximos.",
+        "Recursos compartilhados, intimidade e transformações profundas.",
+        "Viagens longas, estudos superiores, crenças e publicações.",
+        "Carreira, reputação e metas públicas.",
+        "Amigos, grupos e planos para o futuro.",
+        "Descanso, recolhimento, o inconsciente e fechamento de ciclos.",
+      ],
+    },
     yearThemeNoTime: "Lido apenas pelos trânsitos",
-    solarReturn: (date, sign, angular) =>
-      `Sua Revolução Solar acontece em ${date}, com Ascendente em ${sign}.${angular.length ? ` Nos ângulos: ${listPt(angular.map((p) => ptBR.planets[p]))}.` : ""}`,
     progressions: (items) => `Progressões ativas no ano: ${items.join("; ")}.`,
     noTimeBody: "Sem a hora de nascimento, a profecção e a Revolução Solar não podem ser calculadas. O ano é lido pelos trânsitos aos seus planetas.",
     station: (planet, kind) =>
@@ -102,6 +123,22 @@ export const ptBR: Dictionary = {
     back: (name) => `Voltar para ${name}`,
   },
 
+  readings: {
+    intro: (count, cost) =>
+      `${count === 1 ? "Falta escrever 1 leitura" : `Faltam escrever ${count} leituras`} deste planejamento.${cost ? ` Custo estimado: cerca de US$ ${cost}, cobrado pelo seu provedor.` : ""}`,
+    writeAll: "Escrever as leituras",
+    progress: (done, total) => `Escrevendo a leitura ${done} de ${total}. Você pode continuar lendo o planejamento enquanto isso.`,
+    failed: (count) => `${count === 1 ? "Uma leitura não pôde ser escrita" : `${count} leituras não puderam ser escritas`}. Tente de novo daqui a pouco.`,
+    writeOne: "Escrever esta leitura",
+    writing: "Escrevendo a leitura",
+    oneFailed: "Não foi possível escrever a leitura. Tente de novo daqui a pouco.",
+    problems: {
+      missingKey: "Para escrever as leituras, adicione a sua chave de API com npm run setup no seu terminal.",
+      missingModel: "Para escrever as leituras, defina o LLM_MODEL no .env.local com o modelo que você quer usar.",
+      unknownProvider: "Para escrever as leituras, defina o LLM_PROVIDER no .env.local como anthropic ou openai.",
+    },
+  },
+
   settings: {
     title: "Configurações",
     appearance: "Aparência",
@@ -111,8 +148,7 @@ export const ptBR: Dictionary = {
     llm: {
       title: "Interpretações",
       provider: (name) => `Provedor: ${name}`,
-      keySet: "Chave de API configurada.",
-      keyMissing: "Ainda sem chave de API. As leituras vão precisar de uma a partir do marco 3.",
+      ready: (model) => `Chave de API configurada. As leituras são escritas com ${model}.`,
       howTo: "Para trocar, rode npm run setup no seu terminal. A chave nunca aparece no app.",
     },
     data: {

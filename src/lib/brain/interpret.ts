@@ -2,9 +2,16 @@ import "server-only";
 import { generateText, Output, type LanguageModel, type LanguageModelUsage } from "ai";
 import type { z } from "zod";
 import type { Locale } from "@/i18n/config";
-import type { MonthFacts, TransitFacts, YearFacts } from "./facts";
+import type { MonthFacts, PeriodFacts, TransitFacts, YearFacts } from "./facts";
 import { systemPrompt } from "./methodology";
-import { periodSummarySchema, transitReadingSchema, type PeriodSummaryText, type TransitReadingText } from "./schemas";
+import {
+  periodSummarySchema,
+  periodThemeSchema,
+  transitReadingSchema,
+  type PeriodSummaryText,
+  type PeriodThemeText,
+  type TransitReadingText,
+} from "./schemas";
 
 /*
  * One call per reading: the prompt of the reading's language as the system message, the facts as JSON,
@@ -48,4 +55,14 @@ export function interpretYear(facts: YearFacts, ctx: Context): Promise<PeriodSum
 
 export function interpretMonth(facts: MonthFacts, ctx: Context): Promise<PeriodSummaryText> {
   return write(periodSummarySchema, `Write the summary of the month ${facts.month}: its theme, the transits and Moons that mark it, and what to lean into or avoid.`, facts, ctx);
+}
+
+export function interpretPeriodTheme(facts: PeriodFacts, ctx: Context): Promise<PeriodThemeText> {
+  const span = facts.until ? `from ${facts.from} until ${facts.until}` : `from ${facts.from} to the end of ${facts.year}`;
+  return write(
+    periodThemeSchema,
+    `Name the main theme of this part of ${facts.year}, ${span}, in one short phrase. Ground it in the house of the profection, the solar return and the strongest transits.`,
+    facts,
+    ctx,
+  );
 }

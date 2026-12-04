@@ -25,10 +25,10 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - ✅ Scoring and cycle linking (2024–2028 window), grounded in [research/transit-scoring.md](research/transit-scoring.md) (`lib/forecast/scoring.ts`, `cycles.ts`).
 - ✅ Year view and calendar fed by real data, before any LLM text (`lib/forecast/year.ts`, `plan-view.ts`). Cards show the facts; the written readings and the month and week summaries arrive with milestone 3.
 
-## Milestone 3: interpretation
+## Milestone 3: interpretation ✅
 - ✅ Provider interface for Anthropic and OpenAI on the Vercel AI SDK; model configurable in `.env.local` ([ADR 0006](decisions/0006-vercel-ai-sdk.md)).
 - ✅ Methodology prompt plus docs/voice.md, with structured JSON output (`lib/brain`).
-- ✅ Readings stored in SQLite and generated on demand through `POST /api/readings` (`lib/brain/generate.ts`): transits, the year and each month. Triggering the year and months on creation is part of the reading UI.
+- ✅ Readings stored in SQLite and generated on demand through `POST /api/readings` (`lib/brain/generate.ts`): transits, the year and each month. The plan page offers to write its first batch (the year, the key transits and the months) with a cost estimate, and each other transit offers its own reading when opened.
 - ✅ Voice check on generated text, with one rewrite when it fails (`lib/voice/rules.mjs`, shared with `npm run voice`).
 
 ## Milestone 4: polish

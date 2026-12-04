@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { providerConfig } from "@/lib/brain/provider";
 import { Button } from "@/components/ui/button";
 import { OracleCard, SectionTitle } from "@/components/ui/card";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
@@ -59,13 +60,16 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
 /** Reads the provider and whether its key is set, per request, on the server. Never exposes the key. */
 async function LlmStatus({ t }: { t: Dictionary }) {
   await connection();
-  const provider = process.env.LLM_PROVIDER === "openai" ? "openai" : "anthropic";
-  const key = provider === "openai" ? process.env.OPENAI_API_KEY : process.env.ANTHROPIC_API_KEY;
-  const name = provider === "openai" ? "OpenAI" : "Anthropic";
+  const config = providerConfig();
+  const name = process.env.LLM_PROVIDER === "openai" ? "OpenAI" : "Anthropic";
   return (
     <div className="mt-4 space-y-3">
       <p>{t.settings.llm.provider(name)}</p>
-      {key ? <Notice>{t.settings.llm.keySet}</Notice> : <Notice tone="warning">{t.settings.llm.keyMissing}</Notice>}
+      {config.ok ? (
+        <Notice>{t.settings.llm.ready(config.model)}</Notice>
+      ) : (
+        <Notice tone="warning">{t.readings.problems[config.problem]}</Notice>
+      )}
     </div>
   );
 }

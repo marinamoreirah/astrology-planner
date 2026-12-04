@@ -28,12 +28,25 @@ export type TransitFacts = {
 
 export type YearFacts = {
   year: number;
-  profection?: { house: number; sign: string; lordOfTheYear: string };
-  solarReturn?: { date: string; risingSign: string; planetsOnTheAngles: string[] };
+  /** The year split at the birthday, each part with its profection and the solar return in force. */
+  periods: PeriodBackground[];
   progressions: { progressed: string; aspect: string; natal: string }[];
   keyTransits: TransitFacts[];
   eclipses: { date: string; kind: string; touches?: string }[];
 };
+
+export type PeriodBackground = {
+  from: string;
+  until?: string;
+  profection: { house: number; sign: string; lordOfTheYear: string };
+  solarReturn?: { date: string; risingSign: string; planetsOnTheAngles: string[] };
+};
+
+/** One part of the year, for a short theme of its own. */
+export type PeriodFacts = PeriodBackground & { year: number; transitsExactInPeriod: TransitFacts[] };
+
+/** Transits listed for a period's theme: its strongest, which the theme should reflect. */
+const PERIOD_TRANSITS = 6;
 
 export type MonthFacts = {
   month: string;
@@ -72,12 +85,29 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
     };
   };
 
+  const background = (p: YearForecast["periods"][number]): PeriodBackground => ({
+    from: civil(p.from),
+    until: p.until && civil(p.until),
+    profection: { house: p.profection.house, sign: sign(p.profection.sign), lordOfTheYear: planet(p.profection.lord) },
+    solarReturn: p.solarReturn
+      ? { date: civil(p.solarReturn.date), risingSign: sign(signOf(p.solarReturn.ascendant)), planetsOnTheAngles: p.solarReturn.angular.map(planet) }
+      : undefined,
+  });
+
+  const period = (index: number): PeriodFacts | null => {
+    const p = f.periods[index];
+    if (!p) return null;
+    const inPeriod = (d: Date) => d >= p.from && (!p.until || d < p.until) && d.getUTCFullYear() === f.year;
+    return {
+      year: f.year,
+      ...background(p),
+      transitsExactInPeriod: f.transits.filter((s) => s.cycle.exact.some(inPeriod)).slice(0, PERIOD_TRANSITS).map(transit),
+    };
+  };
+
   const year = (keyTransits: ScoredTransit[]): YearFacts => ({
     year: f.year,
-    profection: f.profection ? { house: f.profection.house, sign: sign(f.profection.sign), lordOfTheYear: planet(f.profection.lord) } : undefined,
-    solarReturn: f.solarReturn
-      ? { date: civil(f.solarReturn.date), risingSign: sign(signOf(f.solarReturn.ascendant)), planetsOnTheAngles: f.solarReturn.angular.map(planet) }
-      : undefined,
+    periods: f.periods.map(background),
     progressions: f.progressed.map((p) => ({ progressed: planet(p.progressed), aspect: t.aspects[p.aspect], natal: planet(p.natal) })),
     keyTransits: keyTransits.map(transit),
     eclipses: f.lunations
@@ -89,9 +119,12 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
     const prefix = `${f.year}-${String(m).padStart(2, "0")}`;
     const inMonth = (d: Date) => civil(d).startsWith(prefix);
     const active = f.transits.filter((s) => civil(s.cycle.start) <= `${prefix}-31` && civil(s.cycle.end) >= `${prefix}-01`);
+    // The part of the year running in the middle of the month
+    const mid = DateTime.fromISO(`${prefix}-15`, { zone: tz }).toJSDate();
+    const theme = f.periods.findLast((p) => p.from <= mid) ?? f.periods[0];
     return {
       month: prefix,
-      yearTheme: f.profection ? { profectionHouse: f.profection.house, lordOfTheYear: planet(f.profection.lord) } : undefined,
+      yearTheme: theme && { profectionHouse: theme.profection.house, lordOfTheYear: planet(theme.profection.lord) },
       transits: active.slice(0, MONTH_TRANSITS).map((s) => ({ ...transit(s), exactThisMonth: s.cycle.exact.some(inMonth) })),
       moons: f.lunations
         .filter((l) => inMonth(l.date))
@@ -103,5 +136,5 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
     };
   };
 
-  return { transit, year, month };
+  return { transit, year, month, period };
 }

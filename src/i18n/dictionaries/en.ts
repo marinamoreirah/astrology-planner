@@ -73,7 +73,6 @@ export const en = {
 
   plan: {
     title: (year: number) => `${year} plan`,
-    factsNotice: "The dates, intensities and cycles below are calculated from this chart. The written readings arrive in the next stage.",
     /** "Saturn opposite your Sun" */
     transitTitle: (transiting: PlanetId, aspect: AspectId, natal: PlanetId) =>
       `${en.planets[transiting]} ${ASPECT_VERB[aspect]} your ${en.planets[natal]}`,
@@ -85,9 +84,32 @@ export const en = {
       lunation: "Moon on the same degree",
     },
     yearTheme: (house: number, lord: PlanetId) => `House ${house} year, ruled by ${en.planets[lord]}`,
+    profectionStarts: (house: number, lord: PlanetId) => `Your house ${house} year begins, ruled by ${en.planets[lord]}`,
     yearThemeNoTime: "Read from transits alone",
-    solarReturn: (date: string, sign: string, angular: PlanetId[]) =>
-      `Your solar return falls on ${date}, with ${sign} rising.${angular.length ? ` On the angles: ${new Intl.ListFormat("en").format(angular.map((p) => en.planets[p]))}.` : ""}`,
+    periods: {
+      choose: "Part of the year",
+      until: (date: string) => `Until ${date}`,
+      from: (date: string) => `From ${date}`,
+      line: (house: number, sign: SignId, lord: PlanetId) => `House ${house} · ${en.signs[sign]} · ruled by ${en.planets[lord]}`,
+      solarReturn: (date: string, sign: string, angular: PlanetId[]) =>
+        `Solar return of ${date}, ${sign} rising${angular.length ? `, with ${new Intl.ListFormat("en").format(angular.map((p) => en.planets[p]))} on the angles` : ""}.`,
+      hint: "Each birthday moves the year's theme to the next house of your chart (the annual profection) and opens a new solar return, so the year is read in two parts.",
+      /** What each house covers, from the 1st to the 12th */
+      houses: [
+        "You, your body and the way you start things.",
+        "Money, income and what you value.",
+        "Studies, siblings, short trips and everyday conversations.",
+        "Home, family and your roots.",
+        "Creativity, romance, children and pleasure.",
+        "Work routine, health and daily habits.",
+        "Partnerships, marriage and close collaborators.",
+        "Shared resources, intimacy and deep changes.",
+        "Long trips, higher studies, beliefs and publishing.",
+        "Career, reputation and public goals.",
+        "Friends, groups and plans for the future.",
+        "Rest, retreat, the unconscious and closing cycles.",
+      ],
+    },
     progressions: (items: string[]) => `Progressions active this year: ${items.join("; ")}.`,
     noTimeBody: "Without a birth time, the profection and the solar return cannot be cast, so the year is read from the transits to your planets.",
     station: (planet: PlanetId, kind: "retrograde" | "direct") => `${en.planets[planet]} turns ${kind}`,
@@ -99,6 +121,22 @@ export const en = {
     back: (name: string) => `Back to ${name}`,
   },
 
+  readings: {
+    intro: (count: number, cost: string | null) =>
+      `${count} ${count === 1 ? "reading is" : "readings are"} still to be written for this plan.${cost ? ` Estimated cost: about US$ ${cost}, billed by your provider.` : ""}`,
+    writeAll: "Write the readings",
+    progress: (done: number, total: number) => `Writing reading ${done} of ${total}. You can keep reading the plan meanwhile.`,
+    failed: (count: number) => `${count === 1 ? "One reading" : `${count} readings`} could not be written. Try again in a moment.`,
+    writeOne: "Write this reading",
+    writing: "Writing the reading",
+    oneFailed: "The reading could not be written. Try again in a moment.",
+    problems: {
+      missingKey: "To write readings, add your API key with npm run setup in your terminal.",
+      missingModel: "To write readings, set LLM_MODEL in .env.local to the model you want to use.",
+      unknownProvider: "To write readings, set LLM_PROVIDER in .env.local to anthropic or openai.",
+    },
+  },
+
   settings: {
     title: "Settings",
     appearance: "Appearance",
@@ -108,8 +146,7 @@ export const en = {
     llm: {
       title: "Interpretations",
       provider: (name: string) => `Provider: ${name}`,
-      keySet: "API key configured.",
-      keyMissing: "No API key yet. Readings need one from milestone 3.",
+      ready: (model: string) => `API key configured. Readings are written with ${model}.`,
       howTo: "To change it, run npm run setup in your terminal. The key is never shown in the app.",
     },
     data: {

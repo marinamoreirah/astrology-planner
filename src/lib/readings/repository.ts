@@ -13,6 +13,9 @@ export type ReadingUsage = { inputTokens: number; outputTokens: number };
 
 type Row = { content: string };
 
+/** The reference a period theme is stored under: "2027-period-1" for the part of the year before the birthday. */
+export const periodRef = (year: number, index: number) => `${year}-period-${index + 1}`;
+
 export function findReading<T>(db: Db, key: ReadingKey, engineVersion: number): T | null {
   const row = db
     .prepare(

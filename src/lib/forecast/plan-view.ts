@@ -3,8 +3,22 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { ASPECTS, signOf, type PlanetId } from "@/lib/astro/symbols";
 import { houseOf } from "@/lib/astro/houses";
 import type { CalendarData, CycleHit, DayEntry, Lunation, PeriodSummary, TransitReading } from "@/lib/astro/types";
-import { fmtDayMonthYear } from "@/lib/format";
+import { addDays } from "@/lib/format";
+import { KEY_TRANSITS } from "@/lib/plans";
+import type { PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
 import type { ScoredTransit, YearForecast } from "./year";
+
+/** Readings already written for this plan, looked up by the page on the server. */
+export type StoredReadings = {
+  transit: (id: string) => TransitReadingText | null;
+  year: () => PeriodSummaryText | null;
+  month: (month: number) => PeriodSummaryText | null;
+  /** The short theme of one part of the year (0 before the birthday, 1 after). */
+  period: (index: number) => PeriodThemeText | null;
+};
+
+const NONE: StoredReadings = { transit: () => null, year: () => null, month: () => null, period: () => null };
+const MONTH_KEY_DATES = 4;
 
 /*
  * Turns a year's facts into what the plan page shows, in the reader's language. Until the LLM layer
@@ -12,13 +26,12 @@ import type { ScoredTransit, YearForecast } from "./year";
  * and the summary of the year states the profection, the solar return and the progressions.
  */
 
-const KEY_TRANSITS = 10;
 const MAX_CONNECTIONS = 6;
 const HIGHLIGHT_INTENSITY = 4; // transits this strong mark their exact days
 const LUNATION_HIGHLIGHT = 3; // a Moon on a natal point stands out from a lower intensity
 const PHASE = { new: 0, firstQuarter: 0.25, full: 0.5, lastQuarter: 0.75 } as const;
 
-export function planView(f: YearForecast, tz: string, t: Dictionary) {
+export function planView(f: YearForecast, tz: string, t: Dictionary, stored: StoredReadings = NONE) {
   /** Civil date (yyyy-mm-dd) of an instant in the person's time zone: what a calendar in their life shows. */
   const civil = (d: Date) => DateTime.fromJSDate(d).setZone(tz).toISODate()!;
   const cusps = f.chart.cusps;
@@ -57,11 +70,13 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
       end: civil(cycle.end),
       exact,
       title: t.plan.transitTitle(cycle.transiting, cycle.aspect, cycle.natal),
+      // The written parts come from the LLM once the reading exists; until then the card shows the facts
       summary: "",
       positives: [],
       negatives: [],
       attention: [],
       opportunities: [],
+      ...stored.transit(cycle.id),
       connections,
     };
   };
@@ -109,29 +124,73 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
   const keyTransits = transits.slice(0, KEY_TRANSITS);
   const today = DateTime.now().setZone(tz);
 
+  // The year split at the birthday, as the portals show it: civil dates, the profection, the solar return in
+  // force and the period's own theme once it is written (the profection's house until then)
+  const periods = f.periods.map((p, index) => ({
+    from: civil(p.from),
+    // The last day of a period is the day before the birthday that starts the next
+    until: p.until && addDays(civil(p.until), -1),
+    house: p.profection.house,
+    sign: p.profection.sign,
+    lord: p.profection.lord,
+    theme: stored.period(index)?.theme ?? t.plan.yearTheme(p.profection.house, p.profection.lord),
+    solarReturn: p.solarReturn ? {
+      date: civil(p.solarReturn.date),
+      ascendant: signOf(p.solarReturn.ascendant),
+      angular: p.solarReturn.angular,
+    } : undefined,
+  }));
+
+  const yearReading = stored.year();
   const summary: PeriodSummary = {
     title: String(f.year),
-    theme: f.profection ? t.plan.yearTheme(f.profection.house, f.profection.lord) : t.plan.yearThemeNoTime,
-    body: [
-      f.solarReturn
-        ? t.plan.solarReturn(fmtDayMonthYear(t, civil(f.solarReturn.date)), t.signs[signOf(f.solarReturn.ascendant)], f.solarReturn.angular)
-        : t.plan.noTimeBody,
-      f.progressed.length
-        ? t.plan.progressions(f.progressed.map((p) => t.reading.transitLine(t.planets[p.progressed], p.aspect, t.planets[p.natal])))
-        : "",
-    ]
-      .filter(Boolean)
-      .join(" "),
-    keyDates: keyTransits
-      .flatMap((r) => {
-        const date = r.exact.find(inYear);
-        return date ? [{ date, label: r.title, nature: r.nature }] : [];
-      })
-      .slice(0, 6)
-      .sort((a, b) => a.date.localeCompare(b.date)),
-    focus: [],
-    avoid: [],
+    theme: yearReading?.theme ?? (periods[0] ? t.plan.yearTheme(periods[0].house, periods[0].lord) : t.plan.yearThemeNoTime),
+    body:
+      yearReading?.body ??
+      [
+        periods.length ? "" : t.plan.noTimeBody,
+        f.progressed.length
+          ? t.plan.progressions(f.progressed.map((p) => t.reading.transitLine(t.planets[p.progressed], p.aspect, t.planets[p.natal])))
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    keyDates: [
+      ...keyTransits
+        .flatMap((r) => {
+          const date = r.exact.find(inYear);
+          return date ? [{ date, label: r.title, nature: r.nature }] : [];
+        })
+        .slice(0, 6),
+      // The birthday that starts a new period changes the house and the lord of the year
+      ...periods
+        .filter((p) => inYear(p.from))
+        .map((p) => ({ date: p.from, label: t.plan.profectionStarts(p.house, p.lord), nature: "mixed" as const })),
+    ].sort((a, b) => a.date.localeCompare(b.date)),
+    focus: yearReading?.focus ?? [],
+    avoid: yearReading?.avoid ?? [],
   };
+
+  // A month gets a summary card only once its reading is written; its key dates come from the facts
+  const monthSummaries: Record<number, PeriodSummary> = {};
+  for (let m = 1; m <= 12; m++) {
+    const reading = stored.month(m);
+    if (!reading) continue;
+    const prefix = `${f.year}-${String(m).padStart(2, "0")}`;
+    monthSummaries[m] = {
+      title: `${t.dates.months[m - 1]} ${f.year}`,
+      theme: reading.theme,
+      body: reading.body,
+      keyDates: [
+        ...transits.flatMap((r) => r.exact.filter((d) => d.startsWith(prefix)).map((date) => ({ date, label: r.title, nature: r.nature }))),
+        ...eclipses.filter((e) => e.date.startsWith(prefix)).map((e) => ({ date: e.date, label: e.label, nature: "eclipse" as const })),
+      ]
+        .slice(0, MONTH_KEY_DATES)
+        .sort((a, b) => a.date.localeCompare(b.date)),
+      focus: reading.focus,
+      avoid: reading.avoid,
+    };
+  }
 
   const calendar: CalendarData = {
     year: f.year,
@@ -140,8 +199,9 @@ export function planView(f: YearForecast, tz: string, t: Dictionary) {
     days: [...days.values()],
     // The key transits of the year, laid out in the order they begin
     yearBars: [...keyTransits].sort((a, b) => a.start.localeCompare(b.start)),
+    monthSummaries,
     eclipses,
   };
 
-  return { summary, keyTransits, calendar };
+  return { summary, keyTransits, calendar, periods, today: today.toISODate()! };
 }

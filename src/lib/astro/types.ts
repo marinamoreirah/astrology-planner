@@ -82,8 +82,9 @@ export type CalendarData = {
   month: number;
   transits: TransitReading[];
   days: DayEntry[];
-  /** Written summaries of one month and one week, when there are any (the LLM writes them from milestone 3). */
-  monthSummary?: PeriodSummary;
+  /** Summaries of the months that have one, by month (1–12). */
+  monthSummaries?: Record<number, PeriodSummary>;
+  /** A written summary of one week, when there is one. */
   weekSummary?: PeriodSummary;
   /** ISO date of the first day of the week `weekSummary` describes. */
   weekStart?: string;

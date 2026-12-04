@@ -109,7 +109,7 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
               month: 8,
               transits: sample.transits,
               days: sample.days,
-              monthSummary: sample.monthSummary,
+              monthSummaries: { 8: sample.monthSummary },
               weekSummary: sample.weekSummary,
               weekStart: sample.weekStart,
               yearBars: sample.yearBars,
@@ -547,8 +547,8 @@ function Primitives({ c, t, sample }: { c: DesignSystemContent; t: Dictionary; s
               <Field label={t.form.birthDate} htmlFor="ds-error" error={t.form.errorMessage}>
                 <Input id="ds-error" aria-invalid defaultValue="1890-02-31" />
               </Field>
-              <Notice>{t.plan.factsNotice}</Notice>
-              <Notice tone="warning">{t.settings.llm.keyMissing}</Notice>
+              <Notice>{t.settings.llm.howTo}</Notice>
+              <Notice tone="warning">{t.readings.problems.missingKey}</Notice>
               <EmptyState title={t.people.empty.title} body={t.people.empty.body} />
             </div>
           </Sub>

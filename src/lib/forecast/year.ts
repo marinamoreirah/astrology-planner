@@ -4,7 +4,7 @@ import { birthInstant } from "@/lib/astro/time";
 import { lunations, type LunationEvent } from "@/lib/astro/lunations";
 import { ingresses, stations, type Ingress, type Station } from "@/lib/astro/sky";
 import { transits, type TransitCycle } from "@/lib/astro/transits";
-import { progressedAspects, profection, solarReturn, type ProgressedAspect, type Profection, type SolarReturn } from "@/lib/astro/techniques";
+import { progressedAspects, profectionsIn, solarReturn, type ProgressedAspect, type Profection, type SolarReturn } from "@/lib/astro/techniques";
 import { SIGN_RULER, signOf, type PlanetId } from "@/lib/astro/symbols";
 import type { NatalChartView } from "@/lib/astro/types";
 import { linkCycles, type CycleLink } from "./cycles";
@@ -19,16 +19,20 @@ import { intensity, scoreLunation, scoreTransit, type ScoreContext } from "./sco
 /** Cycles are searched two years either side, so every pass and link of a transit active in the year is found. */
 const MARGIN_YEARS = 2;
 
+export type YearPeriod = { from: Date; until?: Date; profection: Profection; solarReturn: SolarReturn | null };
+
 export type ScoredTransit = { cycle: TransitCycle; score: number; intensity: number; links: CycleLink[] };
 export type YearLunation = LunationEvent & { touches?: PlanetId; intensity?: number };
 
 export type YearForecast = {
   year: number;
   chart: NatalChartView;
-  /** In effect at mid-year; null without a birth time, since it starts from the Ascendant. */
-  profection: Profection | null;
-  /** Null without a birth time: an error of hours moves the return chart's angles completely. */
-  solarReturn: SolarReturn | null;
+  /**
+   * The year split at the birthday. Each period has its own profection and the solar return in force, since
+   * both techniques run from one birthday to the next. Empty without a birth time: profections start from the
+   * Ascendant, and an error of hours moves the return chart's angles completely.
+   */
+  periods: YearPeriod[];
   progressed: ProgressedAspect[];
   /** Transits within orb during the year that perfect at some point (maybe before or after it), strongest first. */
   transits: ScoredTransit[];
@@ -47,8 +51,16 @@ export function yearForecast(person: Person, year: number): YearForecast {
   const sun = chart.points.find((p) => p.id === "sun")!.longitude;
   const midYear = new Date(Date.UTC(year, 6, 1));
 
-  const prof = known && asc !== undefined ? profection(birth, asc, midYear) : null;
-  const sr = known ? solarReturn(sun, year, person.city.lat, person.city.lon, person.houseSystem) : null;
+  const periods: YearPeriod[] =
+    known && asc !== undefined
+      ? profectionsIn(birth, asc, year).map((p) => ({
+          from: p.from,
+          until: p.until,
+          profection: p,
+          // The return in force is the one cast on the birthday that opens the period
+          solarReturn: solarReturn(sun, p.from.getUTCFullYear(), person.city.lat, person.city.lon, person.houseSystem),
+        }))
+      : [];
   const progressed = progressedAspects(birth, chart.points, midYear);
 
   const from = new Date(Date.UTC(year - MARGIN_YEARS, 0, 1));
@@ -59,8 +71,8 @@ export function yearForecast(person: Person, year: number): YearForecast {
   const ctx: ScoreContext = {
     natal: chart.points,
     ascRuler: asc !== undefined ? SIGN_RULER[signOf(asc)] : undefined,
-    yearLord: prof?.lord,
-    emphasized: [...new Set([...(sr?.angular ?? []), ...progressed.map((p) => p.natal)])],
+    periods: periods.map((p) => ({ from: p.from, until: p.until, lord: p.profection.lord, angular: p.solarReturn?.angular ?? [] })),
+    emphasized: [...new Set(progressed.map((p) => p.natal))],
     uncertain: person.timePrecision === "unknown" ? ["moon"] : person.timePrecision === "approximate" ? ["asc", "mc"] : [],
     stations: allStations,
   };
@@ -78,8 +90,7 @@ export function yearForecast(person: Person, year: number): YearForecast {
   return {
     year,
     chart,
-    profection: prof,
-    solarReturn: sr,
+    periods,
     progressed,
     transits: scored.map((s) => ({ ...s, intensity: intensity(s.score, max) })).sort((a, b) => b.score - a.score),
     lunations: yearLunations.map(({ l, hit }) => (hit ? { ...l, touches: hit.natal, intensity: intensity(hit.score, max) } : l)),

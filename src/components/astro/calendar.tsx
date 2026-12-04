@@ -57,7 +57,7 @@ export function CalendarExplorer({ data }: { data: CalendarData }) {
       </TabsContent>
 
       <TabsContent value="month" className="space-y-8">
-        {data.monthSummary && month === data.month && <PeriodSummaryCard s={data.monthSummary} level="month" />}
+        {data.monthSummaries?.[month] && <PeriodSummaryCard s={data.monthSummaries[month]} level="month" />}
         <MonthGrid year={data.year} month={month} byDate={byDate} byId={byId} selected={selected} onPick={(iso) => open(iso, "day")} />
       </TabsContent>
 
@@ -337,7 +337,7 @@ export function YearTimeline({
   onPickMonth?: (m: number) => void;
 }) {
   const { t } = useI18n();
-  const reading = useReadingModal();
+  const reading = useReadingModal(bars);
   const total = dayOfYear(`${year}-12-31`) + 1;
   const pos = (iso: string) => {
     const { y } = parseISO(iso);
