@@ -69,6 +69,7 @@ export function CalendarExplorer({ data }: { data: CalendarData }) {
       <TabsContent value="day">
         <DayDetail
           iso={selected}
+          year={data.year}
           entry={byDate[selected]}
           byId={byId}
           onShift={(delta) => {
@@ -310,11 +311,14 @@ export function WeekList({
 
 export function DayDetail({
   iso,
+  year,
   entry,
   byId,
   onShift,
 }: {
   iso: string;
+  /** The plan's year: only its days can get a written summary. */
+  year?: number;
   entry?: DayEntry;
   byId: Record<string, TransitReading>;
   onShift?: (delta: number) => void;
@@ -358,7 +362,7 @@ export function DayDetail({
       </div>
       <div className="space-y-5">
         <DayText entry={entry} className="text-[1.08rem]" />
-        <WriteReadingButton jobs={[{ kind: "day", date: iso }]} again={!!entry?.summary} label={t.calendar.writeDay} />
+        {parseISO(iso).y === year && <WriteReadingButton jobs={[{ kind: "day", date: iso }]} again={!!entry?.summary} label={t.calendar.writeDay} />}
         {entry?.note && <p className="font-serif text-lg italic text-muted">{entry.note}</p>}
         {ts.map((tr, i) => (
           <TransitCard key={tr.id} t={tr} style={stagger(i)} />

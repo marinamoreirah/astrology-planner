@@ -7,7 +7,8 @@ import type { Db } from "@/lib/db";
  * since the facts behind it may have changed.
  */
 
-export type ReadingKind = "transit" | "year" | "month" | "week" | "day";
+export const READING_KINDS = ["transit", "year", "month", "week", "day"] as const;
+export type ReadingKind = (typeof READING_KINDS)[number];
 export type ReadingKey = { personId: string; year: number; locale: string; kind: ReadingKind; ref: string };
 export type ReadingUsage = { inputTokens: number; outputTokens: number };
 

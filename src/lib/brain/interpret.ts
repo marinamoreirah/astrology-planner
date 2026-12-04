@@ -57,7 +57,7 @@ export function interpretYear(facts: YearFacts, ctx: Context): Promise<PeriodSum
 
 /** Asks for the advice tied to a date in `days` too, so the calendar can show it on that day. */
 const DATED_ADVICE = (from: string, until: string) =>
-  `Whenever a piece of advice is tied to one date, also list it in "days" with that date (between ${from} and ${until}) and the same full sentence.`;
+  `Whenever a piece of advice is tied to one date, also list it in "days" with that date (between ${from} and ${until}), as a full sentence without the date: the calendar shows it on that day.`;
 
 export function interpretMonth(facts: MonthFacts, ctx: Context): Promise<PeriodSummaryText> {
   return write(

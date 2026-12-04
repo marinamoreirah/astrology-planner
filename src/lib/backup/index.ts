@@ -6,7 +6,7 @@ import { daySummarySchema, periodSummarySchema, periodThemeSchema, transitReadin
 import { BIRTH_TIME, birthDateSchema, citySchema } from "@/lib/people/validation";
 import { HOUSE_SYSTEMS, TIME_PRECISIONS } from "@/lib/people/types";
 import { findPerson, listPeople } from "@/lib/people/repository";
-import { isPeriodRef, type ReadingKind } from "@/lib/readings/repository";
+import { isPeriodRef, READING_KINDS, type ReadingKind } from "@/lib/readings/repository";
 
 /*
  * Backups: everything about a person in one JSON file, so data and paid readings survive a lost database
@@ -32,7 +32,7 @@ const reading = z
   .object({
     year: z.number().int(),
     locale: z.enum(LOCALES),
-    kind: z.enum(["transit", "year", "month", "week", "day"]),
+    kind: z.enum(READING_KINDS),
     ref: z.string().min(1),
     engineVersion: z.number().int(),
     model: z.string(),

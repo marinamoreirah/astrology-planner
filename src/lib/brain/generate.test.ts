@@ -141,12 +141,15 @@ describe("week and day summaries", () => {
     expect(prompts[0]).toContain("one or two sentences");
   });
 
-  it("refuses dates outside the plan's year or in the wrong format", async () => {
+  it("refuses dates outside the plan's year, impossible dates and weeks that do not start on Sunday", async () => {
     const { db, id } = setup();
     const { model } = mock(week);
     expect(await weekSummary(id, 2027, "2028-01-02", { db, model })).toMatchObject({ problem: "notFound" });
     expect(await daySummary(id, 2027, "2026-12-31", { db, model })).toMatchObject({ problem: "notFound" });
     expect(await daySummary(id, 2027, "7 de janeiro", { db, model })).toMatchObject({ problem: "notFound" });
+    expect(await daySummary(id, 2027, "2027-02-31", { db, model })).toMatchObject({ problem: "notFound" });
+    // The calendar's weeks start on Sunday; a week starting on a Monday would never be shown
+    expect(await weekSummary(id, 2027, "2027-01-04", { db, model })).toMatchObject({ problem: "notFound" });
   });
 });
 

@@ -64,7 +64,8 @@ const MIGRATIONS = [
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (person_id, year, locale, kind, ref)
   );
-  INSERT INTO readings_new SELECT * FROM readings;
+  INSERT INTO readings_new (person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens, created_at)
+    SELECT person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens, created_at FROM readings;
   DROP TABLE readings;
   ALTER TABLE readings_new RENAME TO readings;
   `,

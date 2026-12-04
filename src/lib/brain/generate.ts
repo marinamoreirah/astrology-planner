@@ -1,4 +1,5 @@
 import "server-only";
+import { DateTime } from "luxon";
 import type { LanguageModel } from "ai";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -123,12 +124,16 @@ export function periodTheme(personId: string, year: number, index: number, optio
   });
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** A real calendar date written as yyyy-mm-dd ("2027-02-31" is not one), or null. */
+function calendarDate(iso: string) {
+  const date = DateTime.fromISO(iso);
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && date.isValid ? date : null;
+}
 
-/** The week starting on `start` (yyyy-mm-dd), when any of its days falls in the plan's year. */
+/** The week starting on Sunday `start` (yyyy-mm-dd), like the calendar, when any of its days falls in the plan's year. */
 export function weekSummary(personId: string, year: number, start: string, options: Options = {}) {
   return reading<PeriodSummaryText>(personId, year, "week", options, ({ person, forecast, locale }) => {
-    if (!ISO_DATE.test(start)) return null;
+    if (calendarDate(start)?.weekday !== 7) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).week(start);
     if (!facts.from.startsWith(String(year)) && !facts.until.startsWith(String(year))) return null;
     return { ref: start, run: (ctx) => interpretWeek(facts, ctx) };
@@ -138,7 +143,7 @@ export function weekSummary(personId: string, year: number, start: string, optio
 /** One day of the plan's year (yyyy-mm-dd), in one or two sentences. */
 export function daySummary(personId: string, year: number, date: string, options: Options = {}) {
   return reading<DaySummaryText>(personId, year, "day", options, ({ person, forecast, locale }) => {
-    if (!ISO_DATE.test(date) || !date.startsWith(String(year))) return null;
+    if (calendarDate(date)?.year !== year) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).day(date);
     return { ref: date, run: (ctx) => interpretDay(facts, ctx) };
   });
