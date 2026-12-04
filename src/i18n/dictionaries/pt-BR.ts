@@ -32,7 +32,7 @@ export const ptBR: Dictionary = {
   app: {
     name: "Astrology Planner",
     tagline: "O seu ano no céu, dia a dia.",
-    nav: { people: "Pessoas", settings: "Configurações" },
+    nav: { people: "Pessoas", glossary: "Glossário", settings: "Configurações" },
   },
 
   notFound: {
@@ -138,6 +138,16 @@ export const ptBR: Dictionary = {
       missingModel: "Para escrever as leituras, defina o LLM_MODEL no .env.local com o modelo que você quer usar.",
       unknownProvider: "Para escrever as leituras, defina o LLM_PROVIDER no .env.local como anthropic ou openai.",
     },
+  },
+
+  glossary: {
+    eyebrow: "Glossário",
+    title: "As palavras do céu",
+    intro: "Os termos que as leituras usam, explicados em poucas linhas.",
+    search: "Buscar um termo",
+    sections: "Seções",
+    related: "Veja também",
+    empty: (query) => `Nenhum termo corresponde a “${query}”.`,
   },
 
   settings: {

@@ -5,7 +5,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { voiceIssues } from "../src/lib/voice/rules.mjs";
 
-const DEFAULT_GLOBS = ["src/lib/mock/**/*.ts", "src/i18n/dictionaries/*.ts", "src/app/**/*.{ts,tsx}", "src/components/**/*.tsx"];
+const DEFAULT_GLOBS = ["src/lib/mock/**/*.ts", "src/lib/glossary/terms.*.ts", "src/i18n/dictionaries/*.ts", "src/app/**/*.{ts,tsx}", "src/components/**/*.tsx"];
 
 const files = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_GLOBS.flatMap((g) => globSync(g));
 
