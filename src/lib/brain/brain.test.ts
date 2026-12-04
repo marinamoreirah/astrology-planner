@@ -98,8 +98,8 @@ describe("facts sent to the provider", () => {
   });
 
   it("place a planet moving back into a sign where that sign ends", () => {
-    const back = forecast.ingresses.find((x) => x.retrograde);
-    if (!back) return;
+    // 2027 has retrograde re-entries (Mercury does it every few months), so the case always runs
+    const back = forecast.ingresses.find((x) => x.retrograde)!;
     const month = facts.month(back.date.getUTCMonth() + 1);
     const label = getDictionary("pt-BR").plan.ingress(back.body, back.sign, true);
     const end = (SIGN_ORDER.indexOf(back.sign) * 30 + 29.5) % 360;

@@ -85,7 +85,8 @@ export function yearForecast(person: Person, year: number): YearForecast {
   const allStations = stations(from, to);
   const allLunations = lunations(from, to);
 
-  // Points the birth time leaves uncertain; scoring halves them, and fast contacts skip them, since a degree or more of doubt moves a contact by hours or days
+  // Points the birth time leaves uncertain. Scoring halves them; fast contacts skip them, since a degree of
+  // doubt moves a contact by hours (the Moon) or days (the Sun, Mercury and Venus)
   const uncertain: PlanetId[] = person.timePrecision === "unknown" ? ["moon"] : person.timePrecision === "approximate" ? ["asc", "mc"] : [];
   const ctx: ScoreContext = {
     natal: chart.points,
@@ -115,7 +116,7 @@ export function yearForecast(person: Person, year: number): YearForecast {
     lunations: yearLunations.map(({ l, hit }) => (hit ? { ...l, touches: hit.natal, intensity: intensity(hit.score, max) } : l)),
     stations: allStations.filter((s) => inYear(s.date, year)),
     ingresses: ingresses(yearStart, yearEnd),
-    // A day of margin on each side: the calendar keeps those on the person's own civil dates of the year
+    // A day of margin around the UTC year, so each civil date of the year in the person's time zone is covered
     contacts: contacts(
       chart.points.filter((p) => !uncertain.includes(p.id)),
       new Date(Date.UTC(year - 1, 11, 31)),
