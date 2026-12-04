@@ -286,6 +286,8 @@ export const en = {
     writeWeekDays: "Write a summary for each day",
     writeDay: "Write the day's summary",
     advice: "For this day",
+    alsoToday: "Also today",
+    lordOfTheYear: "lord of the year",
   },
 
   chart: {

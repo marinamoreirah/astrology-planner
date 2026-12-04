@@ -72,6 +72,25 @@ describe("facts sent to the provider", () => {
     expect(json).not.toMatch(/"saturn"|"aries"/);
   });
 
+  it("give weeks and days the daily rhythm, and keep months to the larger events", () => {
+    const week = facts.week("2027-05-02");
+    expect(week.moonByDay).toHaveLength(7);
+    expect(week.contacts.length).toBeGreaterThan(0);
+    // Venus rules the year until the birthday, so the Sun opposite natal Venus on May 2 involves the lord
+    expect(week.contacts.find((c) => c.contact.includes("Vênus"))?.involvesLordOfTheYear).toBe(true);
+    expect(facts.month(5).contacts).toEqual([]);
+    // The orb limits stay out of spans: a limit inside the week reads like an event
+    expect(JSON.stringify(week)).not.toContain("inOrbFrom");
+    expect(facts.month(5).moonByDay).toEqual([]);
+  });
+
+  it("place Moons and stations in their natal house", () => {
+    const may = facts.week("2027-05-02");
+    expect(may.moons[0]).toMatchObject({ phase: "Lua Nova", sign: "Touro" });
+    expect(may.moons[0].natalHouse).toBeGreaterThan(0);
+    expect(may.sky.find((s) => s.event.startsWith("Plutão"))?.natalHouse).toBeGreaterThan(0);
+  });
+
   it("carry the passes, the cycle and the natal house", () => {
     // Angles have no house of their own, so take the strongest transit to a planet
     const top = facts.transit(forecast.transits.find((s) => s.cycle.natal !== "asc" && s.cycle.natal !== "mc")!);

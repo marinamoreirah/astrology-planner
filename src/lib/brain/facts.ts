@@ -1,6 +1,8 @@
 import { DateTime } from "luxon";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { ASPECTS, signOf, type PlanetId, type SignId } from "@/lib/astro/symbols";
+import { houseOf } from "@/lib/astro/houses";
+import { arc } from "@/lib/astro/search";
 import type { ScoredTransit, YearForecast } from "@/lib/forecast/year";
 
 /*
@@ -18,8 +20,12 @@ export type TransitFacts = {
   transitingSign: string;
   nature: string;
   intensity: number;
-  activeFrom: string;
-  activeUntil: string;
+  /**
+   * When the transit comes within orb and leaves it: limits of its influence, not events. Left out of month,
+   * week and day facts, where a model reads a limit falling inside the span as something that happens.
+   */
+  inOrbFrom?: string;
+  inOrbUntil?: string;
   exactPasses: string[];
   cycleOpenedOn?: string;
   eclipsesOnTheAxis: string[];
@@ -56,19 +62,38 @@ export type SpanFacts = {
   yearTheme?: { profectionHouse: number; lordOfTheYear: string };
   /** Transits active during the span, strongest first; `exactInSpan` marks the ones that perfect in it. */
   transits: (TransitFacts & { exactInSpan: boolean })[];
-  moons: { date: string; phase: string; eclipse?: string; touches?: string }[];
-  sky: string[];
+  moons: { date: string; phase: string; sign: string; natalHouse?: number; eclipse?: string; touches?: string }[];
+  /** Stations and sign changes, with the natal house they fall in and the natal point a station sits on. */
+  sky: { date: string; event: string; natalHouse?: number; onNatalPoint?: string }[];
+  /** The fast planets' exact aspects to personal points: the rhythm of each day. */
+  contacts: { date: string; contact: string; involvesLordOfTheYear: boolean }[];
+  /** Where the Moon is each day: its sign and the natal house it crosses. */
+  moonByDay: { date: string; sign: string; natalHouse?: number }[];
 };
 export type MonthFacts = SpanFacts & { month: string };
 export type WeekFacts = SpanFacts;
 export type DayFacts = SpanFacts & { date: string };
 
-/** Transits listed for a span: enough for the summary to choose from, few enough to stay focused. */
-const SPAN_TRANSITS = { month: 8, week: 6, day: 4 };
+/**
+ * How much detail each span carries: enough transits for the summary to choose from, few enough to stay
+ * focused. Fast contacts and the daily Moon set the rhythm of weeks and days; a month would carry about a
+ * hundred of them, so it leaves them out.
+ */
+const SPAN_DETAIL = {
+  month: { transits: 8, daily: false },
+  week: { transits: 6, daily: true },
+  day: { transits: 4, daily: true },
+};
 
 export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
   const civil = (d: Date) => DateTime.fromJSDate(d).setZone(tz).toISODate()!;
   const planet = (id: PlanetId) => t.planets[id];
+  const houseAt = (longitude: number) => (f.chart.cusps.length ? houseOf(longitude, f.chart.cusps) : undefined);
+  /** The natal point within one degree of a longitude, as a station sitting on it. */
+  const pointNear = (longitude: number) => {
+    const p = f.chart.points.find((x) => Math.abs(arc(x.longitude, longitude)) <= 1);
+    return p && planet(p.id);
+  };
   const sign = (id: SignId) => t.signs[id];
   const point = (id: PlanetId) => f.chart.points.find((p) => p.id === id);
 
@@ -82,8 +107,8 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
       transitingSign: sign(signOf(cycle.target)),
       nature: ASPECTS[cycle.aspect].nature,
       intensity,
-      activeFrom: civil(cycle.start),
-      activeUntil: civil(cycle.end),
+      inOrbFrom: civil(cycle.start),
+      inOrbUntil: civil(cycle.end),
       exactPasses: cycle.exact.map(civil),
       cycleOpenedOn: opening && civil(opening.date),
       eclipsesOnTheAxis: links.filter((l) => l.kind === "eclipse").map((l) => civil(l.date)),
@@ -122,7 +147,7 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
   });
 
   /** Everything happening between two civil dates (yyyy-mm-dd, both included). */
-  const span = (from: string, until: string, limit: number): SpanFacts => {
+  const span = (from: string, until: string, detail: { transits: number; daily: boolean }): SpanFacts => {
     const inSpan = (d: Date) => {
       const day = civil(d);
       return day >= from && day <= until;
@@ -132,34 +157,59 @@ export function factsBuilder(f: YearForecast, tz: string, t: Dictionary) {
     const length = DateTime.fromISO(until, { zone: tz }).diff(start, "days").days;
     const mid = start.plus({ days: Math.floor(length / 2) }).toJSDate();
     const theme = f.periods.findLast((p) => p.from <= mid) ?? f.periods[0];
+    const lordOn = (d: Date) => (f.periods.findLast((p) => p.from <= d) ?? f.periods[0])?.profection.lord;
     return {
       from,
       until,
       yearTheme: theme && { profectionHouse: theme.profection.house, lordOfTheYear: planet(theme.profection.lord) },
       transits: f.transits
         .filter((s) => civil(s.cycle.start) <= until && civil(s.cycle.end) >= from)
-        .slice(0, limit)
-        .map((s) => ({ ...transit(s), exactInSpan: s.cycle.exact.some(inSpan) })),
+        .slice(0, detail.transits)
+        .map((s) => ({ ...transit(s), inOrbFrom: undefined, inOrbUntil: undefined, exactInSpan: s.cycle.exact.some(inSpan) })),
       moons: f.lunations
         .filter((l) => inSpan(l.date))
-        .map((l) => ({ date: civil(l.date), phase: t.lunations[l.kind], eclipse: l.eclipse, touches: l.touches && planet(l.touches) })),
+        .map((l) => ({
+          date: civil(l.date),
+          phase: t.lunations[l.kind],
+          sign: sign(signOf(l.longitude)),
+          natalHouse: houseAt(l.longitude),
+          eclipse: l.eclipse,
+          touches: l.touches && planet(l.touches),
+        })),
       sky: [
-        ...f.stations.filter((x) => inSpan(x.date)).map((x) => `${civil(x.date)}: ${t.plan.station(x.body, x.kind)}`),
-        ...f.ingresses.filter((x) => inSpan(x.date)).map((x) => `${civil(x.date)}: ${t.plan.ingress(x.body, x.sign, x.retrograde)}`),
-      ].sort(),
+        ...f.stations
+          .filter((x) => inSpan(x.date))
+          .map((x) => ({
+            date: civil(x.date),
+            event: t.plan.station(x.body, x.kind),
+            natalHouse: houseAt(x.longitude),
+            onNatalPoint: pointNear(x.longitude),
+          })),
+        ...f.ingresses.filter((x) => inSpan(x.date)).map((x) => ({ date: civil(x.date), event: t.plan.ingress(x.body, x.sign, x.retrograde) })),
+      ].sort((a, b) => a.date.localeCompare(b.date)),
+      contacts: f.contacts
+        .filter((c) => detail.daily && inSpan(c.date))
+        .map((c) => ({
+          date: civil(c.date),
+          contact: t.plan.transitTitle(c.transiting, c.aspect, c.natal),
+          involvesLordOfTheYear: [c.transiting, c.natal].some((id) => id === lordOn(c.date)),
+        })),
+      moonByDay: f.moonDays
+        .filter((m) => detail.daily && inSpan(m.date))
+        .map((m) => ({ date: civil(m.date), sign: sign(signOf(m.longitude)), natalHouse: houseAt(m.longitude) })),
     };
   };
 
   const month = (m: number): MonthFacts => {
     const prefix = `${f.year}-${String(m).padStart(2, "0")}`;
     const last = DateTime.fromISO(`${prefix}-01`).endOf("month").toISODate()!;
-    return { month: prefix, ...span(`${prefix}-01`, last, SPAN_TRANSITS.month) };
+    return { month: prefix, ...span(`${prefix}-01`, last, SPAN_DETAIL.month) };
   };
 
   /** The week starting on `from` (a Sunday, like the calendar). */
-  const week = (from: string): WeekFacts => span(from, DateTime.fromISO(from).plus({ days: 6 }).toISODate()!, SPAN_TRANSITS.week);
+  const week = (from: string): WeekFacts => span(from, DateTime.fromISO(from).plus({ days: 6 }).toISODate()!, SPAN_DETAIL.week);
 
-  const day = (date: string): DayFacts => ({ date, ...span(date, date, SPAN_TRANSITS.day) });
+  const day = (date: string): DayFacts => ({ date, ...span(date, date, SPAN_DETAIL.day) });
 
   return { transit, year, month, week, day, period };
 }

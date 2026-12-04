@@ -68,6 +68,8 @@ export type DayEntry = {
   summary?: string;
   /** Advice the month and week summaries tie to this day. */
   advice?: string[];
+  /** Fast planets' exact contacts to personal points: the day's rhythm, shown apart from the major events. */
+  contacts?: { label: string; nature: Nature; lord: boolean }[];
 };
 
 export type PeriodSummary = {

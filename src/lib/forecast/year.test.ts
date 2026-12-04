@@ -93,6 +93,11 @@ describe("plan view", () => {
     ]);
   });
 
+  it("puts the day's fast contacts apart from its events, marking the lord of the year", () => {
+    const may2 = view.calendar.days.find((d) => d.date === "2027-05-02");
+    expect(may2?.contacts?.some((c) => c.label === "Sol em oposição com a sua Vênus" && c.lord)).toBe(true);
+  });
+
   it("marks the 2027 eclipses on the year timeline", () => {
     expect(view.calendar.eclipses.filter((e) => e.kind === "solar").map((e) => e.date)).toEqual(["2027-02-06", "2027-08-02"]);
   });

@@ -114,6 +114,16 @@ export function planView(f: YearForecast, tz: string, t: Dictionary, stored: Sto
     d.lunation = lunation;
     if (l.eclipse || (l.intensity ?? 0) >= LUNATION_HIGHLIGHT) d.highlight = true;
   }
+  for (const c of f.contacts) {
+    const date = civil(c.date);
+    if (!inYear(date)) continue;
+    const lord = f.periods.findLast((p) => p.from <= c.date)?.profection.lord;
+    const d = day(date);
+    d.contacts = [
+      ...(d.contacts ?? []),
+      { label: t.plan.transitTitle(c.transiting, c.aspect, c.natal), nature: ASPECTS[c.aspect].nature, lord: c.transiting === lord || c.natal === lord },
+    ];
+  }
   for (const s of f.stations) note(civil(s.date), t.plan.station(s.body, s.kind));
   for (const i of f.ingresses) note(civil(i.date), t.plan.ingress(i.body, i.sign, i.retrograde));
 

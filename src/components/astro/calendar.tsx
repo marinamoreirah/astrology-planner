@@ -226,6 +226,10 @@ function WeekSummary({ start, summary, byDate, year }: { start: string; summary?
   );
 }
 
+/** Whether a day has anything beyond the fast contacts every day has: a transit, a Moon phase, a note or a reading. */
+const eventful = (e: DayEntry | undefined, transits: TransitReading[]) =>
+  transits.length > 0 || !!e?.lunation || !!e?.note || !!e?.summary || !!e?.advice?.length;
+
 /** A day's written summary and the advice its month and week tie to it. */
 function DayText({ entry, className }: { entry?: DayEntry; className?: string }) {
   const { t } = useI18n();
@@ -292,7 +296,7 @@ export function WeekList({
                 ))}
                 {e?.note && <p className="text-sm italic text-muted">{e.note}</p>}
                 <DayText entry={e} className="pt-1" />
-                {!e && <p className="text-sm italic text-faint">{t.calendar.quietWeekday}</p>}
+                {!eventful(e, ts) && <p className="text-sm italic text-faint">{t.calendar.quietWeekday}</p>}
               </div>
               <ChevronRight className="mt-3 size-4 shrink-0 text-faint" />
             </button>
@@ -367,10 +371,23 @@ export function DayDetail({
         {ts.map((tr, i) => (
           <TransitCard key={tr.id} t={tr} style={stagger(i)} />
         ))}
-        {/* Only a day with no transit, Moon phase or note is a quiet day */}
-        {!ts.length && !entry?.lunation && !entry?.note && !entry?.summary && !entry?.advice && (
+        {!eventful(entry, ts) && (
           <p className="rounded-lg border border-dashed border-line p-8 text-center italic text-muted">{t.calendar.quietDay}</p>
         )}
+        {entry?.contacts?.length ? (
+          <section>
+            <h4 className="eyebrow text-[0.6rem] text-muted">{t.calendar.alsoToday}</h4>
+            <ul className="mt-2 space-y-1.5">
+              {entry.contacts.map((c) => (
+                <li key={c.label} className="flex items-center gap-2.5 text-sm">
+                  <span className={cn("size-1.5 shrink-0 rounded-full", NATURE_STYLES[c.nature].fill)} />
+                  <span>{c.label}</span>
+                  {c.lord && <span className="eyebrow text-[0.55rem] text-primary">{t.calendar.lordOfTheYear}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </div>
     </div>
   );
