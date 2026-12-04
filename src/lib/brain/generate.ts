@@ -4,46 +4,35 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { db as defaultDb, type Db } from "@/lib/db";
 import { ENGINE_VERSION } from "@/lib/astro/natal";
-import { yearForecast, type YearForecast } from "@/lib/forecast/year";
+import type { YearForecast } from "@/lib/forecast/year";
+import { cachedForecast } from "@/lib/forecast/cache";
+import { KEY_TRANSITS } from "@/lib/plans";
 import type { Person } from "@/lib/people/types";
 import { findPerson } from "@/lib/people/repository";
-import { findReading, planLocale, saveReading, type ReadingKey } from "@/lib/readings/repository";
+import { findReading, periodRef, planLocale, saveReading, type ReadingKey } from "@/lib/readings/repository";
 import { voiceIssues } from "@/lib/voice/rules.mjs";
 import { factsBuilder } from "./facts";
-import { interpretMonth, interpretTransit, interpretYear, type Context } from "./interpret";
+import { interpretMonth, interpretPeriodTheme, interpretTransit, interpretYear, type Context } from "./interpret";
 import { languageModel, providerConfig, type ProviderProblem } from "./provider";
-import type { PeriodSummaryText, TransitReadingText } from "./schemas";
+import type { PeriodSummaryText, PeriodThemeText, TransitReadingText } from "./schemas";
 
 /*
  * Readings on demand. Each one is written once, checked against the voice rules (with one rewrite when it
  * breaks them), stored, and served from the database from then on. Its language is the plan's (ADR 0005).
  */
 
-const KEY_TRANSITS = 10;
-
 export type ReadingResult<T> = { ok: true; reading: T; cached: boolean } | { ok: false; problem: ProviderProblem | "notFound" };
 
 /** What the caller may swap: the database and environment in tests, and the model to avoid real calls. */
 export type Deps = { db?: Db; env?: Record<string, string | undefined>; model?: LanguageModel };
 
-// The forecast takes about a second and a plan asks for many readings in a row, so the last few stay in memory
-const forecasts = new Map<string, YearForecast>();
-const MAX_FORECASTS = 8;
-
-function forecastFor(person: Person, year: number) {
-  const key = JSON.stringify([person.birthDate, person.birthTime, person.timePrecision, person.city, person.houseSystem, year]);
-  let f = forecasts.get(key);
-  if (!f) {
-    f = yearForecast(person, year);
-    if (forecasts.size >= MAX_FORECASTS) forecasts.delete(forecasts.keys().next().value!);
-    forecasts.set(key, f);
-  }
-  return f;
-}
-
 /** Every string of a reading, for the voice check. */
-const textsOf = (r: TransitReadingText | PeriodSummaryText) =>
-  "summary" in r ? [r.summary, ...r.positives, ...r.negatives, ...r.attention, ...r.opportunities] : [r.theme, r.body, ...r.focus, ...r.avoid];
+const textsOf = (r: TransitReadingText | PeriodSummaryText | PeriodThemeText) =>
+  "summary" in r
+    ? [r.summary, ...r.positives, ...r.negatives, ...r.attention, ...r.opportunities]
+    : "body" in r
+      ? [r.theme, r.body, ...r.focus, ...r.avoid]
+      : [r.theme];
 
 /** Each passage that breaks a voice rule, quoted with the rules it breaks. */
 const voiceFeedback = (texts: string[]) =>
@@ -52,7 +41,7 @@ const voiceFeedback = (texts: string[]) =>
     return issues.length ? [`"${text}" (${issues.join(", ")})`] : [];
   });
 
-async function reading<T extends TransitReadingText | PeriodSummaryText>(
+async function reading<T extends TransitReadingText | PeriodSummaryText | PeriodThemeText>(
   personId: string,
   year: number,
   kind: ReadingKey["kind"],
@@ -64,7 +53,7 @@ async function reading<T extends TransitReadingText | PeriodSummaryText>(
   const locale = planLocale(db, personId, year);
   if (!person || !locale || !isLocale(locale)) return { ok: false, problem: "notFound" };
 
-  const job = write({ person, forecast: forecastFor(person, year), locale });
+  const job = write({ person, forecast: cachedForecast(person, year), locale });
   if (!job) return { ok: false, problem: "notFound" };
 
   const key: ReadingKey = { personId, year, locale, kind, ref: job.ref };
@@ -115,5 +104,12 @@ export function monthSummary(personId: string, year: number, month: number, deps
     if (month < 1 || month > 12) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).month(month);
     return { ref: facts.month, run: (ctx) => interpretMonth(facts, ctx) };
+  });
+}
+
+export function periodTheme(personId: string, year: number, index: number, deps: Deps = {}) {
+  return reading<PeriodThemeText>(personId, year, "year", deps, ({ person, forecast, locale }) => {
+    const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).period(index);
+    return facts && { ref: periodRef(year, index), run: (ctx) => interpretPeriodTheme(facts, ctx) };
   });
 }

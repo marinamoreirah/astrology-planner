@@ -6,11 +6,13 @@ import { ChevronLeft } from "lucide-react";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getPlan } from "@/lib/data";
-import { Notice } from "@/components/app/notice";
 import { SectionTitle } from "@/components/ui/card";
 import { PeriodSummaryCard } from "@/components/astro/reading";
 import { TransitList } from "@/components/astro/transit-list";
 import { CalendarExplorer } from "@/components/astro/calendar";
+import { YearPortals } from "@/components/astro/year-portals";
+import { PlanReadingsProvider } from "@/components/readings/plan-readings";
+import { WriteReadings } from "@/components/readings/write-readings";
 
 /** A person's plan for one year: the theme of the year, its key transits and the calendar. */
 export default function PlanPage({ params }: PageProps<"/[locale]/people/[id]/[year]">) {
@@ -29,14 +31,19 @@ async function PlanContent({ params }: { params: PageProps<"/[locale]/people/[id
   if (!plan) notFound();
   const t = getDictionary(locale);
 
+  const { readings } = plan;
   return (
-    <>
+    <PlanReadingsProvider value={{ personId: id, year: plan.calendar.year, canWrite: readings.provider.ok }}>
       <Link href={`/${locale}/people/${id}`} className="eyebrow inline-flex items-center gap-1 text-[0.62rem] text-muted hover:text-ink">
         <ChevronLeft className="size-3.5" /> {t.plan.back(plan.person.name)}
       </Link>
       <SectionTitle eyebrow={plan.person.name} title={t.plan.title(plan.calendar.year)} />
-      <Notice>{t.plan.factsNotice}</Notice>
-      <PeriodSummaryCard s={plan.summary} level="year" />
+      <WriteReadings personId={id} year={plan.calendar.year} {...readings} />
+      <PeriodSummaryCard
+        s={plan.summary}
+        level="year"
+        portal={plan.periods.length ? <YearPortals year={plan.calendar.year} periods={plan.periods} today={plan.today} /> : undefined}
+      />
 
       <section className="space-y-4">
         <h2 className="eyebrow text-muted">{t.plan.keyTransits}</h2>
@@ -47,6 +54,6 @@ async function PlanContent({ params }: { params: PageProps<"/[locale]/people/[id
         <h2 className="eyebrow text-muted">{t.plan.calendar}</h2>
         <CalendarExplorer data={plan.calendar} />
       </section>
-    </>
+    </PlanReadingsProvider>
   );
 }

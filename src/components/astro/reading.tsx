@@ -13,6 +13,8 @@ import { ArchMedallion, OracleCard, Portal } from "@/components/ui/card";
 import { Comet, Constellation, Crystal, Eye, Key, Sparkle, r3 } from "@/components/ornaments/ornaments";
 import { PlanetGlyph, TransitFormula } from "./glyphs";
 import { stagger } from "@/lib/motion";
+import { useWriteReading } from "@/components/readings/plan-readings";
+import { Button } from "@/components/ui/button";
 
 /* ---------------- Intensity: five sparkles ---------------- */
 
@@ -156,7 +158,7 @@ export function TransitDetails({ t: transit, className }: { t: TransitReading; c
         )}
       </p>
 
-      {transit.summary && <p className="mt-4 text-[1.08rem] leading-relaxed">{transit.summary}</p>}
+      {transit.summary ? <p className="mt-4 text-[1.08rem] leading-relaxed">{transit.summary}</p> : <WriteOne id={transit.id} />}
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <ReadingBlock icon={<Crystal size={15} />} title={t.reading.positives} items={transit.positives} tone="text-favorable" />
         <ReadingBlock icon={<Comet size={15} />} title={t.reading.negatives} items={transit.negatives} tone="text-tense" />
@@ -171,6 +173,22 @@ export function TransitDetails({ t: transit, className }: { t: TransitReading; c
           <CycleTimeline hits={transit.connections} nature={transit.nature} />
         </div>
       )}
+    </div>
+  );
+}
+
+/** Inside a plan, a transit without a reading offers to write it. */
+function WriteOne({ id }: { id: string }) {
+  const { t } = useI18n();
+  const writer = useWriteReading();
+  if (!writer) return null;
+  return (
+    <div className="mt-4 space-y-3">
+      {writer.state === "failed" && <p className="text-sm text-tense">{t.readings.oneFailed}</p>}
+      <Button variant="outline" size="sm" disabled={writer.state === "writing"} onClick={() => writer.write({ kind: "transit", ref: id })}>
+        <Sparkle size={11} className={writer.state === "writing" ? "animate-spin-slow" : undefined} />
+        {writer.state === "writing" ? t.readings.writing : t.readings.writeOne}
+      </Button>
     </div>
   );
 }
@@ -252,18 +270,21 @@ export function TransitCardCompact({
 
 /* ---------------- Period summary (month / week) inside a portal ---------------- */
 
-export function PeriodSummaryCard({ s, level }: { s: PeriodSummary; level: "year" | "month" | "week" }) {
+/** A period's summary: its portal beside the reading. `portal` replaces the default portal (the year's periods). */
+export function PeriodSummaryCard({ s, level, portal }: { s: PeriodSummary; level: "year" | "month" | "week"; portal?: ReactNode }) {
   const { t } = useI18n();
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(260px,320px)_1fr] lg:items-start">
-      <div className="relative mx-auto w-full max-w-[340px] text-primary">
-        <Portal stars={{ count: 12 }} innerClassName="flex min-h-[380px] flex-col items-center justify-center gap-3">
-          <Eye size={30} className="text-ornament" />
-          <p className="eyebrow text-muted">{t.summary[level]}</p>
-          <h3 className="display text-2xl text-ink">{s.title}</h3>
-          <p className="font-serif text-xl italic text-primary">{s.theme}</p>
-        </Portal>
-      </div>
+    <div className="grid gap-6 lg:grid-cols-[minmax(260px,340px)_1fr] lg:items-start">
+      {portal ?? (
+        <div className="relative mx-auto w-full max-w-[340px] text-primary">
+          <Portal stars={{ count: 12 }} innerClassName="flex min-h-[380px] flex-col items-center justify-center gap-3">
+            <Eye size={30} className="text-ornament" />
+            <p className="eyebrow text-muted">{t.summary[level]}</p>
+            <h3 className="display text-2xl text-ink">{s.title}</h3>
+            <p className="font-serif text-xl italic text-primary">{s.theme}</p>
+          </Portal>
+        </div>
+      )}
       <OracleCard className="animate-rise">
         {s.body && <p className="mb-6 text-[1.08rem] leading-relaxed">{s.body}</p>}
         <h4 className="eyebrow text-muted">{t.summary.keyDates}</h4>

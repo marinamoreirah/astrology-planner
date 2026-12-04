@@ -53,9 +53,12 @@ const WIDE_POINTS: PlanetId[] = ["sun", "moon", "asc", "mc"];
 export type ScoreContext = {
   natal: { id: PlanetId; longitude: number }[];
   ascRuler?: PlanetId;
-  /** Lord of the year from annual profections (milestone 2, part 3). */
-  yearLord?: PlanetId;
-  /** Natal points emphasized by the solar return or progressions (milestone 2, part 3). */
+  /**
+   * The year split at the birthday: the lord of the year (annual profection) and the planets on the angles of
+   * the solar return in force, each counting only for transits that perfect within its period.
+   */
+  periods?: { from: Date; until?: Date; lord: PlanetId; angular: PlanetId[] }[];
+  /** Natal points touched by the year's secondary progressions. */
   emphasized?: PlanetId[];
   /** Natal points placed by an uncertain birth time. */
   uncertain?: PlanetId[];
@@ -71,9 +74,12 @@ export function scoreTransit(cycle: TransitCycle, ctx: ScoreContext): number {
   const stationed = ctx.stations.some(
     (s) => s.body === cycle.transiting && s.date >= cycle.start && s.date <= cycle.end && Math.abs(arc(s.longitude, cycle.target)) <= STATION_ORB,
   );
-  const lord = ctx.yearLord !== undefined && (cycle.transiting === ctx.yearLord || cycle.natal === ctx.yearLord);
+  // A period's lord and solar return raise a transit only when it perfects within that period
+  const periods = (ctx.periods ?? []).filter((p) => cycle.exact.some((d) => d >= p.from && (!p.until || d < p.until)));
+  const lord = periods.some((p) => cycle.transiting === p.lord || cycle.natal === p.lord);
+  const agrees = !!ctx.emphasized?.includes(cycle.natal) || periods.some((p) => p.angular.includes(cycle.natal));
   const emphasis = Math.min(
-    (1 + EXTRA_PASS * (passes - 1)) * (stationed ? STATION_BONUS : 1) * (lord ? YEAR_LORD_BONUS : 1) * (ctx.emphasized?.includes(cycle.natal) ? AGREEMENT_BONUS : 1),
+    (1 + EXTRA_PASS * (passes - 1)) * (stationed ? STATION_BONUS : 1) * (lord ? YEAR_LORD_BONUS : 1) * (agrees ? AGREEMENT_BONUS : 1),
     MAX_EMPHASIS,
   );
   return TRANSITING_WEIGHT[cycle.transiting] * natalWeight(cycle.natal, ctx) * (ASPECT_WEIGHT[cycle.aspect] ?? 0) * proximity * emphasis;

@@ -5,6 +5,7 @@ import { profection, progressedAspects, solarReturn } from "@/lib/astro/techniqu
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Person } from "@/lib/people/types";
 import { planView } from "./plan-view";
+import { estimateCost } from "@/lib/brain/pricing";
 import { yearForecast } from "./year";
 
 const recife = { name: "Recife", region: "Pernambuco", country: "BR", lat: -8.05, lon: -34.88, tz: "America/Recife" };
@@ -56,14 +57,18 @@ describe("year forecast", () => {
   });
 
   it("casts the year's background techniques when the birth time is known", () => {
-    expect(f.profection).toMatchObject({ house: 11, lord: "venus" });
-    expect(f.solarReturn?.date.getUTCFullYear()).toBe(2027);
+    // Born on October 5: house 11 (Venus) until the birthday, then house 12 (Mercury)
+    // Each part of the year has the solar return cast on the birthday that opens it
+    expect(f.periods.map((p) => [p.profection.house, p.profection.lord, p.solarReturn?.date.getUTCFullYear()])).toEqual([
+      [11, "venus", 2026],
+      [12, "mercury", 2027],
+    ]);
+    expect(f.periods[1].from.toISOString().slice(0, 10)).toBe("2027-10-05");
   });
 
   it("leaves out the profection and the solar return without a birth time", () => {
     const unknown = yearForecast(person({ timePrecision: "unknown", birthTime: "" }), 2027);
-    expect(unknown.profection).toBeNull();
-    expect(unknown.solarReturn).toBeNull();
+    expect(unknown.periods).toEqual([]);
     expect(unknown.transits.some((s) => s.cycle.natal === "asc")).toBe(false);
   });
 });
@@ -81,10 +86,43 @@ describe("plan view", () => {
   it("titles each transit from its facts and leaves the readings for the LLM", () => {
     expect(view.keyTransits[0].title).toMatch(/^Saturno em /);
     expect(view.keyTransits[0].summary).toBe("");
-    expect(view.summary.theme).toBe("Ano de casa 11, regido por Vênus");
+    expect(view.summary.keyDates.some((k) => k.label === "Começa o ano de casa 12, regido por Mercúrio")).toBe(true);
+    // Until a period's theme is written, its portal names the house and the lord
+    expect(view.periods).toMatchObject([
+      { house: 11, from: "2026-10-05", until: "2027-10-04", theme: "Ano de casa 11, regido por Vênus" },
+      { house: 12, from: "2027-10-05", theme: "Ano de casa 12, regido por Mercúrio" },
+    ]);
   });
 
   it("marks the 2027 eclipses on the year timeline", () => {
     expect(view.calendar.eclipses.filter((e) => e.kind === "solar").map((e) => e.date)).toEqual(["2027-02-06", "2027-08-02"]);
+  });
+});
+
+describe("plan view with stored readings", () => {
+  const f = yearForecast(person(), 2027);
+  const transit = { summary: "Resumo.", positives: ["Bom."], negatives: ["Ruim."], attention: ["Atenção."], opportunities: ["Chance."] };
+  const period = { theme: "Tema", body: "Corpo.", focus: ["Focar."], avoid: ["Evitar."] };
+  const view = planView(f, "America/Recife", getDictionary("pt-BR"), {
+    transit: (id) => (id === f.transits[0].cycle.id ? transit : null),
+    year: () => period,
+    month: (m) => (m === 8 ? period : null),
+    period: (i) => (i === 1 ? { theme: "Recolhimento" } : null),
+  });
+
+  it("fills the cards and summaries that have a reading and leaves the rest as facts", () => {
+    expect(view.keyTransits[0]).toMatchObject(transit);
+    expect(view.keyTransits[1].summary).toBe("");
+    expect(view.summary).toMatchObject({ theme: "Tema", body: "Corpo.", focus: ["Focar."] });
+    expect(Object.keys(view.calendar.monthSummaries!)).toEqual(["8"]);
+    expect(view.calendar.monthSummaries![8].title).toBe("Agosto 2027");
+    expect(view.periods.map((p) => p.theme)).toEqual(["Ano de casa 11, regido por Vênus", "Recolhimento"]);
+  });
+});
+
+describe("cost estimate", () => {
+  it("prices known models and declines to guess the rest", () => {
+    expect(estimateCost("claude-sonnet-5-5", 10)).toBeCloseTo(0.382, 2);
+    expect(estimateCost("some-other-model", 10)).toBeNull();
   });
 });

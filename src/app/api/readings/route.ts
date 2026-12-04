@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { monthSummary, transitReading, yearSummary } from "@/lib/brain/generate";
+import { monthSummary, periodTheme, transitReading, yearSummary } from "@/lib/brain/generate";
 
 /*
  * POST /api/readings → the reading asked for, written on first request and served from the database after.
@@ -10,6 +10,7 @@ const request = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("transit"), personId: z.string(), year: z.number().int(), ref: z.string() }),
   z.object({ kind: z.literal("year"), personId: z.string(), year: z.number().int() }),
   z.object({ kind: z.literal("month"), personId: z.string(), year: z.number().int(), month: z.number().int() }),
+  z.object({ kind: z.literal("period"), personId: z.string(), year: z.number().int(), index: z.number().int().min(0) }),
 ]);
 
 export async function POST(req: Request) {
@@ -22,7 +23,9 @@ export async function POST(req: Request) {
         ? await transitReading(r.personId, r.year, r.ref)
         : r.kind === "year"
           ? await yearSummary(r.personId, r.year)
-          : await monthSummary(r.personId, r.year, r.month);
+          : r.kind === "period"
+            ? await periodTheme(r.personId, r.year, r.index)
+            : await monthSummary(r.personId, r.year, r.month);
     if (!result.ok) return Response.json({ problem: result.problem }, { status: result.problem === "notFound" ? 404 : 409 });
     return Response.json({ reading: result.reading, cached: result.cached });
   } catch (error) {

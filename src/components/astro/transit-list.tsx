@@ -10,7 +10,7 @@ import { IntensityMeter, TransitCardCompact, TransitDetails } from "./reading";
 
 /** Compact transit cards; each one opens its full reading in a modal. */
 export function TransitList({ transits, year }: { transits: TransitReading[]; year?: number }) {
-  const reading = useReadingModal();
+  const reading = useReadingModal(transits);
   return (
     <>
       <div className="space-y-3">
@@ -23,16 +23,20 @@ export function TransitList({ transits, year }: { transits: TransitReading[]; ye
   );
 }
 
-/** Opens a transit's full reading in a modal and returns focus to whatever opened it. */
-export function useReadingModal() {
-  // The selected transit stays set after closing, so the modal can animate out with its content
-  const [selected, setSelected] = useState<TransitReading | null>(null);
+/**
+ * Opens a transit's full reading in a modal and returns focus to whatever opened it. The modal follows the
+ * transit by id in `transits`, so a reading written while it is open appears without closing it.
+ */
+export function useReadingModal(transits: TransitReading[]) {
+  // The selected id stays set after closing, so the modal can animate out with its content
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const openedFrom = useRef<HTMLElement | null>(null);
+  const selected = transits.find((tr) => tr.id === selectedId);
   return {
     show: (tr: TransitReading) => {
       openedFrom.current = document.activeElement as HTMLElement | null;
-      setSelected(tr);
+      setSelectedId(tr.id);
       setOpen(true);
     },
     modal: selected && <TransitReadingModal transit={selected} open={open} onOpenChange={setOpen} returnFocusTo={openedFrom} />,

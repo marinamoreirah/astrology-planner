@@ -56,7 +56,20 @@ describe("scoring transits", () => {
     expect(score({ exact: three })).toBeCloseTo(score({}) * 1.4);
     const station: Station = { body: "saturn", date: utc("2027-02-10"), kind: "retrograde", longitude: 100.5 };
     expect(score({}, { stations: [station] })).toBeCloseTo(score({}) * 1.5);
-    expect(score({}, { yearLord: "sun" })).toBeCloseTo(score({}) * 1.5);
+    expect(score({}, { periods: [{ lord: "sun", angular: [], from: utc("2026-10-05") }] })).toBeCloseTo(score({}) * 1.5);
+  });
+
+  it("counts a period's lord and solar return only for transits that perfect within it", () => {
+    // The Sun rules until the birthday on October 5, with Mars on the angles of that solar return
+    const periods = [
+      { lord: "sun" as const, angular: ["mars" as const], from: utc("2026-10-05"), until: utc("2027-10-05") },
+      { lord: "mercury" as const, angular: [], from: utc("2027-10-05") },
+    ];
+    expect(score({}, { periods })).toBeCloseTo(score({}) * 1.5);
+    expect(score({ natal: "mercury" }, { periods })).toBeCloseTo(score({ natal: "mercury" }));
+    expect(score({ natal: "mercury", exact: [utc("2027-11-01")] }, { periods })).toBeCloseTo(score({ natal: "mercury" }) * 1.5);
+    expect(score({ natal: "mars" }, { periods })).toBeCloseTo(score({ natal: "mars" }) * 1.3);
+    expect(score({ natal: "mars", exact: [utc("2027-11-01")] }, { periods })).toBeCloseTo(score({ natal: "mars" }));
   });
 
   it("halves points placed by an uncertain birth time", () => {
@@ -65,7 +78,7 @@ describe("scoring transits", () => {
 
   it("caps the bonuses so emphasis alone cannot dominate", () => {
     const station: Station = { body: "saturn", date: utc("2027-02-10"), kind: "retrograde", longitude: 100 };
-    const all = score({ exact: [utc("2027-01-10"), utc("2027-02-01"), utc("2027-02-20")] }, { stations: [station], yearLord: "saturn", emphasized: ["sun"] });
+    const all = score({ exact: [utc("2027-01-10"), utc("2027-02-01"), utc("2027-02-20")] }, { stations: [station], periods: [{ lord: "saturn", angular: [], from: utc("2026-10-05") }], emphasized: ["sun"] });
     expect(all).toBeCloseTo(score({}) * 2.5);
   });
 });

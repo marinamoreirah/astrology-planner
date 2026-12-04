@@ -24,3 +24,8 @@ export const periodSummarySchema = z.object({
   avoid: bullets.describe("What to avoid"),
 });
 export type PeriodSummaryText = z.infer<typeof periodSummarySchema>;
+
+export const periodThemeSchema = z.object({
+  theme: z.string().min(1).max(80).describe("A short phrase naming this part of the year's main theme, with no subtitle or wordplay."),
+});
+export type PeriodThemeText = z.infer<typeof periodThemeSchema>;
