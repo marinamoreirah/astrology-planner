@@ -20,6 +20,12 @@ const CATEGORY_ORNAMENT: Record<GlossaryCategory, typeof Sun> = {
   techniques: Key,
 };
 
+/**
+ * Anchor of a section. Terms own the plain ids (#trine, the link a reading's tooltip uses), and the Moon is both
+ * a category and a term, so sections take a prefix.
+ */
+const sectionId = (category: GlossaryCategory) => `section-${category}`;
+
 /** The glossary page body: a search, links to each section, and the terms by category. */
 export function Glossary({ text }: { text: GlossaryText }) {
   const { t } = useI18n();
@@ -47,7 +53,7 @@ export function Glossary({ text }: { text: GlossaryText }) {
           {GLOSSARY_CATEGORIES.map((category) => (
             <a
               key={category}
-              href={`#${category}`}
+              href={`#${sectionId(category)}`}
               onClick={() => setQuery("")}
               className="eyebrow rounded-full px-3 py-1.5 text-[0.6rem] text-muted transition-colors hover:bg-sky-soft/40 hover:text-ink"
             >
@@ -61,11 +67,11 @@ export function Glossary({ text }: { text: GlossaryText }) {
         sections.map(({ category, ids }) => {
           const Ornament = CATEGORY_ORNAMENT[category];
           return (
-            <section key={category} id={category} aria-labelledby={`${category}-title`} className="scroll-mt-20 space-y-5">
+            <section key={category} id={sectionId(category)} aria-labelledby={`${sectionId(category)}-title`} className="scroll-mt-20 space-y-5">
               <header className="flex items-start gap-3">
                 <Ornament size={22} className="mt-1 shrink-0 text-primary" />
                 <div>
-                  <h2 id={`${category}-title`} className="display text-xl sm:text-2xl">
+                  <h2 id={`${sectionId(category)}-title`} className="display text-xl sm:text-2xl">
                     {text.categories[category].title}
                   </h2>
                   <p className="mt-1 text-muted">{text.categories[category].intro}</p>
@@ -88,9 +94,8 @@ export function Glossary({ text }: { text: GlossaryText }) {
 
 function TermCard({ id, text, style, onFollow }: { id: TermId; text: GlossaryText; style: CSSProperties; onFollow: () => void }) {
   const { t } = useI18n();
-  const { category, glyph, related } = TERMS[id];
+  const { related } = TERMS[id];
   const term = text.terms[id];
-  const Ornament = CATEGORY_ORNAMENT[category];
   return (
     <OracleCard
       id={id}
@@ -101,13 +106,7 @@ function TermCard({ id, text, style, onFollow }: { id: TermId; text: GlossaryTex
     >
       <article className="flex gap-4">
         <ArchMedallion size="sm" className="border-line-strong text-ink">
-          {glyph && "aspect" in glyph ? (
-            <AspectGlyph id={glyph.aspect} />
-          ) : glyph ? (
-            <PlanetGlyph id={glyph.planet} title={false} />
-          ) : (
-            <Ornament size={16} className="text-primary" />
-          )}
+          <TermGlyph id={id} />
         </ArchMedallion>
         <div className="min-w-0 space-y-2">
           <h3 className="display text-lg leading-tight">{term.name}</h3>
@@ -127,4 +126,13 @@ function TermCard({ id, text, style, onFollow }: { id: TermId; text: GlossaryTex
       </article>
     </OracleCard>
   );
+}
+
+/** The term's own glyph (an aspect or a planet), or its category's ornament when it has none. */
+function TermGlyph({ id }: { id: TermId }) {
+  const { category, glyph } = TERMS[id];
+  if (glyph && "aspect" in glyph) return <AspectGlyph id={glyph.aspect} />;
+  if (glyph) return <PlanetGlyph id={glyph.planet} title={false} />;
+  const Ornament = CATEGORY_ORNAMENT[category];
+  return <Ornament size={16} className="text-primary" />;
 }
