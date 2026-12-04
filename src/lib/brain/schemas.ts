@@ -1,0 +1,26 @@
+import { z } from "zod";
+
+/*
+ * What the LLM writes. Everything else on a card (title, dates, intensity, cycle links) comes from the
+ * engine, so the model never restates or invents a fact the page already shows.
+ */
+
+/** One to four bullets: each a full sentence of at most two lines (docs/voice.md, rule 1). */
+const bullets = z.array(z.string().min(1).max(240)).min(1).max(4);
+
+export const transitReadingSchema = z.object({
+  summary: z.string().min(1).max(900).describe("Two to four sentences: what the transit stirs up, when, and in which area of life."),
+  positives: bullets.describe("Positive impacts"),
+  negatives: bullets.describe("Negative impacts"),
+  attention: bullets.describe("What to watch out for, tied to dates where possible"),
+  opportunities: bullets.describe("Opportunities, tied to dates where possible"),
+});
+export type TransitReadingText = z.infer<typeof transitReadingSchema>;
+
+export const periodSummarySchema = z.object({
+  theme: z.string().min(1).max(80).describe("A short phrase naming the period's main theme, with no subtitle or wordplay."),
+  body: z.string().min(1).max(1200).describe("Three to six sentences on what the period holds and how the main transits combine."),
+  focus: bullets.describe("What to lean into"),
+  avoid: bullets.describe("What to avoid"),
+});
+export type PeriodSummaryText = z.infer<typeof periodSummarySchema>;
