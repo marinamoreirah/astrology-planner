@@ -45,15 +45,18 @@ else {
   if (!key) warn(`${keyVar} is empty`, `Add your key to .env.local (needed from milestone 3).`);
   else if (!looksRight) warn(`${keyVar} is set but has an unexpected format`, "Double-check you pasted the full key.");
   else ok(`${keyVar} is set`);
+  // Keep in sync with PROVIDERS in src/lib/brain/provider.ts
+  if (env.LLM_MODEL) ok(`Model: ${env.LLM_MODEL}`);
+  else if (provider === "anthropic") ok("Model: claude-opus-5-5 (default)");
+  else warn("No model set for OpenAI", "Set LLM_MODEL in .env.local to the OpenAI model you want to use.");
 }
 
 /* Local database driver (milestone 1) */
 try {
-  process.removeAllListeners("warning"); // node:sqlite prints an ExperimentalWarning on some versions
-  await import("node:sqlite");
-  ok("SQLite available (node:sqlite)");
+  await import("better-sqlite3");
+  ok("SQLite driver available (better-sqlite3)");
 } catch {
-  warn("node:sqlite not available in this Node version", "Upgrade Node; the database arrives in milestone 1.");
+  fail("The SQLite driver (better-sqlite3) could not load", "Run: npm install (it rebuilds the driver for your Node version).");
 }
 
 /* Report */
