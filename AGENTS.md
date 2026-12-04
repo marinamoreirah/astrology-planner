@@ -55,6 +55,7 @@ src/
   components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
   components/app/        App shell: AppHeader, Notice, EmptyState, PageSkeleton
   components/people/     PersonForm, PersonCard
+  components/glossary/   Glossary page body (search, sections, term cards)
   lib/data.ts            The only data access point for pages (database + engine + forecast)
   lib/db/                SQLite connection and migrations (better-sqlite3)
   lib/people/            Person types, validation, repository and server actions
@@ -63,6 +64,7 @@ src/
   lib/brain/             LLM layer: provider config, prompts (docs/prompts), schemas, facts payload, interpret calls, generate.ts (cache + voice rewrite)
   lib/readings/          Stored readings (SQLite)
   lib/backup/            Backup file format, export and import
+  lib/glossary/          Glossary terms: ids, categories and glyphs (terms.ts), words per locale (terms.<locale>.ts)
   lib/voice/             Banned writing patterns, shared by `npm run voice` and the generated readings
   lib/forecast/          Scoring, cycle links, the year forecast (year.ts) and its page view (plan-view.ts); weights in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)

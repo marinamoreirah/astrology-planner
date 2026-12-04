@@ -11,6 +11,7 @@ Every screen lives under `src/app/[locale]/`. App screens share the `(app)` rout
 | `/people/[id]` | Person | Birth details, a warning when the birth time is approximate or unknown, the yearly plans and the natal chart |
 | `/people/[id]/edit` | Edit person | The same form, filled in |
 | `/people/[id]/[year]` | Year plan | Theme of the year with key dates, key transits (each opens its full reading) and the calendar from year to day |
+| `/glossary` | Glossary | Every term the readings use, by category, with a search and a link per term (`#trine`) |
 | `/settings` | Settings | Language, theme, LLM provider and whether its key is set, data export and import |
 | `/design-system` | Design system | The living component catalog (outside the app shell) |
 | anything else | Not found | A portal with a way back to People |
@@ -33,6 +34,7 @@ flowchart LR
 - **Not found:** an unknown person or year calls `notFound()`, which renders `(app)/not-found.tsx`.
 - **Empty:** the people list shows `EmptyState` when nobody has been added.
 - **Uncertain birth time:** the person page shows a `Notice` that explains what is less reliable.
+- **Phone width:** the header shows the three sections; the language switcher moves to Settings.
 - **Missing API key:** settings shows a warning `Notice`; from milestone 3 the plan page will too.
 
 ## What changes in each slice

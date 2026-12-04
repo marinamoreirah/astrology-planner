@@ -28,7 +28,7 @@ export const en = {
   app: {
     name: "Astrology Planner",
     tagline: "Your year in the sky, day by day.",
-    nav: { people: "People", settings: "Settings" },
+    nav: { people: "People", glossary: "Glossary", settings: "Settings" },
   },
 
   notFound: {
@@ -136,6 +136,16 @@ export const en = {
       missingModel: "To write readings, set LLM_MODEL in .env.local to the model you want to use.",
       unknownProvider: "To write readings, set LLM_PROVIDER in .env.local to anthropic or openai.",
     },
+  },
+
+  glossary: {
+    eyebrow: "Glossary",
+    title: "The words of the sky",
+    intro: "The terms the readings use, explained in a few lines.",
+    search: "Search a term",
+    sections: "Sections",
+    related: "See also",
+    empty: (query: string) => `No term matches “${query}”.`,
   },
 
   settings: {

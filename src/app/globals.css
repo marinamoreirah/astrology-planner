@@ -278,6 +278,10 @@ body {
   from { stroke-dashoffset: var(--len, 400); }
   to { stroke-dashoffset: 0; }
 }
+/* Lights up an element on arrival and lets it return to its own background */
+@keyframes arrive {
+  from { background-color: var(--sky-soft); }
+}
 @keyframes pulse-ring {
   0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent); }
   100% { box-shadow: 0 0 0 10px transparent; }
@@ -307,6 +311,9 @@ body {
 @utility animate-draw {
   stroke-dasharray: var(--len, 400);
   animation: draw 1.6s var(--ease-gentle) both;
+}
+@utility animate-arrive {
+  animation: arrive 2.4s var(--ease-gentle) 0.3s backwards;
 }
 @utility animate-pulse-ring {
   animation: pulse-ring 1.8s ease-out infinite;

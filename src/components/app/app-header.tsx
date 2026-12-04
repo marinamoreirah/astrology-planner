@@ -39,6 +39,7 @@ function HeaderNav({ path }: { path: string | null }) {
   const { t, locale } = useI18n();
   const links = [
     { href: "", label: t.app.nav.people, active: path === "" || !!path?.startsWith("/people") },
+    { href: "/glossary", label: t.app.nav.glossary, active: !!path?.startsWith("/glossary") },
     { href: "/settings", label: t.app.nav.settings, active: !!path?.startsWith("/settings") },
   ];
   return (
@@ -58,7 +59,8 @@ function HeaderNav({ path }: { path: string | null }) {
           </Link>
         ))}
       </nav>
-      <LocaleSwitcher locale={locale} path={path ?? ""} className="shrink-0" />
+      {/* With three sections, a phone has no room for it beside them; Settings keeps the language there */}
+      <LocaleSwitcher locale={locale} path={path ?? ""} className="hidden shrink-0 sm:flex" />
     </>
   );
 }
