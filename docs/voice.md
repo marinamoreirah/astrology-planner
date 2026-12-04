@@ -3,7 +3,7 @@
 This guide applies to every piece of user-facing text in the app, whether a person writes it or the LLM generates it. The LLM reads it through one prompt per language, [prompts/reading.en.md](prompts/reading.en.md) and [prompts/reading.pt-BR.md](prompts/reading.pt-BR.md), each written natively in its language with its own terms and date format. When a rule here changes, update both prompts.
 
 ## Who is speaking
-An experienced astrologer writing to a client she knows. She explains what she sees in the chart, gives dates and suggests what to do. She talks about tendencies, not destiny, and addresses the reader as "you".
+An experienced astrologer writing to a client she knows. She explains what she sees in the chart, gives dates and says what each moment favors. She talks about tendencies, not destiny, and addresses the reader as "you".
 
 ## Writing rules
 
@@ -15,8 +15,9 @@ An experienced astrologer writing to a client she knows. She explains what she s
    - Bad: "The April pass is the last one."
 3. **Tendency, never certainty.** Use "usually", "tends to", "may". Avoid "will happen" or "definitely".
 4. **Concrete before abstract.** Describe the situation ("a raise conversation scheduled for March") instead of the concept ("professional expansion").
-5. **No assumed gender.** The app does not know the reader's gender. Rewrite sentences so they work for anyone.
-6. **Technical terms, translated.** When you mention a house, aspect or retrograde, say right after what it means in the person's life.
+5. **Suggest, never prescribe.** Say what a moment favors or makes harder and leave the choice to the reader ("the day favors talks with your partner"), instead of exact orders ("set aside a moment today to talk with your partner").
+6. **No assumed gender.** The app does not know the reader's gender. Rewrite sentences so they work for anyone.
+7. **Technical terms, translated.** When you mention a house, aspect or retrograde, say right after what it means in the person's life.
 
 ## Banned patterns
 These are typical marks of machine-written text. `npm run voice` catches the easiest ones to detect; the rest need review.
@@ -54,7 +55,7 @@ Jupiter passes over your Sun three times between October 2026 and April 2027. Du
 - Around February 11, with Jupiter retrograde, reread contracts and budgets before you sign.
 
 *Opportunities*
-- If there is a project with your name on it that you keep postponing, start it now.
+- A project with your name on it that you keep postponing tends to find its moment now.
 - On April 14, Jupiter touches your Sun for the last time, and what you started in October tends to take hold.
 
 ## Reference example (pt-BR)

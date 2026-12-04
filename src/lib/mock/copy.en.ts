@@ -45,7 +45,7 @@ export const sampleCopyEn: SampleCopy = {
         "Around February 11, with Jupiter retrograde, reread contracts and budgets before you sign.",
       ],
       opportunities: [
-        "If there is a project with your name on it that you keep postponing, start it now.",
+        "A project with your name on it that you keep postponing tends to find its moment now.",
         "On April 14, Jupiter touches your Sun for the last time, and what you started in October tends to take hold.",
       ],
       connections: ["First pass over your Sun", "Second pass, with Jupiter retrograde", "Last pass over your Sun", "Jupiter returns to your Sun"],

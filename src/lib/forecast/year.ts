@@ -4,6 +4,7 @@ import { birthInstant } from "@/lib/astro/time";
 import { lunations, type LunationEvent } from "@/lib/astro/lunations";
 import { ingresses, stations, type Ingress, type Station } from "@/lib/astro/sky";
 import { transits, type TransitCycle } from "@/lib/astro/transits";
+import { contacts, moonByDay, type Contact } from "@/lib/astro/contacts";
 import { progressedAspects, profectionsIn, solarReturn, type ProgressedAspect, type Profection, type SolarReturn } from "@/lib/astro/techniques";
 import { SIGN_RULER, signOf, type PlanetId } from "@/lib/astro/symbols";
 import type { NatalChartView } from "@/lib/astro/types";
@@ -39,9 +40,17 @@ export type YearForecast = {
   lunations: YearLunation[];
   stations: Station[];
   ingresses: Ingress[];
+  /** Fast planets perfecting aspects to personal points (and the lords of the year): the rhythm of each day. */
+  contacts: Contact[];
+  /** The Moon at local noon of each day of the year, by civil date. */
+  moonDays: { date: string; longitude: number }[];
 };
 
 const inYear = (d: Date, year: number) => d.getUTCFullYear() === year;
+
+/** The part of the year in force on `date`: the one whose birthday last passed (the first, for earlier dates). */
+export const periodAt = (f: Pick<YearForecast, "periods">, date: Date): YearPeriod | undefined =>
+  f.periods.findLast((p) => p.from <= date) ?? f.periods[0];
 
 export function yearForecast(person: Person, year: number): YearForecast {
   const chart = natalChart(person);
@@ -63,6 +72,8 @@ export function yearForecast(person: Person, year: number): YearForecast {
       : [];
   const progressed = progressedAspects(birth, chart.points, midYear);
 
+  const yearStart = new Date(Date.UTC(year, 0, 1));
+  const yearEnd = new Date(Date.UTC(year + 1, 0, 1));
   const from = new Date(Date.UTC(year - MARGIN_YEARS, 0, 1));
   const to = new Date(Date.UTC(year + MARGIN_YEARS + 1, 0, 1));
   const allStations = stations(from, to);
@@ -95,6 +106,8 @@ export function yearForecast(person: Person, year: number): YearForecast {
     transits: scored.map((s) => ({ ...s, intensity: intensity(s.score, max) })).sort((a, b) => b.score - a.score),
     lunations: yearLunations.map(({ l, hit }) => (hit ? { ...l, touches: hit.natal, intensity: intensity(hit.score, max) } : l)),
     stations: allStations.filter((s) => inYear(s.date, year)),
-    ingresses: ingresses(new Date(Date.UTC(year, 0, 1)), new Date(Date.UTC(year + 1, 0, 1))),
+    ingresses: ingresses(yearStart, yearEnd),
+    contacts: contacts(chart.points, yearStart, yearEnd, periods.map((p) => p.profection.lord)),
+    moonDays: moonByDay(year, person.city.tz),
   };
 }
