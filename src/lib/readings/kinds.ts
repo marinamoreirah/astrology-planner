@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { YearForecast } from "@/lib/forecast/year";
 import { daySummarySchema, periodSummarySchema, periodThemeSchema, transitReadingSchema } from "@/lib/brain/schemas";
-import { addDays, isoOf, weekStartOf } from "@/lib/format";
+import { daysOf, weeksOf } from "@/lib/forecast/dates";
 import { KEY_TRANSITS } from "@/lib/plans";
 
 /*
@@ -31,13 +31,6 @@ function kind<S extends z.ZodRawShape>(def: {
   all: (forecast: Forecast) => Fields<S>[];
 }) {
   return def;
-}
-
-/** Every day of a year, or every Sunday that starts one of its weeks, as yyyy-mm-dd. */
-function datesOf(year: number, from: string, step: number) {
-  const dates: string[] = [];
-  for (let date = from; date <= isoOf(year, 12, 31); date = addDays(date, step)) dates.push(date);
-  return dates;
 }
 
 export const KINDS = {
@@ -71,14 +64,14 @@ export const KINDS = {
     content: periodSummarySchema,
     batch: "weeks",
     ref: ({ start }) => start,
-    all: (f) => datesOf(f.year, weekStartOf(isoOf(f.year, 1, 1)), 7).map((start) => ({ start })),
+    all: (f) => weeksOf(f.year).map((start) => ({ start })),
   }),
   day: kind({
     job: { date: z.string() },
     content: daySummarySchema,
     batch: "days",
     ref: ({ date }) => date,
-    all: (f) => datesOf(f.year, isoOf(f.year, 1, 1), 1).map((date) => ({ date })),
+    all: (f) => daysOf(f.year).map((date) => ({ date })),
   }),
 };
 

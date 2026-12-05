@@ -29,12 +29,12 @@ export function profection(birth: Date, ascendant: number, date: Date): Profecti
 }
 
 /**
- * The profections that cover a calendar year: the one running on January 1 and, from the birthday on, the
- * next one. A birthday on January 1 gives a single profection.
+ * The profections that cover a year, from `start` to `end` (excluded): the one running at its start and, from the
+ * birthday on, the next one. A birthday at the very start of the year gives a single profection.
  */
-export function profectionsIn(birth: Date, ascendant: number, year: number): (Profection & { until?: Date })[] {
-  const first = profection(birth, ascendant, new Date(Date.UTC(year, 0, 1)));
-  const last = profection(birth, ascendant, new Date(Date.UTC(year, 11, 31, 23, 59)));
+export function profectionsIn(birth: Date, ascendant: number, start: Date, end: Date): (Profection & { until?: Date })[] {
+  const first = profection(birth, ascendant, start);
+  const last = profection(birth, ascendant, new Date(end.getTime() - 1));
   return first.house === last.house && first.sign === last.sign ? [first] : [{ ...first, until: last.from }, last];
 }
 

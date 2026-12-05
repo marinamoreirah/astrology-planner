@@ -79,3 +79,6 @@ export function houseOf(longitude: number, cusps: number[]): number {
   }
   return 12;
 }
+
+/** The house a longitude falls in, or undefined for a chart cast without a birth time, which has no cusps. */
+export const houseIn = (longitude: number, cusps: number[]) => (cusps.length ? houseOf(longitude, cusps) : undefined);

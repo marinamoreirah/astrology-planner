@@ -3,23 +3,10 @@ import { MakeTime } from "astronomy-engine";
 import { eclipticLongitude } from "@/lib/astro/ephemeris";
 import { profection, progressedAspects, solarReturn } from "@/lib/astro/techniques";
 import { getDictionary } from "@/i18n/dictionaries";
-import type { Person } from "@/lib/people/types";
+import { RECIFE, storedPerson } from "@/test/fixtures";
+import { planYear } from "./dates";
 import { planView } from "./plan-view";
 import { yearForecast } from "./year";
-
-const recife = { name: "Recife", region: "Pernambuco", country: "BR", lat: -8.05, lon: -34.88, tz: "America/Recife" };
-const person = (over: Partial<Person> = {}): Person => ({
-  id: "p",
-  name: "Test",
-  birthDate: "1992-10-05",
-  birthTime: "00:20",
-  timePrecision: "exact",
-  city: recife,
-  houseSystem: "placidus",
-  goals: "",
-  planYears: [2027],
-  ...over,
-});
 
 describe("techniques", () => {
   it("moves the profection one sign per year from the Ascendant", () => {
@@ -31,7 +18,7 @@ describe("techniques", () => {
 
   it("finds the solar return when the Sun is back on its natal degree, near the birthday", () => {
     const natalSun = 192.15;
-    const sr = solarReturn(natalSun, 2027, recife.lat, recife.lon, "placidus")!;
+    const sr = solarReturn(natalSun, 2027, RECIFE.lat, RECIFE.lon, "placidus")!;
     expect(sr.date.toISOString().slice(5, 10)).toMatch(/^10-0[456]$/);
     expect(eclipticLongitude("sun", MakeTime(sr.date))).toBeCloseTo(natalSun, 2);
   });
@@ -45,23 +32,21 @@ describe("techniques", () => {
 });
 
 describe("year forecast", () => {
-  const f = yearForecast(person(), 2027);
+  const f = yearForecast(storedPerson(), 2027);
 
   it("keeps the transits active in the year, including those exact only the next year, strongest first", () => {
     expect(f.transits.length).toBeGreaterThan(0);
-    f.transits.forEach((s) => expect(s.cycle.start.getUTCFullYear() <= 2027 && s.cycle.end.getUTCFullYear() >= 2027).toBe(true));
+    const year = planYear(2027, RECIFE.tz);
+    f.transits.forEach((s) => expect(s.cycle.start < year.end && s.cycle.end >= year.start).toBe(true));
     expect(f.transits.some((s) => s.cycle.exact.every((d) => d.getUTCFullYear() === 2028))).toBe(true);
     f.transits.slice(1).forEach((s, i) => expect(s.score).toBeLessThanOrEqual(f.transits[i].score));
     expect(f.transits[0].intensity).toBe(5);
   });
 
-  it("finds fast contacts on the person's own dates, and skips the points the birth time leaves uncertain", () => {
-    // The search runs a day past the UTC year on each side, so no civil date of the year loses its contacts
-    expect(f.contacts[0].date.getTime()).toBeLessThan(Date.UTC(2027, 0, 1));
-    expect(f.contacts.at(-1)!.date.getTime()).toBeGreaterThanOrEqual(Date.UTC(2028, 0, 1));
+  it("finds fast contacts to personal points, and skips the points the birth time leaves uncertain", () => {
     expect(f.contacts.some((c) => c.natal === "asc")).toBe(true);
-    expect(yearForecast(person({ timePrecision: "approximate" }), 2027).contacts.some((c) => c.natal === "asc" || c.natal === "mc")).toBe(false);
-    expect(yearForecast(person({ timePrecision: "unknown", birthTime: "" }), 2027).contacts.some((c) => c.natal === "moon")).toBe(false);
+    expect(yearForecast(storedPerson({ timePrecision: "approximate" }), 2027).contacts.some((c) => c.natal === "asc" || c.natal === "mc")).toBe(false);
+    expect(yearForecast(storedPerson({ timePrecision: "unknown", birthTime: "" }), 2027).contacts.some((c) => c.natal === "moon")).toBe(false);
   });
 
   it("casts the year's background techniques when the birth time is known", () => {
@@ -75,14 +60,14 @@ describe("year forecast", () => {
   });
 
   it("leaves out the profection and the solar return without a birth time", () => {
-    const unknown = yearForecast(person({ timePrecision: "unknown", birthTime: "" }), 2027);
+    const unknown = yearForecast(storedPerson({ timePrecision: "unknown", birthTime: "" }), 2027);
     expect(unknown.periods).toEqual([]);
     expect(unknown.transits.some((s) => s.cycle.natal === "asc")).toBe(false);
   });
 });
 
 describe("plan view", () => {
-  const view = planView(yearForecast(person(), 2027), "America/Recife", getDictionary("pt-BR"));
+  const view = planView(yearForecast(storedPerson(), 2027), RECIFE.tz, getDictionary("pt-BR"));
 
   it("puts every exact transit of the year on its day in the calendar", () => {
     const byDate = new Map(view.calendar.days.map((d) => [d.date, d]));
@@ -113,14 +98,16 @@ describe("plan view", () => {
 });
 
 describe("plan view with stored readings", () => {
-  const f = yearForecast(person(), 2027);
+  const f = yearForecast(storedPerson(), 2027);
   const transit = { summary: "Resumo.", positives: ["Bom."], negatives: ["Ruim."], attention: ["Atenção."], opportunities: ["Chance."] };
   const period = { theme: "Tema", body: "Corpo.", focus: ["Focar."], avoid: ["Evitar."] };
-  const view = planView(f, "America/Recife", getDictionary("pt-BR"), {
+  const view = planView(f, RECIFE.tz, getDictionary("pt-BR"), {
     transit: (id) => (id === f.transits[0].cycle.id ? transit : null),
     year: () => period,
     month: (m) =>
-      m === 8
+      m === 2
+        ? period
+        : m === 8
         ? {
             ...period,
             days: [
@@ -138,9 +125,21 @@ describe("plan view with stored readings", () => {
     expect(view.keyTransits[0]).toMatchObject(transit);
     expect(view.keyTransits[1].summary).toBe("");
     expect(view.summary).toMatchObject({ theme: "Tema", body: "Corpo.", focus: ["Focar."] });
-    expect(Object.keys(view.calendar.monthSummaries!)).toEqual(["8"]);
+    expect(Object.keys(view.calendar.monthSummaries!)).toEqual(["2", "8"]);
     expect(view.calendar.monthSummaries![8].title).toBe("Agosto 2027");
     expect(view.periods.map((p) => p.theme)).toEqual(["Ano de casa 11, regido por Vênus", "Recolhimento"]);
+  });
+
+  it("picks a month's key dates by weight, eclipses first, then lists them by date", () => {
+    // February has five exact transits and two eclipses: the eclipses and the two strongest transits stay
+    const feb = view.calendar.monthSummaries![2].keyDates;
+    expect(feb.map((k) => [k.date, k.nature])).toEqual([
+      ["2027-02-06", "eclipse"],
+      ["2027-02-20", "eclipse"],
+      ["2027-02-20", expect.not.stringMatching("eclipse")],
+      ["2027-02-20", expect.not.stringMatching("eclipse")],
+    ]);
+    expect(view.calendar.monthSummaries![8].keyDates.filter((k) => k.nature === "eclipse").map((k) => k.date)).toEqual(["2027-08-02", "2027-08-17"]);
   });
 
   it("puts each dated piece of advice on its day, and only days inside its period", () => {

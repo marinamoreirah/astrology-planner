@@ -9,16 +9,20 @@ import { progressedAspects, profectionsIn, solarReturn, type ProgressedAspect, t
 import { SIGN_RULER, signOf, type PlanetId } from "@/lib/astro/symbols";
 import type { NatalChartView } from "@/lib/astro/types";
 import { linkCycles, type CycleLink } from "./cycles";
+import { planYear } from "./dates";
 import { intensity, scoreLunation, scoreTransit, type ScoreContext } from "./scoring";
 
 /*
  * Everything the year holds for one person, as facts: scored transit cycles with their links, the Moons
  * and eclipses, the sky's stations and ingresses, and the background techniques. No text: the plan page
- * turns these facts into words, and the LLM layer will write the readings (milestone 3).
+ * turns these facts into words, and the LLM layer writes the readings. The year is the person's own: from
+ * 1 January to 31 December in their time zone.
  */
 
 /** Cycles are searched two years either side, so every pass and link of a transit active in the year is found. */
 const MARGIN_YEARS = 2;
+/** Searches confined to the year run a day past it on each side, so no event at its very edge falls between two steps. */
+const EDGE_MARGIN = 86_400_000;
 
 export type YearPeriod = { from: Date; until?: Date; profection: Profection; solarReturn: SolarReturn | null };
 
@@ -46,8 +50,6 @@ export type YearForecast = {
   moonDays: { date: string; longitude: number }[];
 };
 
-const inYear = (d: Date, year: number) => d.getUTCFullYear() === year;
-
 /** The part of the year in force on `date`: the one whose birthday last passed (the first, for earlier dates). */
 export const periodAt = (f: Pick<YearForecast, "periods">, date: Date): YearPeriod | undefined =>
   f.periods.findLast((p) => p.from <= date) ?? f.periods[0];
@@ -58,30 +60,31 @@ export const involvesLord = (f: Pick<YearForecast, "periods">, c: Contact) => {
   return c.transiting === lord || c.natal === lord;
 };
 
+/** The year split at the birthday (see YearForecast.periods), from `start` to `end`; `asc` is the natal Ascendant. */
+function yearPeriods(person: Person, chart: NatalChartView, birth: Date, asc: number | undefined, { start, end }: { start: Date; end: Date }): YearPeriod[] {
+  if (person.timePrecision === "unknown" || asc === undefined) return [];
+  const sun = chart.points.find((p) => p.id === "sun")!.longitude;
+  return profectionsIn(birth, asc, start, end).map((p) => ({
+    from: p.from,
+    until: p.until,
+    profection: p,
+    // The return in force is the one cast on the birthday that opens the period
+    solarReturn: solarReturn(sun, p.from.getUTCFullYear(), person.city.lat, person.city.lon, person.houseSystem),
+  }));
+}
+
 export function yearForecast(person: Person, year: number): YearForecast {
   const chart = natalChart(person);
   const birth = birthInstant(person.birthDate, person.birthTime, person.timePrecision, person.city.tz);
-  const known = person.timePrecision !== "unknown";
   const asc = chart.points.find((p) => p.id === "asc")?.longitude;
-  const sun = chart.points.find((p) => p.id === "sun")!.longitude;
-  const midYear = new Date(Date.UTC(year, 6, 1));
+  const plan = planYear(year, person.city.tz);
+  const periods = yearPeriods(person, chart, birth, asc, plan);
+  const progressed = progressedAspects(birth, chart.points, new Date(Date.UTC(year, 6, 1)));
 
-  const periods: YearPeriod[] =
-    known && asc !== undefined
-      ? profectionsIn(birth, asc, year).map((p) => ({
-          from: p.from,
-          until: p.until,
-          profection: p,
-          // The return in force is the one cast on the birthday that opens the period
-          solarReturn: solarReturn(sun, p.from.getUTCFullYear(), person.city.lat, person.city.lon, person.houseSystem),
-        }))
-      : [];
-  const progressed = progressedAspects(birth, chart.points, midYear);
-
-  const yearStart = new Date(Date.UTC(year, 0, 1));
-  const yearEnd = new Date(Date.UTC(year + 1, 0, 1));
   const from = new Date(Date.UTC(year - MARGIN_YEARS, 0, 1));
   const to = new Date(Date.UTC(year + MARGIN_YEARS + 1, 0, 1));
+  const nearFrom = new Date(plan.start.getTime() - EDGE_MARGIN);
+  const nearTo = new Date(plan.end.getTime() + EDGE_MARGIN);
   const allStations = stations(from, to);
   const allLunations = lunations(from, to);
 
@@ -98,13 +101,11 @@ export function yearForecast(person: Person, year: number): YearForecast {
   };
 
   // A transit belongs to the year while it is within orb, including one building toward an exact pass the next year
-  const cycles = transits(chart.points, from, to).filter(
-    (c) => c.exact.length > 0 && c.start.getUTCFullYear() <= year && c.end.getUTCFullYear() >= year,
-  );
+  const cycles = transits(chart.points, from, to).filter((c) => c.exact.length > 0 && c.start < plan.end && c.end >= plan.start);
   const links = linkCycles(cycles, allLunations, chart.points, birth);
   const scored = cycles.map((cycle) => ({ cycle, score: scoreTransit(cycle, ctx), links: links.get(cycle.id) ?? [] }));
 
-  const yearLunations = allLunations.filter((l) => inYear(l.date, year)).map((l) => ({ l, hit: scoreLunation(l, ctx) }));
+  const yearLunations = allLunations.filter((l) => plan.has(l.date)).map((l) => ({ l, hit: scoreLunation(l, ctx) }));
   const max = Math.max(...scored.map((s) => s.score), ...yearLunations.map((y) => y.hit?.score ?? 0));
 
   return {
@@ -114,15 +115,14 @@ export function yearForecast(person: Person, year: number): YearForecast {
     progressed,
     transits: scored.map((s) => ({ ...s, intensity: intensity(s.score, max) })).sort((a, b) => b.score - a.score),
     lunations: yearLunations.map(({ l, hit }) => (hit ? { ...l, touches: hit.natal, intensity: intensity(hit.score, max) } : l)),
-    stations: allStations.filter((s) => inYear(s.date, year)),
-    ingresses: ingresses(yearStart, yearEnd),
-    // A day of margin around the UTC year, so each civil date of the year in the person's time zone is covered
+    stations: allStations.filter((s) => plan.has(s.date)),
+    ingresses: ingresses(nearFrom, nearTo).filter((i) => plan.has(i.date)),
     contacts: contacts(
       chart.points.filter((p) => !uncertain.includes(p.id)),
-      new Date(Date.UTC(year - 1, 11, 31)),
-      new Date(Date.UTC(year + 1, 0, 2)),
+      nearFrom,
+      nearTo,
       periods.map((p) => p.profection.lord),
-    ),
+    ).filter((c) => plan.has(c.date)),
     moonDays: moonByDay(year, person.city.tz),
   };
 }

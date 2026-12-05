@@ -63,13 +63,13 @@ src/
   lib/people/            Person types, validation, repository and server actions
   lib/places/            Offline city search over src/data/cities.json
   lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
-  lib/brain/             LLM layer: provider config, prompts (docs/prompts), schemas, facts payload, interpret calls, generate.ts (cache + voice rewrite)
+  lib/brain/             LLM layer: provider config, prompts (docs/prompts), schemas, facts payload (facts/), interpret calls, generate.ts (cache + voice rewrite)
   lib/readings/          The reading kinds registry (kinds.ts: requests, references, schemas, batches), stored readings (repository.ts) and the usage log (usage.ts)
   lib/settings/          Choices made in the app: language, provider and model, prices, delete everything, and their page data (data.ts). Never the API key
   lib/backup/            Backup file format, export and import
   lib/glossary/          Glossary terms: ids, categories and glyphs (terms.ts), words per locale (terms.<locale>.ts), term finder (highlight.ts)
   lib/voice/             Banned writing patterns, shared by `npm run voice` and the generated readings
-  lib/forecast/          Scoring, cycle links, the year forecast (year.ts) and its page view (plan-view.ts); weights in docs/research/transit-scoring.md
+  lib/forecast/          Scoring, cycle links, the year forecast (year.ts), its calendar in the person's time zone (dates.ts) and its page view (plan-view/); weights in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
   lib/routes.ts          URLs of a person's areas, and the calendar's zoom and day in the query string

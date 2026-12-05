@@ -23,7 +23,7 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - ✅ Lunations and eclipses (checked against NASA tables, e.g. the total solar eclipse of 2027-08-02) (`lib/astro/lunations.ts`).
 - ✅ Secondary progressions, solar return, annual profection (`lib/astro/techniques.ts`).
 - ✅ Scoring and cycle linking (2024–2028 window), grounded in [research/transit-scoring.md](research/transit-scoring.md) (`lib/forecast/scoring.ts`, `cycles.ts`).
-- ✅ Year view and calendar fed by real data, before any LLM text (`lib/forecast/year.ts`, `plan-view.ts`). Cards show the facts; the written readings and the month and week summaries arrive with milestone 3.
+- ✅ Year view and calendar fed by real data, before any LLM text (`lib/forecast/year.ts`, `plan-view/`). Cards show the facts; the written readings and the month and week summaries arrive with milestone 3.
 
 ## Milestone 3: interpretation ✅
 - ✅ Provider interface for Anthropic and OpenAI on the Vercel AI SDK; model configurable in `.env.local` ([ADR 0006](decisions/0006-vercel-ai-sdk.md)).
