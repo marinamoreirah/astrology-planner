@@ -30,7 +30,7 @@ const ECLIPSE_KIND_PT: Record<string, string> = { total: "total", annular: "anul
 
 export const ptBR: Dictionary = {
   app: {
-    name: "Astrology Planner",
+    name: "Astro Plan",
     tagline: "O seu ano no céu, dia a dia.",
     nav: { people: "Pessoas", glossary: "Glossário", settings: "Configurações" },
     menu: "Menu",
@@ -222,7 +222,7 @@ export const ptBR: Dictionary = {
       importing: "Importando",
       imported: (people, readings) =>
         `${people === 1 ? "1 pessoa importada" : `${people} pessoas importadas`} e ${readings === 1 ? "1 leitura" : `${readings} leituras`}.`,
-      importFailed: "Este arquivo não é um backup do Astrology Planner, então nada foi importado.",
+      importFailed: "Este arquivo não é um backup do Astro Plan, então nada foi importado.",
       erase: "Apagar tudo",
       eraseBody:
         "Isto apaga deste computador todas as pessoas, planejamentos e leituras escritas, junto com o idioma, o provedor, as chaves de API e os preços. O app abre como no primeiro uso. Não dá para desfazer, então exporte um backup antes se quiser recuperar as suas pessoas depois.",

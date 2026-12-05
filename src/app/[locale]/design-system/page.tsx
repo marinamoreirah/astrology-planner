@@ -62,7 +62,7 @@ function eyebrowFor(c: DesignSystemContent, id: SectionId) {
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/design-system">): Promise<Metadata> {
   const { locale } = await params;
-  return { title: `${CONTENT[isLocale(locale) ? locale : "en"].title} · Astrology Planner` };
+  return { title: `${CONTENT[isLocale(locale) ? locale : "en"].title} · Astro Plan` };
 }
 
 export default async function DesignSystemPage({ params }: PageProps<"/[locale]/design-system">) {

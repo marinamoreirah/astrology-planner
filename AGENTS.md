@@ -3,7 +3,7 @@
 Guide for coding agents (Claude Code, Cursor, Codex, Copilot, Gemini and others) working in this repository. Humans are welcome too. `CLAUDE.md` and `.cursor/rules` point here, so this is the single source of truth.
 
 ## What this project is
-**Astrology Planner** is an open-source, local-first web app that works like an experienced astrologer:
+**Astro Plan** is an open-source, local-first web app that works like an experienced astrologer:
 1. Calculates a natal chart.
 2. Finds the most important transits of a target year (2027 by default) for that chart.
 3. Shows a calendar that zooms from year to month to week to day, with the transit, its positive and negative impacts, what to watch out for, opportunities, the Moon phases and links to earlier moments of the same cycle.

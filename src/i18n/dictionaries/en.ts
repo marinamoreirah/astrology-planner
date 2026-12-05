@@ -26,7 +26,7 @@ const ASPECT_VERB: Record<AspectId, string> = {
 
 export const en = {
   app: {
-    name: "Astrology Planner",
+    name: "Astro Plan",
     tagline: "Your year in the sky, day by day.",
     nav: { people: "People", glossary: "Glossary", settings: "Settings" },
     menu: "Menu",
@@ -220,7 +220,7 @@ export const en = {
       importing: "Importing",
       imported: (people: number, readings: number) =>
         `Imported ${people} ${people === 1 ? "person" : "people"} and ${readings} ${readings === 1 ? "reading" : "readings"}.`,
-      importFailed: "This file is not an Astrology Planner backup, so nothing was imported.",
+      importFailed: "This file is not an Astro Plan backup, so nothing was imported.",
       erase: "Delete everything",
       eraseBody:
         "This deletes every person, plan and written reading from this computer, along with the language, the provider, the API keys and the prices. The app opens as on its first run. It cannot be undone, so export a backup first if you may want your people back.",
