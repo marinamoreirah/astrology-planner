@@ -20,11 +20,10 @@ const input: PersonInput = {
 describe("people repository", () => {
   it("creates a person with a first plan, then lists, updates and deletes them", () => {
     const db = openDb(":memory:");
-    const id = createPerson(db, input, { year: 2027, readingLocale: "pt-BR" });
+    const id = createPerson(db, input, 2027);
 
     expect(findPerson(db, id)).toEqual({ id, ...input, planYears: [2027] });
     expect(listPeople(db).map((p) => p.name)).toEqual(["Sam"]);
-    expect(db.prepare("SELECT reading_locale FROM plans WHERE person_id = ?").get(id)).toEqual({ reading_locale: "pt-BR" });
 
     expect(updatePerson(db, id, { ...input, name: "Samuel", timePrecision: "unknown", birthTime: "" })).toBe(true);
     expect(findPerson(db, id)).toMatchObject({ name: "Samuel", timePrecision: "unknown", birthTime: "" });

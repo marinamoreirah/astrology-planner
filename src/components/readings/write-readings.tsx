@@ -33,7 +33,7 @@ export function WriteReadings({
   /** What keeps readings from being written, shown instead of the button; null when they can be written. */
   problem: ProviderProblem | null;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [done, setDone] = useState<number | null>(null);
   const [failed, setFailed] = useState(0);
@@ -51,7 +51,7 @@ export function WriteReadings({
     let errors = 0;
     const worker = async () => {
       for (let job = queue.shift(); job; job = queue.shift()) {
-        if (!(await writeReading({ personId, year }, job))) errors++;
+        if (!(await writeReading({ personId, year, locale }, job))) errors++;
         setDone((d) => (d ?? 0) + 1);
       }
     };

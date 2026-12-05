@@ -1,7 +1,7 @@
 import "server-only";
 import { DateTime } from "luxon";
 import type { LanguageModel } from "ai";
-import { isLocale, type Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { db as defaultDb, type Db } from "@/lib/db";
 import { ENGINE_VERSION } from "@/lib/astro/natal";
@@ -10,7 +10,7 @@ import { cachedForecast } from "@/lib/forecast/cache";
 import { KEY_TRANSITS } from "@/lib/plans";
 import type { Person } from "@/lib/people/types";
 import { findPerson } from "@/lib/people/repository";
-import { findReading, periodRef, planLocale, saveReading, type ReadingKey } from "@/lib/readings/repository";
+import { findReading, periodRef, saveReading, type ReadingKey } from "@/lib/readings/repository";
 import { voiceIssues } from "@/lib/voice/rules.mjs";
 import { factsBuilder } from "./facts";
 import { interpretDay, interpretMonth, interpretPeriodTheme, interpretTransit, interpretWeek, interpretYear, type Context } from "./interpret";
@@ -20,7 +20,7 @@ import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReading
 
 /*
  * Readings on demand. Each one is written once, checked against the voice rules (with one rewrite when it
- * breaks them), stored, and served from the database from then on. Its language is the plan's (ADR 0005).
+ * breaks them), stored, and served from the database from then on. Its language is the one on screen when it is asked for (ADR 0005).
  */
 
 export type ReadingResult<T> = { ok: true; reading: T; cached: boolean } | { ok: false; problem: ProviderProblem | "notFound" };
@@ -52,17 +52,18 @@ const voiceFeedback = (texts: string[]) =>
 /** Every kind of text the LLM writes. */
 type Text = TransitReadingText | PeriodSummaryText | PeriodThemeText | DaySummaryText;
 
+/** The plan a reading belongs to, and the language it is written in: the one on screen when it is asked for. */
+export type Plan = { personId: string; year: number; locale: Locale };
+
 async function reading<T extends Text>(
-  personId: string,
-  year: number,
+  { personId, year, locale }: Plan,
   kind: ReadingKey["kind"],
   options: Options,
   write: (args: { person: Person; forecast: YearForecast; locale: Locale }) => { ref: string; run: (ctx: Context) => Promise<T> } | null,
 ): Promise<ReadingResult<T>> {
   const db = options.db ?? defaultDb();
   const person = findPerson(db, personId);
-  const locale = planLocale(db, personId, year);
-  if (!person || !locale || !isLocale(locale)) return { ok: false, problem: "notFound" };
+  if (!person?.planYears.includes(year)) return { ok: false, problem: "notFound" };
 
   const job = write({ person, forecast: cachedForecast(person, year), locale });
   if (!job) return { ok: false, problem: "notFound" };
@@ -94,8 +95,8 @@ async function reading<T extends Text>(
   return { ok: true, reading: result, cached: false };
 }
 
-export function transitReading(personId: string, year: number, cycleId: string, options: Options = {}) {
-  return reading<TransitReadingText>(personId, year, "transit", options, ({ person, forecast, locale }) => {
+export function transitReading(plan: Plan, cycleId: string, options: Options = {}) {
+  return reading<TransitReadingText>(plan, "transit", options, ({ person, forecast, locale }) => {
     const scored = forecast.transits.find((s) => s.cycle.id === cycleId);
     if (!scored) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).transit(scored);
@@ -103,25 +104,25 @@ export function transitReading(personId: string, year: number, cycleId: string, 
   });
 }
 
-export function yearSummary(personId: string, year: number, options: Options = {}) {
-  return reading<PeriodSummaryText>(personId, year, "year", options, ({ person, forecast, locale }) => {
+export function yearSummary(plan: Plan, options: Options = {}) {
+  return reading<PeriodSummaryText>(plan, "year", options, ({ person, forecast, locale }) => {
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).year(forecast.transits.slice(0, KEY_TRANSITS));
-    return { ref: String(year), run: (ctx) => interpretYear(facts, ctx) };
+    return { ref: String(plan.year), run: (ctx) => interpretYear(facts, ctx) };
   });
 }
 
-export function monthSummary(personId: string, year: number, month: number, options: Options = {}) {
-  return reading<PeriodSummaryText>(personId, year, "month", options, ({ person, forecast, locale }) => {
+export function monthSummary(plan: Plan, month: number, options: Options = {}) {
+  return reading<PeriodSummaryText>(plan, "month", options, ({ person, forecast, locale }) => {
     if (month < 1 || month > 12) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).month(month);
     return { ref: facts.month, run: (ctx) => interpretMonth(facts, ctx) };
   });
 }
 
-export function periodTheme(personId: string, year: number, index: number, options: Options = {}) {
-  return reading<PeriodThemeText>(personId, year, "year", options, ({ person, forecast, locale }) => {
+export function periodTheme(plan: Plan, index: number, options: Options = {}) {
+  return reading<PeriodThemeText>(plan, "year", options, ({ person, forecast, locale }) => {
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).period(index);
-    return facts && { ref: periodRef(year, index), run: (ctx) => interpretPeriodTheme(facts, ctx) };
+    return facts && { ref: periodRef(plan.year, index), run: (ctx) => interpretPeriodTheme(facts, ctx) };
   });
 }
 
@@ -132,19 +133,19 @@ function calendarDate(iso: string) {
 }
 
 /** The week starting on Sunday `start` (yyyy-mm-dd), like the calendar, when any of its days falls in the plan's year. */
-export function weekSummary(personId: string, year: number, start: string, options: Options = {}) {
-  return reading<PeriodSummaryText>(personId, year, "week", options, ({ person, forecast, locale }) => {
+export function weekSummary(plan: Plan, start: string, options: Options = {}) {
+  return reading<PeriodSummaryText>(plan, "week", options, ({ person, forecast, locale }) => {
     if (calendarDate(start)?.weekday !== 7) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).week(start);
-    if (!facts.from.startsWith(String(year)) && !facts.until.startsWith(String(year))) return null;
+    if (!facts.from.startsWith(String(plan.year)) && !facts.until.startsWith(String(plan.year))) return null;
     return { ref: start, run: (ctx) => interpretWeek(facts, ctx) };
   });
 }
 
 /** One day of the plan's year (yyyy-mm-dd), in one or two sentences. */
-export function daySummary(personId: string, year: number, date: string, options: Options = {}) {
-  return reading<DaySummaryText>(personId, year, "day", options, ({ person, forecast, locale }) => {
-    if (calendarDate(date)?.year !== year) return null;
+export function daySummary(plan: Plan, date: string, options: Options = {}) {
+  return reading<DaySummaryText>(plan, "day", options, ({ person, forecast, locale }) => {
+    if (calendarDate(date)?.year !== plan.year) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).day(date);
     return { ref: date, run: (ctx) => interpretDay(facts, ctx) };
   });

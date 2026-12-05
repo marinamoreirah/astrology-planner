@@ -20,7 +20,7 @@ Follow these steps in order when a person asks you to install, configure or run 
 2. **Install:** `npm install`.
 3. **Configure:** ask which interface language they want (`en` or `pt-BR`) and which LLM provider (`anthropic` or `openai`). Then:
    - **Never ask the person to paste an API key into the chat**, and never put a key in a command you run. Keys in chat logs or shell history are a leak.
-   - Preferred: ask them to run `npm run setup` in their own terminal; it asks for the key with hidden input.
+   - Preferred: start the app and let them pick the language, provider, model and key on its first screen (the key field is a password field, written only to `.env.local`). Or ask them to run `npm run setup` in their own terminal; it asks for the key with hidden input.
    - If they cannot use a terminal: run `npm run setup -- --locale <locale> --provider <provider> --yes` yourself, then ask them to open `.env.local` in their editor and paste the key after `ANTHROPIC_API_KEY=` or `OPENAI_API_KEY=`.
    - Where to get a key: Anthropic at console.anthropic.com, OpenAI at platform.openai.com. Mention that usage is billed by the provider.
 4. **Verify:** `npm run doctor`. Fix anything marked ✗ before going on. A missing key is only a warning until milestone 3.

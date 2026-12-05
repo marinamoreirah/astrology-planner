@@ -13,7 +13,7 @@ Every screen lives under `src/app/[locale]/`. App screens share the `(app)` rout
 | `/people/[id]/[year]` | Year area | The year's title between arrows to the neighbouring planned years, the theme of the year with its key dates, and the key transits as a timeline or a list. Every date opens its day in the calendar |
 | `/people/[id]/[year]/calendar` | Calendar area | The year down to one day. `?view=year\|month\|week\|day&day=yyyy-mm-dd` holds the zoom and the chosen day, so the back button and shared links work. The bar shows the period between arrows (and the keyboard's side arrows), Today when today falls in the year, and the zoom tabs. The year shows the long transits as a timeline or the twelve months; month and week show their summary portal first (offering to write it while missing), then the grid or the list; the day shows its portal and reading, then its week as a strip |
 | `/glossary` | Glossary | Every term the readings use, by category, with a search and a link per term (`#trine`). In readings, terms carry a highlighter stroke that opens a short definition; Settings turns it off |
-| `/settings` | Settings | Language, theme, the provider and model that write the readings (and whether each key is set, never the key), usage per day with total and average per reading, data export, import and delete everything |
+| `/settings` | Settings | Language, theme, the provider, model and API key that write the readings (the key field is write-only), usage per day with total and average per reading, data export, import and delete everything |
 | `/design-system` | Design system | The living component catalog (outside the app shell) |
 | anything else | Not found | A portal with a way back to People |
 
@@ -37,11 +37,12 @@ flowchart LR
 - **Empty:** the people list shows `EmptyState` when nobody has been added.
 - **Uncertain birth time:** the person page shows a `Notice` that explains what is less reliable.
 - **Phone width:** the header keeps the brand and the theme, and People, Glossary and Settings fold into a menu (☰). A person's areas move to a bar at the bottom. The language lives in Settings at every width.
-- **First run:** until a provider is picked in the app, People opens with a card asking for the provider and model; it goes away once saved. Settings has the same form.
-- **Missing API key:** the provider form says which variable to set in `.env.local`, and the plan page shows a warning `Notice` instead of the write button.
+- **First run:** `/` opens People, which first asks only for the language (saved in SQLite and in a `locale` cookie the proxy reads, so `/` opens in it from then on). Next, until a provider is picked, a card asks for the provider, model and API key. Settings has the same choices.
+- **One language:** every screen and every reading follows the app's language. Readings are stored per language, so switching shows the readings already written in that language and offers to write the rest.
+- **API key:** typed in a password field, written by the server into `.env.local` (mode 600) and into its own environment. It never comes back to the browser; the field only says whether a key is saved. Without one, the plan page shows a warning `Notice` instead of the write button.
 - **Writing a plan's readings:** the year, its parts, the key transits and the months always go first. A segmented choice adds the weeks, or the weeks and days, to the same batch; whatever is left out is written when opened.
 - **Usage:** each reading written adds a row (rewrites too). The cost is tokens times the prices per million tokens typed in Settings; without prices the view shows tokens.
-- **Delete everything:** a confirmation modal, then every person, plan, reading, setting and usage row is deleted and the file is vacuumed. `.env.local` is not touched.
+- **Delete everything:** a confirmation modal, then every person, plan, reading, setting and usage row is deleted, the file is vacuumed, the API keys in `.env.local` are cleared and the language cookie is removed. The app opens on the first run again.
 
 ## What changes in each slice
 - **Slice 1 (people and natal chart), done:** the form saves to SQLite, the people list and person page read from it, and the chart comes from the engine.

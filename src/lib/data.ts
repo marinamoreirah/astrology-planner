@@ -12,10 +12,10 @@ import { cachedForecast } from "@/lib/forecast/cache";
 import { planView, type StoredReadings } from "@/lib/forecast/plan-view";
 import { ENGINE_VERSION } from "@/lib/astro/natal";
 import { KEY_TRANSITS } from "@/lib/plans";
-import { periodRef, planLocale, planReadings } from "@/lib/readings/repository";
+import { periodRef, planReadings } from "@/lib/readings/repository";
 import { keysPresent, providerConfig } from "@/lib/brain/provider";
 import { defaultModel, isProviderId } from "@/lib/brain/models";
-import { llmChoice, prices } from "@/lib/settings/repository";
+import { appLocale, llmChoice, prices } from "@/lib/settings/repository";
 import { usageByDay } from "@/lib/readings/repository";
 import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
 
@@ -50,11 +50,10 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
   await connection();
   const database = db();
   const person = findPerson(database, personId);
-  const readingLocale = planLocale(database, personId, year);
-  if (!person?.planYears.includes(year) || !readingLocale) return null;
+  if (!person?.planYears.includes(year)) return null;
 
   const forecast = cachedForecast(person, year);
-  const find = planReadings(database, { personId, year, locale: readingLocale }, ENGINE_VERSION);
+  const find = planReadings(database, { personId, year, locale }, ENGINE_VERSION);
   const stored: StoredReadings = {
     transit: (id) => find<TransitReadingText>("transit", id),
     year: () => find<PeriodSummaryText>("year", String(year)),
@@ -97,6 +96,12 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
       problem: provider.ok ? null : provider.problem,
     },
   };
+}
+
+/** The language picked in the app, or null before the first run picks one. */
+export async function getAppLocale() {
+  await connection();
+  return appLocale(db());
 }
 
 /** The provider and model in use, which keys are set (never the keys), and the prices typed in Settings. */

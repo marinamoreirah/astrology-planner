@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/i18n/config";
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, LOCALES, type Locale } from "@/i18n/config";
 
-/** Picks a supported locale from Accept-Language, falling back to the configured default. */
+/** The language picked in the app, else a supported one from Accept-Language, else the configured default. */
 function preferredLocale(request: NextRequest): Locale {
+  const picked = request.cookies.get(LOCALE_COOKIE)?.value;
+  if (picked && isLocale(picked)) return picked;
   const header = request.headers.get("accept-language") ?? "";
   const tags = header.split(",").map((part) => part.split(";")[0].trim().toLowerCase());
   for (const tag of tags) {

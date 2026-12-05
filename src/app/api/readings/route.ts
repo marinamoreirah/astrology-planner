@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
 import { jsonBody } from "@/lib/http";
 import { daySummary, monthSummary, periodTheme, transitReading, weekSummary, yearSummary } from "@/lib/brain/generate";
 
@@ -8,8 +9,8 @@ import { daySummary, monthSummary, periodTheme, transitReading, weekSummary, yea
  * Generation runs only on the local server, which holds the key; the browser only ever sees the reading.
  */
 
-// Every request names the plan; `regenerate` writes a new reading even when one is stored
-const plan = { personId: z.string(), year: z.number().int(), regenerate: z.boolean().optional() };
+// Every request names the plan and the language on screen; `regenerate` writes a new reading even when one is stored
+const plan = { personId: z.string(), year: z.number().int(), locale: z.enum(LOCALES), regenerate: z.boolean().optional() };
 const request = z.discriminatedUnion("kind", [
   z.object({ ...plan, kind: z.literal("transit"), ref: z.string() }),
   z.object({ ...plan, kind: z.literal("year") }),
@@ -20,19 +21,20 @@ const request = z.discriminatedUnion("kind", [
 ]);
 
 function readingFor(r: z.infer<typeof request>, options: { regenerate?: boolean }) {
+  const plan = { personId: r.personId, year: r.year, locale: r.locale };
   switch (r.kind) {
     case "transit":
-      return transitReading(r.personId, r.year, r.ref, options);
+      return transitReading(plan, r.ref, options);
     case "year":
-      return yearSummary(r.personId, r.year, options);
+      return yearSummary(plan, options);
     case "period":
-      return periodTheme(r.personId, r.year, r.index, options);
+      return periodTheme(plan, r.index, options);
     case "month":
-      return monthSummary(r.personId, r.year, r.month, options);
+      return monthSummary(plan, r.month, options);
     case "week":
-      return weekSummary(r.personId, r.year, r.start, options);
+      return weekSummary(plan, r.start, options);
     case "day":
-      return daySummary(r.personId, r.year, r.date, options);
+      return daySummary(plan, r.date, options);
   }
 }
 

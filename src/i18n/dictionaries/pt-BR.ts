@@ -162,6 +162,10 @@ export const ptBR: Dictionary = {
     empty: (query) => `Nenhum termo corresponde a “${query}”.`,
   },
 
+  onboarding: {
+    chooseLanguage: "Escolha o seu idioma",
+  },
+
   settings: {
     title: "Configurações",
     appearance: "Aparência",
@@ -174,13 +178,16 @@ export const ptBR: Dictionary = {
     off: "Desligado",
     llm: {
       title: "Interpretações",
-      intro: "Escolha o provedor e o modelo que escrevem as leituras. A chave de API fica no arquivo .env.local deste computador e nunca aparece no app.",
+      intro: "Escolha o provedor, o modelo e a chave de API que escrevem as leituras. A chave fica no arquivo .env.local deste computador e nunca aparece no app.",
       provider: "Provedor",
       model: "Modelo",
       modelHint: "O identificador do modelo, como o seu provedor escreve.",
       modelInvalid: "Escreva o identificador do modelo com letras, números, pontos, hifens ou barras.",
-      keyFound: (name) => `${name} está definida no .env.local.`,
-      keyMissing: (name) => `${name} ainda não está definida. Rode npm run setup no seu terminal, ou adicione a chave ao .env.local, e reinicie o app.`,
+      apiKey: "Chave de API",
+      keySet: "Há uma chave salva neste computador. Digite uma nova para trocar.",
+      keyMissing: "Nenhuma chave salva ainda. Ela fica no arquivo .env.local deste computador e não aparece de novo.",
+      keyInvalid: "Cole a chave inteira, sem espaços.",
+      keyWhere: "Crie uma chave em console.anthropic.com ou platform.openai.com. O uso é cobrado pelo seu provedor.",
       ready: (model) => `As leituras são escritas com ${model}.`,
       save: "Salvar",
       saved: "Salvo.",
@@ -218,7 +225,7 @@ export const ptBR: Dictionary = {
       importFailed: "Este arquivo não é um backup do Astrology Planner, então nada foi importado.",
       erase: "Apagar tudo",
       eraseBody:
-        "Isto apaga deste computador todas as pessoas, planejamentos e leituras escritas, junto com as escolhas feitas nas Configurações. Não dá para desfazer. Exporte um backup antes se quiser recuperar algo depois. A chave de API no .env.local continua onde está.",
+        "Isto apaga deste computador todas as pessoas, planejamentos e leituras escritas, junto com o idioma, o provedor, as chaves de API e os preços. O app abre como no primeiro uso. Não dá para desfazer, então exporte um backup antes se quiser recuperar as suas pessoas depois.",
       eraseConfirm: "Apagar tudo permanentemente",
     },
   },

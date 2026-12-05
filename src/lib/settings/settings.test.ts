@@ -1,9 +1,13 @@
+import { mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/db";
 import { providerConfig } from "@/lib/brain/provider";
 import { createPerson } from "@/lib/people/repository";
 import { saveReading, usageByDay } from "@/lib/readings/repository";
-import { deleteEverything, llmChoice, prices, saveLlmChoice, savePrices } from "./repository";
+import { setEnvVars } from "./env-file";
+import { appLocale, deleteEverything, llmChoice, prices, saveAppLocale, saveLlmChoice, savePrices } from "./repository";
 
 const person = {
   name: "Sam",
@@ -16,6 +20,27 @@ const person = {
 };
 
 describe("settings", () => {
+  it("keeps the app's language until everything is deleted", () => {
+    const db = openDb(":memory:");
+    expect(appLocale(db)).toBeNull();
+    saveAppLocale(db, "pt-BR");
+    expect(appLocale(db)).toBe("pt-BR");
+    deleteEverything(db);
+    expect(appLocale(db)).toBeNull();
+  });
+
+  it("writes keys into the env file, replacing or adding their line, readable only by its owner", () => {
+    const file = join(mkdtempSync(join(tmpdir(), "env-")), ".env.local");
+    writeFileSync(file, "LLM_PROVIDER=anthropic\nANTHROPIC_API_KEY=old\n");
+    setEnvVars({ ANTHROPIC_API_KEY: "sk-ant-new", OPENAI_API_KEY: "sk-o" }, file);
+    expect(readFileSync(file, "utf8")).toBe("LLM_PROVIDER=anthropic\nANTHROPIC_API_KEY=sk-ant-new\nOPENAI_API_KEY=sk-o\n");
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+    setEnvVars({ ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "" }, file);
+    expect(readFileSync(file, "utf8")).toBe("LLM_PROVIDER=anthropic\nANTHROPIC_API_KEY=\nOPENAI_API_KEY=\n");
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.OPENAI_API_KEY;
+  });
+
   it("keeps the provider and model picked in the app, which win over .env.local", () => {
     const db = openDb(":memory:");
     expect(llmChoice(db)).toEqual({});
@@ -41,7 +66,7 @@ describe("settings", () => {
 
   it("counts every reading written, rewrites included, and deletes everything", () => {
     const db = openDb(":memory:");
-    const personId = createPerson(db, person, { year: 2027, readingLocale: "en" });
+    const personId = createPerson(db, person, 2027);
     const key = { personId, year: 2027, locale: "en", kind: "year" as const, ref: "2027" };
     const meta = { engineVersion: 1, model: "m", usage: { inputTokens: 100, outputTokens: 10 } };
     saveReading(db, key, {}, meta);
