@@ -8,6 +8,7 @@ import { NATURE_STYLES } from "@/lib/nature-styles";
 import { stagger } from "@/lib/motion";
 import { QueryLink } from "@/components/app/query-link";
 import { EclipseMarker } from "../reading";
+import { TransitList } from "../transit-list";
 import { DayCell, transitsOn, type CalendarIndex, type CalendarTo } from "./shared";
 
 /** The days of a month, padded to whole weeks: null before the 1st and after the last day. */
@@ -17,6 +18,17 @@ function monthWeeks(year: number, month: number) {
   const cells = [...Array(first).fill(null), ...Array.from({ length }, (_, i) => isoOf(year, month, i + 1))];
   while (cells.length % 7) cells.push(null);
   return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7) as (string | null)[]);
+}
+
+/** The key transits active during a month, in smaller cards than the Year area's: each opens its reading. */
+export function MonthTransits({ ids, index, year }: { ids: string[]; index: CalendarIndex; year: number }) {
+  const { t } = useI18n();
+  return (
+    <section className="space-y-3">
+      <h2 className="eyebrow text-muted">{t.calendar.activeThisMonth}</h2>
+      <TransitList transits={ids.map((id) => index.byId[id])} year={year} dense />
+    </section>
+  );
 }
 
 /** A month as a grid of day cards. On wider screens an arrow beside each row opens that week. */

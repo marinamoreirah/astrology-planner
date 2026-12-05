@@ -92,6 +92,19 @@ describe("plan view", () => {
     expect(may2?.contacts?.some((c) => c.label === "Sol em oposição com a sua Vênus" && c.lord)).toBe(true);
   });
 
+  it("lists for each month the key transits within orb during it, strongest first", () => {
+    const { monthTransits } = view.calendar;
+    expect(Object.keys(monthTransits)).toHaveLength(12);
+    for (let m = 1; m <= 12; m++) {
+      const from = `2027-${String(m).padStart(2, "0")}-01`;
+      const until = `2027-${String(m).padStart(2, "0")}-31`;
+      const active = view.keyTransits.filter((r) => r.start <= until && r.end >= from).map((r) => r.id);
+      expect(monthTransits[m]).toEqual(active);
+    }
+    expect(monthTransits[8]).toContain("saturn-square-asc-2027-05-06");
+    expect(monthTransits[1]).not.toContain("saturn-square-asc-2027-05-06");
+  });
+
   it("marks the 2027 eclipses on the year timeline", () => {
     expect(view.calendar.eclipses.filter((e) => e.kind === "solar").map((e) => e.date)).toEqual(["2027-02-06", "2027-08-02"]);
   });

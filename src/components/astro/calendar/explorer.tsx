@@ -14,7 +14,7 @@ import { StepTitle } from "@/components/app/step-title";
 import { QueryLink, useNavigate } from "@/components/app/query-link";
 import { PeriodSummaryCard } from "../reading";
 import { DayDetail, WeekStrip } from "./day";
-import { MonthGrid, YearMonths } from "./month";
+import { MonthGrid, MonthTransits, YearMonths } from "./month";
 import { Legend, type CalendarIndex, type CalendarTo } from "./shared";
 import { WeekList, WeekSummary } from "./week";
 import { YearTimeline } from "./year-timeline";
@@ -112,6 +112,7 @@ export function CalendarExplorer({ data, base, today, otherYears = {} }: Props) 
           write={[{ kind: "month", month }]}
           rewrite={data.monthSummaries?.[month] && [{ kind: "month", month }]}
           calendarBase={base}
+          aside={data.monthTransits[month].length > 0 && <MonthTransits ids={data.monthTransits[month]} index={index} year={year} />}
         />
         <div className="space-y-3">
           <Legend />

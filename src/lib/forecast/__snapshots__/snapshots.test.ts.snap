@@ -8983,6 +8983,75 @@ exports[`engine output > plan view 1`] = `
     ],
     "month": 3,
     "monthSummaries": {},
+    "monthTransits": {
+      "1": [
+        "saturn-opposition-sun-2026-05-11",
+        "saturn-square-mars-2026-05-10",
+        "jupiter-sextile-mercury-2026-11-03",
+      ],
+      "10": [
+        "saturn-square-asc-2027-05-06",
+        "saturn-opposition-mercury-2027-06-06",
+        "saturn-square-moon-2027-07-14",
+        "uranus-trine-saturn-2027-09-07",
+      ],
+      "11": [
+        "saturn-square-asc-2027-05-06",
+        "saturn-opposition-mercury-2027-06-06",
+        "saturn-square-moon-2027-07-14",
+        "jupiter-sextile-asc-2027-11-06",
+        "uranus-trine-saturn-2027-09-07",
+      ],
+      "12": [
+        "saturn-square-asc-2027-05-06",
+        "saturn-opposition-mercury-2027-06-06",
+        "saturn-square-moon-2027-07-14",
+        "jupiter-trine-moon-2027-12-31",
+        "jupiter-sextile-asc-2027-11-06",
+        "uranus-trine-saturn-2027-09-07",
+      ],
+      "2": [
+        "saturn-opposition-sun-2026-05-11",
+        "saturn-square-mars-2026-05-10",
+        "jupiter-sextile-mercury-2026-11-03",
+      ],
+      "3": [
+        "saturn-opposition-sun-2026-05-11",
+        "saturn-square-mars-2026-05-10",
+        "jupiter-sextile-mercury-2026-11-03",
+      ],
+      "4": [
+        "jupiter-sextile-mercury-2026-11-03",
+      ],
+      "5": [
+        "saturn-square-asc-2027-05-06",
+        "jupiter-sextile-mercury-2026-11-03",
+      ],
+      "6": [
+        "saturn-square-asc-2027-05-06",
+        "saturn-opposition-mercury-2027-06-06",
+        "jupiter-sextile-mercury-2026-11-03",
+      ],
+      "7": [
+        "saturn-square-asc-2027-05-06",
+        "saturn-opposition-mercury-2027-06-06",
+        "saturn-square-moon-2027-07-14",
+        "jupiter-trine-mc-2027-07-18",
+        "jupiter-sextile-mercury-2026-11-03",
+      ],
+      "8": [
+        "saturn-square-asc-2027-05-06",
+        "saturn-opposition-mercury-2027-06-06",
+        "saturn-square-moon-2027-07-14",
+        "jupiter-trine-mc-2027-07-18",
+      ],
+      "9": [
+        "saturn-square-asc-2027-05-06",
+        "saturn-opposition-mercury-2027-06-06",
+        "saturn-square-moon-2027-07-14",
+        "uranus-trine-saturn-2027-09-07",
+      ],
+    },
     "transits": [
       {
         "aspect": "square",

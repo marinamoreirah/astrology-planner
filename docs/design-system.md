@@ -73,8 +73,8 @@ Reuse before you build. Before writing new markup, check whether one of these al
 - `src/components/astro`:
   - Glyphs: `PlanetGlyph`, `SignGlyph`, `AspectGlyph`, `TransitFormula`.
   - Moon: `MoonPhase`, `LunationChip`, `EclipseMarker`.
-  - Readings: `TransitCard`, `TransitCardCompact`, `TransitList` (compact cards that open the full reading and, with `calendarBase`, their day in the calendar), `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard` (year, month, week; without a summary its portal offers to write one; with `calendarBase` its key dates open their day). `KeyTransits` (the Year area's timeline or list).
-  - Calendar (`components/astro/calendar/`): `CalendarExplorer` reads the zoom and day from the URL and holds the bar; it is built from `YearTimeline` and `YearMonths` (year), `MonthGrid` (month), `WeekSummary` and `WeekList` (week), `DayDetail` and `WeekStrip` (day). They share `DayCell`, `Legend` and `DayText`, and a `CalendarTo` function that says where a zoom and day lead.
+  - Readings: `TransitCard`, `TransitCardCompact`, `TransitList` (compact cards that open the full reading and, with `calendarBase`, their day in the calendar; `dense` makes them smaller, for a narrow column), `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard` (year, month, week; without a summary its portal offers to write one; with `calendarBase` its key dates open their day; `aside` goes under the portal, beside the reading on wide screens). `KeyTransits` (the Year area's timeline or list).
+  - Calendar (`components/astro/calendar/`): `CalendarExplorer` reads the zoom and day from the URL and holds the bar; it is built from `YearTimeline` and `YearMonths` (year), `MonthGrid` and `MonthTransits` (month: the key transits active in it, as dense `TransitList` cards in the summary's `aside`), `WeekSummary` and `WeekList` (week), `DayDetail` and `WeekStrip` (day). They share `DayCell`, `Legend` and `DayText`, and a `CalendarTo` function that says where a zoom and day lead.
   - Chart: `ChartWheel`, `PositionsTable`.
 
 Shared helpers:

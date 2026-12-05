@@ -76,6 +76,7 @@ export function Portal({
 }
 
 const ARCH_SIZES = {
+  xs: "h-10 w-[34px] pt-1 text-[1.1rem]",
   sm: "h-[52px] w-11 pt-1.5 text-[1.45rem]",
   md: "h-[68px] w-14 pt-2 text-[1.9rem]",
 } as const;

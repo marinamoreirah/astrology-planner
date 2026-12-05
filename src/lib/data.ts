@@ -10,8 +10,9 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { cachedForecast } from "@/lib/forecast/cache";
 import { planView, type StoredReadings } from "@/lib/forecast/plan-view";
 import { ENGINE_VERSION } from "@/lib/astro/natal";
-import { missingJobs, refOf, type ReadingJob } from "@/lib/readings/kinds";
+import { missingJobs, refOf, type ReadingJob, type ReadingKind } from "@/lib/readings/kinds";
 import { planReadings } from "@/lib/readings/repository";
+import { transitRefs } from "@/lib/readings/transit-refs";
 import { providerConfig } from "@/lib/brain/provider";
 import { llmChoice } from "@/lib/settings/repository";
 import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
@@ -44,7 +45,9 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
   if (!person?.planYears.includes(year)) return null;
 
   const forecast = cachedForecast(person, year);
-  const find = planReadings(database, { personId, year, locale }, ENGINE_VERSION);
+  const { find: findRef, refs } = planReadings(database, { personId, year, locale }, ENGINE_VERSION);
+  const transitRef = transitRefs(forecast.transits.map((s) => s.cycle), refs("transit"));
+  const find = <T>(kind: ReadingKind, ref: string) => findRef<T>(kind, kind === "transit" ? transitRef(ref) : ref);
   const read = <T>(job: ReadingJob) => find<T>(job.kind, refOf(job, year));
   const stored: StoredReadings = {
     transit: (ref) => read<TransitReadingText>({ kind: "transit", ref }),
