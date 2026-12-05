@@ -7,7 +7,7 @@ export const designSystemEn = {
 
   hero: {
     eyebrow: "Design system",
-    title: ["Astrology", "Planner"],
+    title: ["Astro", "Plan"],
     tagline: ["Brand, components", "and usage patterns"],
   },
 
