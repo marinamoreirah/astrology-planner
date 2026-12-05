@@ -6,7 +6,7 @@ import type { AspectId, PlanetId } from "@/lib/astro/symbols";
  * words live in terms.<locale>.ts, which TypeScript keeps complete for every term.
  */
 
-export const GLOSSARY_CATEGORIES = ["chart", "aspects", "planets", "motion", "moon", "techniques"] as const;
+export const GLOSSARY_CATEGORIES = ["chart", "houses", "aspects", "planets", "motion", "moon", "techniques"] as const;
 export type GlossaryCategory = (typeof GLOSSARY_CATEGORIES)[number];
 
 type TermShape<K extends string> = {
@@ -23,7 +23,7 @@ export const TERMS = defineTerms({
   // The chart
   natalChart: { category: "chart", related: ["sign", "house", "ascendant"] },
   sign: { category: "chart", related: ["house", "ruler"] },
-  house: { category: "chart", related: ["sign", "angles", "houseSystem"] },
+  house: { category: "chart", related: ["house1", "house10", "angles", "houseSystem"] },
   angles: { category: "chart", related: ["ascendant", "descendant", "midheaven", "imumCoeli"] },
   ascendant: { category: "chart", glyph: { planet: "asc" }, related: ["descendant", "angles"] },
   descendant: { category: "chart", related: ["ascendant", "angles"] },
@@ -31,6 +31,20 @@ export const TERMS = defineTerms({
   imumCoeli: { category: "chart", related: ["midheaven", "angles"] },
   ruler: { category: "chart", related: ["sign", "lordOfTheYear"] },
   houseSystem: { category: "chart", related: ["house"] },
+
+  // The twelve houses
+  house1: { category: "houses", related: ["house", "ascendant"] },
+  house2: { category: "houses", related: ["house"] },
+  house3: { category: "houses", related: ["house"] },
+  house4: { category: "houses", related: ["house", "imumCoeli"] },
+  house5: { category: "houses", related: ["house"] },
+  house6: { category: "houses", related: ["house"] },
+  house7: { category: "houses", related: ["house", "descendant"] },
+  house8: { category: "houses", related: ["house"] },
+  house9: { category: "houses", related: ["house"] },
+  house10: { category: "houses", related: ["house", "midheaven"] },
+  house11: { category: "houses", related: ["house"] },
+  house12: { category: "houses", related: ["house"] },
 
   // Aspects
   aspect: { category: "aspects", related: ["orb", "conjunction", "square", "trine"] },

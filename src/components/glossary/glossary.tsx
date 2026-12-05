@@ -8,11 +8,12 @@ import { fold, GLOSSARY_CATEGORIES, TERMS, termsIn, type GlossaryCategory, type 
 import { ArchMedallion, OracleCard } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
 import { AspectGlyph, PlanetGlyph } from "@/components/astro/glyphs";
-import { Comet, Constellation, Crescent, Key, Starburst, Sun } from "@/components/ornaments/ornaments";
+import { Comet, Constellation, Crescent, Crystal, Key, Starburst, Sun } from "@/components/ornaments/ornaments";
 
 /** The ornament that stands for each category, in its header and on the terms that have no glyph of their own. */
 const CATEGORY_ORNAMENT: Record<GlossaryCategory, typeof Sun> = {
   chart: Constellation,
+  houses: Crystal,
   aspects: Starburst,
   planets: Sun,
   motion: Comet,

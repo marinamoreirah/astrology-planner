@@ -7,6 +7,7 @@ import type { GlossaryText } from "./terms";
 export const glossaryEn: GlossaryText = {
   categories: {
     chart: { title: "The chart", intro: "The pieces of the birth chart: where everything stood in the sky when you were born." },
+    houses: { title: "The houses", intro: "The 12 areas of life. A transit's house shows the part of life where it plays out." },
     aspects: { title: "Aspects", intro: "The angles between two points in the sky, which describe how their energies relate." },
     planets: { title: "Planets and points", intro: "The actors of the chart. Each planet stands for a part of life and a way of acting." },
     motion: { title: "Movement in the sky", intro: "How the planets keep moving after your birth and reach your chart." },
@@ -29,9 +30,9 @@ export const glossaryEn: GlossaryText = {
     },
     house: {
       name: "House",
-      forms: ["house 1", "house 2", "house 3", "house 4", "house 5", "house 6", "house 7", "house 8", "house 9", "house 10", "house 11", "house 12", "1st house", "2nd house", "3rd house", "4th house", "5th house", "6th house", "7th house", "8th house", "9th house", "10th house", "11th house", "12th house"],
+      forms: [],
       short: "One of the 12 areas of life in the chart, such as work, home or relationships.",
-      long: "The houses split the chart into 12 areas of life, counted from the Ascendant. House 4 speaks of home and family, house 7 of partnerships and house 10 of career. When a transit touches a point, that point's house shows the area of life where the theme appears.",
+      long: "The houses split the chart into 12 areas of life, counted from the Ascendant. The section The houses explains the area of each one. When a transit touches a point, that point's house shows the area of life where the theme appears.",
     },
     angles: {
       name: "Angles",
@@ -74,6 +75,78 @@ export const glossaryEn: GlossaryText = {
       forms: ["house system", "Placidus", "whole sign", "whole-sign"],
       short: "The method used to split the chart into its 12 houses.",
       long: "There are several ways to split the chart into houses. Placidus, the most common today, divides the sky by the time each part takes to rise over the horizon. Whole sign, an older method, makes each sign a full house, starting from the sign of the Ascendant.",
+    },
+    house1: {
+      name: "1st house",
+      forms: ["house 1", "1st house"],
+      short: "Identity, the body and how you start things.",
+      long: "It speaks of who you are in front of the world: appearance, vitality and the way you begin what you want. A transit here tends to stir the image you give and the direction you take.",
+    },
+    house2: {
+      name: "2nd house",
+      forms: ["house 2", "2nd house"],
+      short: "Money, possessions and what makes you feel secure.",
+      long: "It speaks of income, what you own and the talents that earn a living. It also shows what makes you feel steady. A transit here tends to stir your finances and your sense of worth.",
+    },
+    house3: {
+      name: "3rd house",
+      forms: ["house 3", "3rd house"],
+      short: "Communication, short studies, siblings and the neighborhood.",
+      long: "It speaks of how you think, talk and learn day to day. It includes siblings, neighbors, short trips and messages. A transit here tends to bring conversations, courses and travel around town.",
+    },
+    house4: {
+      name: "4th house",
+      forms: ["house 4", "4th house"],
+      short: "Home, family and roots.",
+      long: "It speaks of the place you live, your family of origin and your emotional base. It is the most private point of the chart. A transit here tends to stir moves, renovations and family ties.",
+    },
+    house5: {
+      name: "5th house",
+      forms: ["house 5", "5th house"],
+      short: "Creativity, pleasure, romance and children.",
+      long: "It speaks of what you do for joy: art, leisure, flirting and children. It also shows the courage to express yourself. A transit here tends to bring the wish to create, play and fall in love.",
+    },
+    house6: {
+      name: "6th house",
+      forms: ["house 6", "6th house"],
+      short: "Routine, daily work and health.",
+      long: "It speaks of habits, tasks and care for the body. It includes the workplace and the people who work with you. A transit here tends to ask for changes in your schedule, your food and your way of working.",
+    },
+    house7: {
+      name: "7th house",
+      forms: ["house 7", "7th house"],
+      short: "Partnerships, marriage and contracts.",
+      long: "It speaks of one-to-one relationships: spouses, business partners, clients and open rivals. A transit here tends to bring relationships to the front, with agreements or breakups.",
+    },
+    house8: {
+      name: "8th house",
+      forms: ["house 8", "8th house"],
+      short: "Crises, intimacy and shared money.",
+      long: "It speaks of what you share with others: inheritances, debts, investments and sexuality. It also shows losses and deep change. A transit here tends to close cycles and bring renewal.",
+    },
+    house9: {
+      name: "9th house",
+      forms: ["house 9", "9th house"],
+      short: "Long journeys, higher studies and beliefs.",
+      long: "It speaks of the search for meaning: university, philosophy, faith, publishing and other countries. A transit here tends to widen your horizon with travel, courses and new views of the world.",
+    },
+    house10: {
+      name: "10th house",
+      forms: ["house 10", "10th house"],
+      short: "Career, reputation and life goals.",
+      long: "It speaks of your place in the world: profession, status and how others see your work. A transit here tends to bring promotions, changes of direction and public pressure.",
+    },
+    house11: {
+      name: "11th house",
+      forms: ["house 11", "11th house"],
+      short: "Friends, groups and plans for the future.",
+      long: "It speaks of the networks you belong to: friendships, communities, causes and shared projects. It also shows long-term hopes. A transit here tends to bring new circles and joint plans.",
+    },
+    house12: {
+      name: "12th house",
+      forms: ["house 12", "12th house"],
+      short: "Solitude, rest and what stays behind the scenes.",
+      long: "It speaks of what happens out of sight: the unconscious, spirituality, hospitals and retreats. It also holds old fears. A transit here tends to ask for a pause, quiet and inner care.",
     },
 
     aspect: {

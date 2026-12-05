@@ -46,8 +46,8 @@ describe("finding terms in a reading", () => {
   });
 
   it("prefers the longest form and respects word edges", () => {
-    expect(terms("Vênus, regente do ano, toca a casa 10.")).toEqual(["lordOfTheYear:regente do ano", "house:casa 10"]);
-    expect(terms("A casa 1 e a casa 12.")).toEqual(["house:casa 1"]);
+    expect(terms("Vênus, regente do ano, toca a casa 10.")).toEqual(["lordOfTheYear:regente do ano", "house10:casa 10"]);
+    expect(terms("A casa 1 e a casa 12.")).toEqual(["house1:casa 1", "house12:casa 12"]);
     expect(terms("Um casamento em casa, com o seu Sol.")).toEqual([]);
   });
 
