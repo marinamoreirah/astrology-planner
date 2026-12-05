@@ -46,8 +46,9 @@ export type TransitCycle = {
 
 /**
  * Every transit cycle to the given natal points between `start` and `end`, in order of first contact.
- * A cycle that runs past either end is cut there, so search a window wider than the period shown
- * (the forecast uses 2024–2028 to show 2027) or passes outside it will be missing.
+ * A cycle that runs past either end is cut there, so search a window wider than the period shown (the
+ * forecast starts two years either side and widens it until every cycle of the year fits) or passes outside
+ * it will be missing.
  */
 export function transits(natal: { id: PlanetId; longitude: number }[], start: Date, end: Date): TransitCycle[] {
   const cycles = TRANSITING.flatMap((id) => {

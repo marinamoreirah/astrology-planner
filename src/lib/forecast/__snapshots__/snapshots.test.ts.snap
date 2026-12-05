@@ -11151,6 +11151,49 @@ exports[`engine output > plan view 1`] = `
         "transiting": "mars",
       },
       {
+        "aspect": "trine",
+        "attention": [],
+        "connections": [
+          {
+            "date": "2027-07-18",
+            "label": "Eclipse no mesmo eixo",
+            "status": "current",
+          },
+          {
+            "date": "2028-01-02",
+            "label": "Passagem 1 de 1",
+            "status": "future",
+          },
+          {
+            "date": "2028-07-22",
+            "label": "Eclipse no mesmo eixo",
+            "status": "future",
+          },
+          {
+            "date": "2029-01-14",
+            "label": "Eclipse no mesmo eixo",
+            "status": "future",
+          },
+        ],
+        "end": "2028-01-02",
+        "exact": [
+          "2028-01-02",
+        ],
+        "id": "mars-trine-jupiter-2028-01-01",
+        "intensity": 1,
+        "natal": "jupiter",
+        "natalHouse": 2,
+        "nature": "favorable",
+        "negatives": [],
+        "opportunities": [],
+        "positives": [],
+        "sign": "capricorn",
+        "start": "2027-12-31",
+        "summary": "",
+        "title": "Marte em trígono com o seu Júpiter",
+        "transiting": "mars",
+      },
+      {
         "aspect": "square",
         "attention": [],
         "connections": [

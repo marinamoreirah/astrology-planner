@@ -29,12 +29,12 @@ export function profection(birth: Date, ascendant: number, date: Date): Profecti
 }
 
 /**
- * The profections that cover a calendar year: the one running on January 1 and, from the birthday on, the
- * next one. A birthday on January 1 gives a single profection.
+ * The profections that cover a year, from `start` to `end` (excluded): the one running at its start and, from the
+ * birthday on, the next one. A birthday at the very start of the year gives a single profection.
  */
-export function profectionsIn(birth: Date, ascendant: number, year: number): (Profection & { until?: Date })[] {
-  const first = profection(birth, ascendant, new Date(Date.UTC(year, 0, 1)));
-  const last = profection(birth, ascendant, new Date(Date.UTC(year, 11, 31, 23, 59)));
+export function profectionsIn(birth: Date, ascendant: number, start: Date, end: Date): (Profection & { until?: Date })[] {
+  const first = profection(birth, ascendant, start);
+  const last = profection(birth, ascendant, new Date(end.getTime() - 1));
   return first.house === last.house && first.sign === last.sign ? [first] : [{ ...first, until: last.from }, last];
 }
 
@@ -44,10 +44,13 @@ export type SolarReturn = { date: Date; ascendant: number; angular: PlanetId[] }
 /** Planets within this many degrees of an angle of the return chart count as angular (emphasized for the year). */
 const ANGULAR_ORB = 8;
 
-/** The solar return falling in `year`, cast for the birth place. */
-export function solarReturn(natalSun: number, year: number, lat: number, lon: number, system: HouseSystem): SolarReturn | null {
-  const start = new Date(Date.UTC(year, 0, 1));
-  const date = crossings(track("sun", start, new Date(Date.UTC(year + 1, 0, 1))), natalSun)[0];
+/** The Sun comes back to its natal degree within a day of the birthday; a few days either side always find it. */
+const RETURN_SEARCH = 3 * DAY;
+
+/** The solar return nearest to `birthday`, cast for the birth place. */
+export function solarReturn(natalSun: number, birthday: Date, lat: number, lon: number, system: HouseSystem): SolarReturn | null {
+  const near = birthday.getTime();
+  const date = crossings(track("sun", new Date(near - RETURN_SEARCH), new Date(near + RETURN_SEARCH)), natalSun)[0];
   if (!date) return null;
   const h = houses(date, lat, lon, system);
   const angles = [h.asc, h.mc, h.asc + 180, h.mc + 180];

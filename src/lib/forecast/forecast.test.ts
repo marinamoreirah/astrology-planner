@@ -93,6 +93,12 @@ describe("scoring lunations", () => {
     expect(scoreLunation(moon(101, "solar-total"), natal)!.score).toBeGreaterThan(scoreLunation(moon(101), natal)!.score);
   });
 
+  it("scores an exact eclipse on a natal point like an exact Saturn conjunction, with the year's bonuses", () => {
+    expect(scoreLunation(moon(100, "solar-total"), natal)!.score).toBe(score({ transiting: "saturn", natal: "sun" }));
+    const year = { periods: [{ from: utc("2027-01-01"), lord: "sun" as const, angular: [] }] };
+    expect(scoreLunation(moon(100, "solar-total"), { ...natal, ...year })!.score).toBe(score({ transiting: "saturn", natal: "sun" }, year));
+  });
+
   it("ignores lunations that touch nothing", () => {
     expect(scoreLunation(moon(150), natal)).toBeNull();
   });
