@@ -1,11 +1,13 @@
 import type { GlossaryText } from "./terms";
 
 // The glossary in Brazilian Portuguese. Written natively, following docs/voice.md.
-// `forms` lists how each term appears in a reading; planets and signs have none, since they are not highlighted.
+// `forms` lists how each term appears in a reading, where it is highlighted. Only technical words belong there:
+// planets and everyday words ("casa" alone, "exato") have none, so a reading is never painted over.
 
 export const glossaryPtBR: GlossaryText = {
   categories: {
     chart: { title: "O mapa", intro: "As peças do mapa natal: onde cada coisa estava no céu quando você nasceu." },
+    houses: { title: "As casas", intro: "As 12 áreas da vida. A casa de um trânsito diz em que parte da vida ele acontece." },
     aspects: { title: "Aspectos", intro: "Os ângulos entre dois pontos do céu, que dizem como as energias de cada um conversam." },
     planets: { title: "Planetas e pontos", intro: "Quem age no mapa. Cada planeta representa uma parte da vida e um jeito de agir." },
     motion: { title: "Movimento no céu", intro: "Como os planetas se movem depois do seu nascimento e tocam o seu mapa." },
@@ -16,7 +18,7 @@ export const glossaryPtBR: GlossaryText = {
   terms: {
     natalChart: {
       name: "Mapa natal",
-      forms: ["mapa natal", "mapas natais", "natal", "natais"],
+      forms: ["mapa natal", "mapas natais"],
       short: "O retrato do céu no momento e no lugar exatos do seu nascimento.",
       long: "O mapa natal mostra onde o Sol, a Lua e os planetas estavam quando você nasceu, vistos da cidade onde você nasceu. Ele fica fixo a vida toda. Tudo o que acontece no céu depois, como os trânsitos, é lido em relação a ele.",
     },
@@ -28,9 +30,9 @@ export const glossaryPtBR: GlossaryText = {
     },
     house: {
       name: "Casa",
-      forms: ["casa 1", "casa 2", "casa 3", "casa 4", "casa 5", "casa 6", "casa 7", "casa 8", "casa 9", "casa 10", "casa 11", "casa 12", "casas"],
+      forms: [],
       short: "Uma das 12 áreas da vida no mapa, como trabalho, lar ou relacionamentos.",
-      long: "As casas dividem o mapa em 12 áreas da vida, contadas a partir do Ascendente. A casa 4 fala do lar e da família, a casa 7 das parcerias e a casa 10 da carreira. Quando um trânsito toca um ponto, a casa desse ponto diz em que área da vida o tema aparece.",
+      long: "As casas dividem o mapa em 12 áreas da vida, contadas a partir do Ascendente. A seção As casas explica a área de cada uma. Quando um trânsito toca um ponto, a casa desse ponto diz em que área da vida o tema aparece.",
     },
     angles: {
       name: "Ângulos",
@@ -64,7 +66,7 @@ export const glossaryPtBR: GlossaryText = {
     },
     ruler: {
       name: "Regente",
-      forms: ["regente", "regentes", "rege", "regido", "regida", "regência"],
+      forms: ["regente", "regentes", "regência"],
       short: "O planeta que governa um signo, e por isso também as casas que começam nesse signo.",
       long: "Cada signo tem um planeta regente: Marte rege Áries, Vênus rege Touro e Libra, e assim por diante. Quando uma casa começa em Libra, Vênus passa a falar pelos assuntos dessa casa. O regente do Ascendente tem um peso especial no mapa inteiro.",
     },
@@ -73,6 +75,78 @@ export const glossaryPtBR: GlossaryText = {
       forms: ["sistema de casas", "Placidus", "signo inteiro"],
       short: "O método usado para dividir o mapa nas 12 casas.",
       long: "Existem vários jeitos de dividir o mapa em casas. O Placidus, o mais usado hoje, divide o céu pelo tempo que cada parte leva para subir no horizonte. O signo inteiro, mais antigo, faz de cada signo uma casa completa, a partir do signo do Ascendente.",
+    },
+    house1: {
+      name: "Casa 1",
+      forms: ["casa 1"],
+      short: "A identidade, o corpo e o jeito de começar as coisas.",
+      long: "Fala de quem você é diante do mundo: aparência, vitalidade e a forma como você inicia o que quer. Um trânsito aqui costuma mexer com a imagem que você passa e com o rumo que você dá à própria vida.",
+    },
+    house2: {
+      name: "Casa 2",
+      forms: ["casa 2"],
+      short: "O dinheiro, os bens e o que dá segurança.",
+      long: "Fala da renda, do que você possui e dos talentos que viram sustento. Também mostra o que faz você se sentir firme. Um trânsito aqui costuma mexer com as finanças e com a sensação de valor próprio.",
+    },
+    house3: {
+      name: "Casa 3",
+      forms: ["casa 3"],
+      short: "A comunicação, os estudos curtos, os irmãos e o bairro.",
+      long: "Fala da forma como você pensa, fala e aprende no dia a dia. Inclui irmãos, vizinhos, trajetos curtos e mensagens. Um trânsito aqui costuma movimentar conversas, cursos e deslocamentos.",
+    },
+    house4: {
+      name: "Casa 4",
+      forms: ["casa 4"],
+      short: "O lar, a família e as raízes.",
+      long: "Fala da casa onde você mora, da família de origem e da base emocional. É o ponto mais íntimo do mapa. Um trânsito aqui costuma mexer com mudanças de casa, reformas e laços familiares.",
+    },
+    house5: {
+      name: "Casa 5",
+      forms: ["casa 5"],
+      short: "A criatividade, o prazer, os romances e os filhos.",
+      long: "Fala do que você faz por alegria: arte, lazer, paqueras e filhos. Também mostra a coragem de se expressar. Um trânsito aqui costuma trazer vontade de criar, brincar e se apaixonar.",
+    },
+    house6: {
+      name: "Casa 6",
+      forms: ["casa 6"],
+      short: "A rotina, o trabalho diário e a saúde.",
+      long: "Fala dos hábitos, das tarefas e do cuidado com o corpo. Inclui o ambiente de trabalho e quem trabalha com você. Um trânsito aqui costuma pedir ajustes na agenda, na alimentação e na forma de trabalhar.",
+    },
+    house7: {
+      name: "Casa 7",
+      forms: ["casa 7"],
+      short: "As parcerias, o casamento e os contratos.",
+      long: "Fala das relações de um a um: casamento, sócios, clientes e também rivais declarados. Um trânsito aqui costuma colocar os relacionamentos em primeiro plano e trazer acordos ou rupturas.",
+    },
+    house8: {
+      name: "Casa 8",
+      forms: ["casa 8"],
+      short: "As crises, a intimidade e o dinheiro compartilhado.",
+      long: "Fala do que é dividido com os outros: heranças, dívidas, investimentos e sexualidade. Também mostra as perdas e as transformações profundas. Um trânsito aqui costuma trazer fins de ciclo e renovação.",
+    },
+    house9: {
+      name: "Casa 9",
+      forms: ["casa 9"],
+      short: "As viagens longas, os estudos superiores e as crenças.",
+      long: "Fala da busca por sentido: faculdade, filosofia, fé, publicações e o estrangeiro. Um trânsito aqui costuma abrir horizontes, com viagens, cursos e novas visões de mundo.",
+    },
+    house10: {
+      name: "Casa 10",
+      forms: ["casa 10"],
+      short: "A carreira, a reputação e os objetivos de vida.",
+      long: "Fala do lugar que você ocupa no mundo: profissão, status e como os outros enxergam o seu trabalho. Um trânsito aqui costuma mexer com promoções, mudanças de rumo e cobranças públicas.",
+    },
+    house11: {
+      name: "Casa 11",
+      forms: ["casa 11"],
+      short: "Os amigos, os grupos e os planos para o futuro.",
+      long: "Fala das redes de que você faz parte: amizades, comunidades, causas e projetos coletivos. Também mostra os sonhos de longo prazo. Um trânsito aqui costuma trazer novas turmas e planos em conjunto.",
+    },
+    house12: {
+      name: "Casa 12",
+      forms: ["casa 12"],
+      short: "O isolamento, o descanso e o que fica nos bastidores.",
+      long: "Fala do que acontece longe dos olhos: o inconsciente, a espiritualidade, os hospitais e os retiros. Também guarda medos antigos. Um trânsito aqui costuma pedir pausa, recolhimento e cuidado interno.",
     },
 
     aspect: {
@@ -211,7 +285,7 @@ export const glossaryPtBR: GlossaryText = {
     },
     exactPass: {
       name: "Passagem exata",
-      forms: ["passagem", "passagens", "exato", "exata", "exatos", "exatas"],
+      forms: ["passagem exata", "passagens exatas", "passagem", "passagens"],
       short: "O momento em que um trânsito fica exato, no grau preciso.",
       long: "Um trânsito pode ficar exato mais de uma vez. Quando o planeta fica retrógrado, ele passa pelo mesmo grau duas ou três vezes, e cada uma é uma passagem. O tema costuma evoluir da primeira à última.",
     },
@@ -223,13 +297,13 @@ export const glossaryPtBR: GlossaryText = {
     },
     station: {
       name: "Estação",
-      forms: ["estação", "estações", "estacionário", "estacionária", "estaciona", "fica direto", "fica direta"],
+      forms: ["estação", "estações", "estacionário", "estacionária"],
       short: "O momento em que um planeta para no céu antes de mudar de direção.",
       long: "Antes de ficar retrógrado ou de voltar a andar para frente, o planeta parece parado por alguns dias. Nesse período, o tema dele fica mais forte, principalmente se a estação cai sobre um ponto do seu mapa.",
     },
     ingress: {
       name: "Ingresso",
-      forms: ["ingresso", "ingressos", "muda de signo", "entra em"],
+      forms: ["ingresso", "ingressos"],
       short: "A entrada de um planeta em um novo signo.",
       long: "Quando um planeta muda de signo, muda também o estilo com que ele age e a casa do seu mapa que ele atravessa. Um planeta retrógrado pode voltar ao signo anterior antes de seguir em frente.",
     },

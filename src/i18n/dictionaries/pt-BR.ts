@@ -143,10 +143,11 @@ export const ptBR: Dictionary = {
   glossary: {
     eyebrow: "Glossário",
     title: "As palavras do céu",
-    intro: "Os termos que as leituras usam, explicados em poucas linhas.",
+    intro: "Os termos que as leituras usam, explicados em poucas linhas. Numa leitura, um termo destacado mostra o seu significado quando você aponta para ele ou toca nele.",
     search: "Buscar um termo",
     sections: "Seções",
     related: "Veja também",
+    seeInGlossary: "Ver no glossário",
     empty: (query) => `Nenhum termo corresponde a “${query}”.`,
   },
 
@@ -156,6 +157,10 @@ export const ptBR: Dictionary = {
     language: "Idioma",
     theme: "Tema",
     themeHint: "Segue o sistema até você escolher um.",
+    glossaryHighlight: "Destacar termos do glossário",
+    glossaryHighlightHint: "Marca as palavras técnicas nas leituras, com uma definição curta.",
+    on: "Ligado",
+    off: "Desligado",
     llm: {
       title: "Interpretações",
       provider: (name) => `Provedor: ${name}`,

@@ -68,6 +68,7 @@ Reuse before you build. Before writing new markup, check whether one of these al
   - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Modal` (bottom sheet on mobile; from md up a centered window, up to 600px wide, with a semicircular top), `ThemeToggle`, `LocaleSwitcher`.
 - `src/components/app`: `AppHeader`, `Notice` (info, warning), `EmptyState`, `PageSkeleton`.
 - `src/components/people`: `PersonForm` (create and edit), `PersonCard`.
+- `src/components/glossary`: `Glossary` (the page body), `GlossaryText` (wrap a reading's text to highlight its terms with the `marker` utility and a short definition), `GlossaryOff` (turns the highlight off below it; `Tooltip` already applies it), `GlossaryHighlightToggle`.
 - `src/components/astro`:
   - Glyphs: `PlanetGlyph`, `SignGlyph`, `AspectGlyph`, `TransitFormula`.
   - Moon: `MoonPhase`, `LunationChip`, `EclipseMarker`.

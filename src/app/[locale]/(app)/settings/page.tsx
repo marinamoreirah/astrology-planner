@@ -10,6 +10,7 @@ import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Notice } from "@/components/app/notice";
 import { ImportBackup } from "@/components/app/import-backup";
+import { GlossaryHighlightToggle } from "@/components/glossary/highlight-toggle";
 
 export default async function SettingsPage({ params }: PageProps<"/[locale]/settings">) {
   const { locale } = await params;
@@ -31,6 +32,13 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
             <span className="block text-sm italic text-muted">{t.settings.themeHint}</span>
           </span>
           <ThemeToggle />
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <span>
+            {t.settings.glossaryHighlight}
+            <span className="block text-sm italic text-muted">{t.settings.glossaryHighlightHint}</span>
+          </span>
+          <GlossaryHighlightToggle />
         </div>
       </OracleCard>
 
