@@ -47,6 +47,12 @@ export function planReadings(db: Db, plan: Omit<ReadingKey, "kind" | "ref">, eng
 }
 
 export function saveReading(db: Db, key: ReadingKey, content: unknown, meta: { engineVersion: number; model: string; usage: ReadingUsage }) {
+  db.prepare("INSERT INTO usage (kind, model, input_tokens, output_tokens) VALUES (?, ?, ?, ?)").run(
+    key.kind,
+    meta.model,
+    meta.usage.inputTokens,
+    meta.usage.outputTokens,
+  );
   db.prepare(
     `INSERT OR REPLACE INTO readings (person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens)
      VALUES (@personId, @year, @locale, @kind, @ref, @engineVersion, @model, @content, @inputTokens, @outputTokens)`,
@@ -64,4 +70,16 @@ export function planLocale(db: Db, personId: string, year: number): string | nul
     | { reading_locale: string }
     | undefined;
   return row?.reading_locale ?? null;
+}
+
+/** Readings written and tokens used per day on this computer's clock, oldest first. */
+export type UsageDay = { day: string; readings: number; inputTokens: number; outputTokens: number };
+
+export function usageByDay(db: Db): UsageDay[] {
+  return db
+    .prepare(
+      `SELECT date(created_at, 'localtime') AS day, count(*) AS readings, sum(input_tokens) AS inputTokens, sum(output_tokens) AS outputTokens
+       FROM usage GROUP BY day ORDER BY day`,
+    )
+    .all() as UsageDay[];
 }

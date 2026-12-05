@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
-import { listPeople } from "@/lib/data";
+import { getLlmSettings, listPeople } from "@/lib/data";
 import { Button } from "@/components/ui/button";
-import { SectionTitle } from "@/components/ui/card";
+import { OracleCard, SectionTitle } from "@/components/ui/card";
+import { LlmForm } from "@/components/settings/llm-form";
 import { Sparkle } from "@/components/ornaments/ornaments";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageSkeleton } from "@/components/app/page-skeleton";
@@ -24,7 +25,7 @@ export default async function PeoplePage({ params }: PageProps<"/[locale]">) {
 }
 
 async function People({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const people = await listPeople();
+  const [people, llm] = await Promise.all([listPeople(), getLlmSettings()]);
   const addButton = (
     <Button asChild>
       <Link href={`/${locale}/people/new`}>
@@ -33,10 +34,27 @@ async function People({ locale, t }: { locale: Locale; t: Dictionary }) {
     </Button>
   );
 
-  if (!people.length) return <EmptyState title={t.people.empty.title} body={t.people.empty.body} action={addButton} />;
+  // The first run asks who writes the readings, until a provider is picked here or in Settings
+  const welcome = !llm.chosen && (
+    <OracleCard className="mx-auto mb-10 max-w-2xl animate-rise">
+      <p className="eyebrow text-primary">{t.settings.llm.welcome.eyebrow}</p>
+      <h2 className="mt-2 font-display text-2xl">{t.settings.llm.welcome.title}</h2>
+      <p className="mt-3 text-muted">{t.settings.llm.welcome.body}</p>
+      <LlmForm settings={llm} />
+    </OracleCard>
+  );
+
+  if (!people.length)
+    return (
+      <>
+        {welcome}
+        <EmptyState title={t.people.empty.title} body={t.people.empty.body} action={addButton} />
+      </>
+    );
 
   return (
     <>
+      {welcome}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionTitle title={t.people.title}>{t.people.intro}</SectionTitle>
         {addButton}

@@ -69,6 +69,24 @@ const MIGRATIONS = [
   DROP TABLE readings;
   ALTER TABLE readings_new RENAME TO readings;
   `,
+  // 4: choices made in the app (provider, model, prices; never the API key), and one row per reading written,
+  // so the usage view counts readings written again, which replace their stored text
+  `
+  CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+  CREATE TABLE usage (
+    id INTEGER PRIMARY KEY,
+    kind TEXT NOT NULL,
+    model TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL,
+    output_tokens INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  INSERT INTO usage (kind, model, input_tokens, output_tokens, created_at)
+    SELECT kind, model, input_tokens, output_tokens, created_at FROM readings;
+  `,
 ];
 
 export type Db = Database.Database;

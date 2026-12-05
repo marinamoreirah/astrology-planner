@@ -55,6 +55,7 @@ src/
   components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
   components/app/        App shell: AppHeader, PageMain, StepTitle, QueryLink, Notice, EmptyState, PageSkeleton
   components/people/     PersonForm, PersonCard
+  components/settings/   LlmForm (also the first-run card), Usage, DeleteEverything
   components/glossary/   Glossary page body, and GlossaryText: the highlighted terms in readings (GlossaryOff turns it off)
   lib/data.ts            The only data access point for pages (database + engine + forecast)
   lib/db/                SQLite connection and migrations (better-sqlite3)
@@ -62,7 +63,8 @@ src/
   lib/places/            Offline city search over src/data/cities.json
   lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
   lib/brain/             LLM layer: provider config, prompts (docs/prompts), schemas, facts payload, interpret calls, generate.ts (cache + voice rewrite)
-  lib/readings/          Stored readings (SQLite)
+  lib/readings/          Stored readings and the usage log (SQLite)
+  lib/settings/          Choices made in the app: provider and model, prices, delete everything. Never the API key
   lib/backup/            Backup file format, export and import
   lib/glossary/          Glossary terms: ids, categories and glyphs (terms.ts), words per locale (terms.<locale>.ts), term finder (highlight.ts)
   lib/voice/             Banned writing patterns, shared by `npm run voice` and the generated readings
