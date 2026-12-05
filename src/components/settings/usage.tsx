@@ -36,10 +36,12 @@ export function Usage({ days, prices }: { days: UsageDay[]; prices: Prices | nul
   const average = { readings: 1, inputTokens: total.inputTokens / (total.readings || 1), outputTokens: total.outputTokens / (total.readings || 1) };
   // The days up to the last one with readings, the quiet ones included as empty places
   const byDay = new Map(days.map((d) => [d.day, d]));
-  const last = days.at(-1)?.day ?? "";
-  const recent = Array.from({ length: CHART_DAYS }, (_, i) => addDays(last, i - CHART_DAYS + 1)).map(
-    (day) => byDay.get(day) ?? { day, readings: 0, inputTokens: 0, outputTokens: 0 },
-  );
+  const last = days.at(-1)?.day;
+  const recent = last
+    ? Array.from({ length: CHART_DAYS }, (_, i) => addDays(last, i - CHART_DAYS + 1)).map(
+        (day) => byDay.get(day) ?? { day, readings: 0, inputTokens: 0, outputTokens: 0 },
+      )
+    : [];
   const max = Math.max(...recent.map(amount), 0) || 1;
 
   return (
