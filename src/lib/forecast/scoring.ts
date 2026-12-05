@@ -42,8 +42,11 @@ const MAX_EMPHASIS = 2.5; // bonuses alone can never lift a minor transit to the
  */
 const UNCERTAIN_FACTOR = 0.5;
 
-/** Eclipses and lunations count only as conjunctions to a natal point. */
-const ECLIPSE_WEIGHT = 6;
+/**
+ * Eclipses and lunations count only as conjunctions to a natal point. An eclipse on one scores like a slow
+ * transit (Saturn's weight), and both take the year's bonuses: the lord of the year and the other techniques.
+ */
+const ECLIPSE_WEIGHT = 8;
 const LUNATION_WEIGHT = 2;
 const LUNATION_ORB = 3;
 const WIDE_LUNATION_ORB = 5; // eclipses on the luminaries and angles
@@ -68,18 +71,26 @@ export type ScoreContext = {
 const natalWeight = (id: PlanetId, ctx: ScoreContext) =>
   (id === ctx.ascRuler ? ASC_RULER_WEIGHT : (NATAL_WEIGHT[id] ?? 1)) * (ctx.uncertain?.includes(id) ? UNCERTAIN_FACTOR : 1);
 
+/**
+ * The year's other techniques on an event that touches `natal` on `dates`: the lord of the year, as the point
+ * touched or the planet moving, and agreement with the progressions and the solar return. A period counts only
+ * when the event falls within it.
+ */
+function yearBonus(ctx: ScoreContext, dates: Date[], natal: PlanetId, moving?: TransitingId) {
+  const periods = (ctx.periods ?? []).filter((p) => dates.some((d) => d >= p.from && (!p.until || d < p.until)));
+  const lord = periods.some((p) => moving === p.lord || natal === p.lord);
+  const agrees = !!ctx.emphasized?.includes(natal) || periods.some((p) => p.angular.includes(natal));
+  return (lord ? YEAR_LORD_BONUS : 1) * (agrees ? AGREEMENT_BONUS : 1);
+}
+
 export function scoreTransit(cycle: TransitCycle, ctx: ScoreContext): number {
   const proximity = 1 - cycle.closest / orbFor(cycle.transiting, cycle.natal);
   const passes = Math.min(Math.max(cycle.exact.length, 1), MAX_PASSES);
   const stationed = ctx.stations.some(
     (s) => s.body === cycle.transiting && s.date >= cycle.start && s.date <= cycle.end && Math.abs(arc(s.longitude, cycle.target)) <= STATION_ORB,
   );
-  // A period's lord and solar return raise a transit only when it perfects within that period
-  const periods = (ctx.periods ?? []).filter((p) => cycle.exact.some((d) => d >= p.from && (!p.until || d < p.until)));
-  const lord = periods.some((p) => cycle.transiting === p.lord || cycle.natal === p.lord);
-  const agrees = !!ctx.emphasized?.includes(cycle.natal) || periods.some((p) => p.angular.includes(cycle.natal));
   const emphasis = Math.min(
-    (1 + EXTRA_PASS * (passes - 1)) * (stationed ? STATION_BONUS : 1) * (lord ? YEAR_LORD_BONUS : 1) * (agrees ? AGREEMENT_BONUS : 1),
+    (1 + EXTRA_PASS * (passes - 1)) * (stationed ? STATION_BONUS : 1) * yearBonus(ctx, cycle.exact, cycle.natal, cycle.transiting),
     MAX_EMPHASIS,
   );
   return TRANSITING_WEIGHT[cycle.transiting] * natalWeight(cycle.natal, ctx) * (ASPECT_WEIGHT[cycle.aspect] ?? 0) * proximity * emphasis;
@@ -92,7 +103,7 @@ export function scoreLunation(l: LunationEvent, ctx: ScoreContext): { natal: Pla
     const orb = l.eclipse && WIDE_POINTS.includes(p.id) ? WIDE_LUNATION_ORB : LUNATION_ORB;
     const distance = Math.abs(arc(l.longitude, p.longitude));
     if (distance > orb) continue;
-    const score = (l.eclipse ? ECLIPSE_WEIGHT : LUNATION_WEIGHT) * natalWeight(p.id, ctx) * (1 - distance / orb);
+    const score = (l.eclipse ? ECLIPSE_WEIGHT : LUNATION_WEIGHT) * natalWeight(p.id, ctx) * (1 - distance / orb) * yearBonus(ctx, [l.date], p.id);
     if (!best || score > best.score) best = { natal: p.id, score };
   }
   return best;

@@ -18,7 +18,7 @@ describe("techniques", () => {
 
   it("finds the solar return when the Sun is back on its natal degree, near the birthday", () => {
     const natalSun = 192.15;
-    const sr = solarReturn(natalSun, 2027, RECIFE.lat, RECIFE.lon, "placidus")!;
+    const sr = solarReturn(natalSun, new Date("2027-10-05T03:20:00Z"), RECIFE.lat, RECIFE.lon, "placidus")!;
     expect(sr.date.toISOString().slice(5, 10)).toMatch(/^10-0[456]$/);
     expect(eclipticLongitude("sun", MakeTime(sr.date))).toBeCloseTo(natalSun, 2);
   });

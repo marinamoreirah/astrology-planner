@@ -19,10 +19,11 @@ import { intensity, scoreLunation, scoreTransit, type ScoreContext } from "./sco
  * 1 January to 31 December in their time zone.
  */
 
-/** Cycles are searched two years either side, so every pass and link of a transit active in the year is found. */
+/** Cycles are searched two years either side at first, widening by as much while one still runs past the window. */
 const MARGIN_YEARS = 2;
-/** Searches confined to the year run a day past it on each side, so no event at its very edge falls between two steps. */
-const EDGE_MARGIN = 86_400_000;
+/** Neptune and Pluto can stay within orb for years; past this margin the window stops widening. */
+const MAX_MARGIN_YEARS = 8;
+const DAY = 86_400_000;
 
 export type YearPeriod = { from: Date; until?: Date; profection: Profection; solarReturn: SolarReturn | null };
 
@@ -60,17 +61,35 @@ export const involvesLord = (f: Pick<YearForecast, "periods">, c: Contact) => {
   return c.transiting === lord || c.natal === lord;
 };
 
-/** The year split at the birthday (see YearForecast.periods), from `start` to `end`; `asc` is the natal Ascendant. */
+/**
+ * The year split at the birthday (see YearForecast.periods), from `start` to `end`; `asc` is the natal Ascendant.
+ * A birthday in the first or last day of the year would leave a part of a few hours, so that day joins its neighbour.
+ */
 function yearPeriods(person: Person, chart: NatalChartView, birth: Date, asc: number | undefined, { start, end }: { start: Date; end: Date }): YearPeriod[] {
   if (person.timePrecision === "unknown" || asc === undefined) return [];
   const sun = chart.points.find((p) => p.id === "sun")!.longitude;
-  return profectionsIn(birth, asc, start, end).map((p) => ({
+  return profectionsIn(birth, asc, new Date(start.getTime() + DAY), new Date(end.getTime() - DAY)).map((p) => ({
     from: p.from,
     until: p.until,
     profection: p,
     // The return in force is the one cast on the birthday that opens the period
-    solarReturn: solarReturn(sun, p.from.getUTCFullYear(), person.city.lat, person.city.lon, person.houseSystem),
+    solarReturn: solarReturn(sun, p.from, person.city.lat, person.city.lon, person.houseSystem),
   }));
+}
+
+/**
+ * The transit cycles within orb during the year that perfect at some point, and the window searched. A cycle cut
+ * by the window would lose its first days and passes, and its id (which holds its first day) would change from one
+ * plan year to the next, so the window widens until every cycle fits inside it.
+ */
+function yearCycles(natal: NatalChartView["points"], year: number, plan: { start: Date; end: Date }) {
+  for (let margin = MARGIN_YEARS; ; margin += MARGIN_YEARS) {
+    const from = new Date(Date.UTC(year - margin, 0, 1));
+    const to = new Date(Date.UTC(year + margin + 1, 0, 1));
+    // A transit belongs to the year while it is within orb, including one building toward an exact pass the next year
+    const cycles = transits(natal, from, to).filter((c) => c.exact.length > 0 && c.start < plan.end && c.end >= plan.start);
+    if (margin >= MAX_MARGIN_YEARS || cycles.every((c) => c.start > from && c.end < to)) return { cycles, from, to };
+  }
 }
 
 export function yearForecast(person: Person, year: number): YearForecast {
@@ -81,10 +100,10 @@ export function yearForecast(person: Person, year: number): YearForecast {
   const periods = yearPeriods(person, chart, birth, asc, plan);
   const progressed = progressedAspects(birth, chart.points, new Date(Date.UTC(year, 6, 1)));
 
-  const from = new Date(Date.UTC(year - MARGIN_YEARS, 0, 1));
-  const to = new Date(Date.UTC(year + MARGIN_YEARS + 1, 0, 1));
-  const nearFrom = new Date(plan.start.getTime() - EDGE_MARGIN);
-  const nearTo = new Date(plan.end.getTime() + EDGE_MARGIN);
+  const { cycles, from, to } = yearCycles(chart.points, year, plan);
+  // Searches confined to the year run a day past it on each side, so no event at its very edge falls between two steps
+  const nearFrom = new Date(plan.start.getTime() - DAY);
+  const nearTo = new Date(plan.end.getTime() + DAY);
   const allStations = stations(from, to);
   const allLunations = lunations(from, to);
 
@@ -100,8 +119,6 @@ export function yearForecast(person: Person, year: number): YearForecast {
     stations: allStations,
   };
 
-  // A transit belongs to the year while it is within orb, including one building toward an exact pass the next year
-  const cycles = transits(chart.points, from, to).filter((c) => c.exact.length > 0 && c.start < plan.end && c.end >= plan.start);
   const links = linkCycles(cycles, allLunations, chart.points, birth);
   const scored = cycles.map((cycle) => ({ cycle, score: scoreTransit(cycle, ctx), links: links.get(cycle.id) ?? [] }));
 
