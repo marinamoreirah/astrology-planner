@@ -361,6 +361,7 @@ export const en = {
     writeWeekDays: "Write a summary for each day",
     writeDay: "Write the day's summary",
     alsoToday: "Also today",
+    activeThisMonth: "Key transits active this month",
     lordOfTheYear: "lord of the year",
   },
 

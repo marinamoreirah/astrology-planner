@@ -41,6 +41,7 @@ import { TransitList } from "@/components/astro/transit-list";
 import { Notice } from "@/components/app/notice";
 import { EmptyState } from "@/components/app/empty-state";
 import { Field, Input } from "@/components/ui/field";
+import { transitsByMonth } from "@/lib/forecast/plan-view";
 import { designSystemEn, type DesignSystemContent } from "./content.en";
 import { designSystemPtBR } from "./content.pt-BR";
 
@@ -114,6 +115,7 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
                   transits: sample.transits,
                   days: sample.days,
                   monthSummaries: { 8: sample.monthSummary },
+                  monthTransits: transitsByMonth(2027, sample.yearBars),
                   weekSummaries: { [sample.weekStart]: sample.weekSummary },
                   yearBars: sample.yearBars,
                   eclipses: sample.eclipses,

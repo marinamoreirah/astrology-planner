@@ -35,9 +35,13 @@ export function planReadings(db: Db, plan: Omit<ReadingKey, "kind" | "ref">, eng
     )
     .all({ ...plan, engineVersion }) as { kind: ReadingKind; ref: string; content: string }[];
   const byKey = new Map(rows.map((r) => [`${r.kind}:${r.ref}`, r.content]));
-  return <T>(kind: ReadingKind, ref: string): T | null => {
-    const content = byKey.get(`${kind}:${ref}`);
-    return content === undefined ? null : (JSON.parse(content) as T);
+  return {
+    find: <T>(kind: ReadingKind, ref: string): T | null => {
+      const content = byKey.get(`${kind}:${ref}`);
+      return content === undefined ? null : (JSON.parse(content) as T);
+    },
+    /** The references stored for one kind. */
+    refs: (kind: ReadingKind) => rows.filter((r) => r.kind === kind).map((r) => r.ref),
   };
 }
 
