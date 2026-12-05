@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 // Checks that a local install is ready to run. Prints status only: it never prints secret values.
 // Usage: npm run doctor        Exit code 0 = ready to run, 1 = something must be fixed.
+// Providers, models, languages and the env file format come from the app's own modules, so this script never
+// drifts from what the app accepts.
 import { existsSync, readFileSync } from "node:fs";
+import { LOCALES } from "../src/i18n/locales.mjs";
+import { API_KEY_PATTERN, defaultModel, isProviderId, PROVIDER_IDS, PROVIDERS } from "../src/lib/brain/models.mjs";
+import { parseEnv } from "../src/lib/settings/env-text.mjs";
 
 const results = [];
 const ok = (msg) => results.push(["✓", msg]);
@@ -17,46 +22,56 @@ else fail(`Node ${process.versions.node} is too old`, "Install Node 22.13 or new
 if (existsSync("node_modules/next")) ok("Dependencies installed");
 else fail("Dependencies missing", "Run: npm install");
 
-/* Environment */
-const env = {};
-if (existsSync(".env.local")) {
-  for (const line of readFileSync(".env.local", "utf8").split("\n")) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m) env[m[1]] = m[2];
-  }
-  ok(".env.local found");
-} else {
-  fail(".env.local missing", "Run: npm run setup");
+/* Environment. The app runs without .env.local: its first screen asks for the provider and key */
+const env = existsSync(".env.local") ? parseEnv(readFileSync(".env.local", "utf8")) : {};
+if (existsSync(".env.local")) ok(".env.local found");
+else warn("No .env.local yet", "The app's first screen asks for the API key, or run: npm run setup");
+
+const defaultLocale = env.NEXT_PUBLIC_DEFAULT_LOCALE;
+if (defaultLocale) {
+  if (LOCALES.includes(defaultLocale)) ok(`Default language: ${defaultLocale}`);
+  else fail(`Unknown language "${defaultLocale}"`, `Set NEXT_PUBLIC_DEFAULT_LOCALE to one of: ${LOCALES.join(", ")}.`);
 }
 
-if (env.NEXT_PUBLIC_DEFAULT_LOCALE) {
-  if (["en", "pt-BR"].includes(env.NEXT_PUBLIC_DEFAULT_LOCALE)) ok(`Default language: ${env.NEXT_PUBLIC_DEFAULT_LOCALE}`);
-  else fail(`Unknown language "${env.NEXT_PUBLIC_DEFAULT_LOCALE}"`, 'Set NEXT_PUBLIC_DEFAULT_LOCALE to "en" or "pt-BR".');
-}
+/* Local database: the driver, and the provider and model picked in the app, which win over .env.local */
+const saved = await savedSettings(env.DATABASE_PATH || "./data/astrology.db");
 
-const provider = env.LLM_PROVIDER;
-const keyVar = { anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY" }[provider];
-if (!provider) warn("No LLM provider set in .env.local", "Pick one in the app (Settings), or run: npm run setup");
-else if (!keyVar) fail(`Unknown LLM provider "${provider}"`, 'Set LLM_PROVIDER to "anthropic" or "openai".');
+// As in the app, a provider saved in Settings counts only when it is one the app knows, and the model goes with it
+const picked = isProviderId(saved["llm.provider"]);
+const provider = picked ? saved["llm.provider"] : env.LLM_PROVIDER;
+const source = picked ? "picked in the app" : ".env.local";
+if (!provider) warn("No LLM provider picked yet", "The app's first screen asks for it, or run: npm run setup");
+else if (!isProviderId(provider)) fail(`Unknown LLM provider "${provider}" (${source})`, `Use one of: ${PROVIDER_IDS.join(", ")}.`);
 else {
-  ok(`LLM provider: ${provider}`);
+  ok(`LLM provider: ${PROVIDERS[provider].name} (${source})`);
+  const { keyVar } = PROVIDERS[provider];
   const key = env[keyVar] ?? "";
-  const looksRight = provider === "anthropic" ? key.startsWith("sk-ant-") : key.startsWith("sk-");
-  if (!key) warn(`${keyVar} is empty`, `Add your key to .env.local (needed from milestone 3).`);
-  else if (!looksRight) warn(`${keyVar} is set but has an unexpected format`, "Double-check you pasted the full key.");
+  if (!key) warn(`${keyVar} is empty`, "Add the key in the app's Settings, or run: npm run setup");
+  else if (!API_KEY_PATTERN.test(key)) warn(`${keyVar} is set but has an unexpected format`, "Paste the whole key again in Settings.");
   else ok(`${keyVar} is set`);
-  // Keep in sync with PROVIDERS in src/lib/brain/models.ts. A model picked in the app's Settings wins over these
-  if (env.LLM_MODEL) ok(`Model: ${env.LLM_MODEL}`);
-  else if (provider === "anthropic") ok("Model: claude-opus-5-5 (default)");
-  else warn("No model set for OpenAI in .env.local", "Pick one in the app (Settings), or set LLM_MODEL in .env.local.");
+  // Same order as the app: the model picked in Settings, then LLM_MODEL when it belongs to this provider, then the default
+  const model = (picked && saved["llm.model"]?.trim()) || (provider === env.LLM_PROVIDER && env.LLM_MODEL?.trim()) || defaultModel(provider);
+  if (model) ok(`Model: ${model}`);
+  else warn(`No model set for ${PROVIDERS[provider].name}`, "Pick one in the app's Settings.");
 }
 
-/* Local database driver (milestone 1) */
-try {
-  await import("better-sqlite3");
-  ok("SQLite driver available (better-sqlite3)");
-} catch {
-  fail("The SQLite driver (better-sqlite3) could not load", "Run: npm install (it rebuilds the driver for your Node version).");
+/** The settings saved in the app, read without changing the database. Also checks that the driver loads. */
+async function savedSettings(path) {
+  try {
+    const { default: Database } = await import("better-sqlite3");
+    ok("SQLite driver available (better-sqlite3)");
+    if (!existsSync(path)) return {};
+    const db = new Database(path, { readonly: true, fileMustExist: true });
+    try {
+      const table = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'settings'").get();
+      return table ? Object.fromEntries(db.prepare("SELECT key, value FROM settings").all().map((r) => [r.key, r.value])) : {};
+    } finally {
+      db.close();
+    }
+  } catch {
+    fail("The SQLite driver (better-sqlite3) could not load", "Run: npm install (it rebuilds the driver for your Node version).");
+    return {};
+  }
 }
 
 /* Report */

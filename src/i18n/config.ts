@@ -1,4 +1,6 @@
-export const LOCALES = ["en", "pt-BR"] as const;
+import { LOCALES } from "./locales.mjs";
+
+export { LOCALES };
 
 /** The cookie that remembers the language picked in the app, so "/" opens in it. */
 export const LOCALE_COOKIE = "locale";

@@ -19,6 +19,9 @@ import { isPeriodRef, READING_KINDS, type ReadingKind } from "@/lib/readings/rep
 const FORMAT = "astrology-planner";
 const VERSION = 1;
 
+/** Whether no two items share a key: the database holds each person, plan year and reading once. */
+const unique = <T>(items: T[], key: (item: T) => string) => new Set(items.map(key)).size === items.length;
+
 /** The schema a reading's content must match: the one the LLM's answer was checked against when written. */
 const contentSchema = (kind: ReadingKind, ref: string) =>
   kind === "transit"
@@ -53,9 +56,9 @@ const person = z
     city: citySchema,
     houseSystem: z.enum(HOUSE_SYSTEMS),
     goals: z.string(),
-    // Older files also name a reading language per plan; readings now follow the app's language, so it is ignored
-    plans: z.array(z.object({ year: z.number().int(), readingLocale: z.enum(LOCALES).optional() })),
-    readings: z.array(reading),
+    // Older files also name a reading language per plan. Readings now follow the app's language, so it is dropped
+    plans: z.array(z.object({ year: z.number().int() })).refine((plans) => unique(plans, (p) => String(p.year)), "Duplicate plan year"),
+    readings: z.array(reading).refine((readings) => unique(readings, (r) => [r.year, r.locale, r.kind, r.ref].join("|")), "Duplicate reading"),
   })
   // A time is required unless it is unknown, as in the person form
   .refine((p) => (p.timePrecision === "unknown" ? p.birthTime === "" : BIRTH_TIME.test(p.birthTime)), { path: ["birthTime"] });
@@ -64,7 +67,7 @@ export const backupSchema = z.object({
   format: z.literal(FORMAT),
   version: z.literal(VERSION),
   exportedAt: z.string(),
-  people: z.array(person),
+  people: z.array(person).refine((people) => unique(people, (p) => p.id), "Duplicate person"),
 });
 export type Backup = z.infer<typeof backupSchema>;
 

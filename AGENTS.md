@@ -23,7 +23,7 @@ Follow these steps in order when a person asks you to install, configure or run 
    - Preferred: start the app and let them pick the language, provider, model and key on its first screen (the key field is a password field, written only to `.env.local`). Or ask them to run `npm run setup` in their own terminal; it asks for the key with hidden input.
    - If they cannot use a terminal: run `npm run setup -- --locale <locale> --provider <provider> --yes` yourself, then ask them to open `.env.local` in their editor and paste the key after `ANTHROPIC_API_KEY=` or `OPENAI_API_KEY=`.
    - Where to get a key: Anthropic at console.anthropic.com, OpenAI at platform.openai.com. Mention that usage is billed by the provider.
-4. **Verify:** `npm run doctor`. Fix anything marked ✗ before going on. A missing key is only a warning until milestone 3.
+4. **Verify:** `npm run doctor`. Fix anything marked ✗ before going on. A missing `.env.local`, provider or key is only a warning: the app's first screen asks for them.
 5. **Run:** `npm run dev`, then open http://localhost:3000. It redirects to `/en` or `/pt-BR` based on the browser language. The design system lives at `/en/design-system`.
 
 Privacy note to share with the person: birth data and plans stay on their machine. Only the text sent for interpretation goes to the LLM provider they chose.
@@ -33,7 +33,8 @@ Privacy note to share with the person: birth data and plans stay on their machin
 |---|---|
 | `npm run dev` | Dev server on http://localhost:3000 |
 | `npm run setup` | Creates `.env.local` (interactive; `-- --yes` plus flags for agents) |
-| `npm run doctor` | Checks Node, dependencies and configuration; never prints secrets |
+| `npm run doctor` | Checks Node, dependencies and configuration, including the provider picked in the app; never prints secrets |
+| `npm run smoke` | Opens every main page of a running dev server (`SMOKE_URL`, default http://localhost:3000) and fails on any page error. Read-only |
 | `npm run check` | Typecheck + lint + voice check + tests. Run before every commit |
 | `npm run try:reading` | Writes ONE real reading with the key in `.env.local` (billed). `READING_LOCALE`, `READING_TRANSIT`, `READING_GOALS=off` change what it writes |
 | `npm test` | Unit tests (vitest): engine, repository, validation, city search |
@@ -63,8 +64,8 @@ src/
   lib/places/            Offline city search over src/data/cities.json
   lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
   lib/brain/             LLM layer: provider config, prompts (docs/prompts), schemas, facts payload, interpret calls, generate.ts (cache + voice rewrite)
-  lib/readings/          Stored readings and the usage log (SQLite)
-  lib/settings/          Choices made in the app: provider and model, prices, delete everything. Never the API key
+  lib/readings/          Stored readings (repository.ts), the usage log (usage.ts) and the jobs still to write (jobs.ts)
+  lib/settings/          Choices made in the app: language, provider and model, prices, delete everything, and their page data (data.ts). Never the API key
   lib/backup/            Backup file format, export and import
   lib/glossary/          Glossary terms: ids, categories and glyphs (terms.ts), words per locale (terms.<locale>.ts), term finder (highlight.ts)
   lib/voice/             Banned writing patterns, shared by `npm run voice` and the generated readings
@@ -72,7 +73,8 @@ src/
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
   lib/routes.ts          URLs of a person's areas, and the calendar's zoom and day in the query string
-scripts/                 setup, doctor, voice-check, build-cities (regenerates the GeoNames extract)
+scripts/                 setup, doctor, smoke, voice-check, build-cities (regenerates the GeoNames extract). Plain .mjs modules in src (locales, models, env-text) are shared with them
+src/test/                Test fixtures (a sample person) and a mock language model
 docs/                    Architecture, roadmap, design system, voice, i18n, decisions (ADRs)
 ```
 

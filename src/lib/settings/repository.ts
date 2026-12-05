@@ -1,7 +1,7 @@
 import "server-only";
 import { isLocale, type Locale } from "@/i18n/config";
 import type { Db } from "@/lib/db";
-import { isProviderId } from "@/lib/brain/models";
+import { isProviderId } from "@/lib/brain/models.mjs";
 import type { LlmChoice } from "@/lib/brain/provider";
 
 /*
@@ -56,6 +56,10 @@ export function savePrices(db: Db, value: Prices | null) {
 export function deleteEverything(db: Db) {
   // Plans and readings go with their people (ON DELETE CASCADE)
   db.transaction(() => db.exec("DELETE FROM people; DELETE FROM settings; DELETE FROM usage;"))();
-  // Rewrites the file without the freed pages, so nothing deleted can be read back from it
+  // Nothing deleted may stay readable on disk. The deletes sit in the write-ahead log until a checkpoint copies
+  // them into the database file; VACUUM then rebuilds that file without the freed pages, and the last checkpoint
+  // empties the log VACUUM wrote through.
+  db.pragma("wal_checkpoint(TRUNCATE)");
   db.exec("VACUUM");
+  db.pragma("wal_checkpoint(TRUNCATE)");
 }

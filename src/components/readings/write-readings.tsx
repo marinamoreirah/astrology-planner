@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/provider";
-import type { ReadingJob } from "@/lib/data";
+import type { ReadingJob } from "@/lib/readings/jobs";
 import type { ProviderProblem } from "@/lib/brain/provider";
 import { Button } from "@/components/ui/button";
 import { OracleCard } from "@/components/ui/card";

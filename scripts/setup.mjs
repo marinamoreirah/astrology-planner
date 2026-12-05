@@ -7,12 +7,13 @@
 // The API key is NEVER accepted as a command-line flag, so it does not end up in shell history or agent
 // transcripts. In non-interactive mode the key is read from the environment variable of the chosen provider
 // (ANTHROPIC_API_KEY or OPENAI_API_KEY) if present; otherwise the person adds it to .env.local by hand.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { LOCALES } from "../src/i18n/locales.mjs";
+import { API_KEY_PATTERN, isProviderId, PROVIDER_IDS, PROVIDERS } from "../src/lib/brain/models.mjs";
+import { parseEnv, rewriteEnv } from "../src/lib/settings/env-text.mjs";
 import { createInterface } from "node:readline";
 
 const ENV_FILE = ".env.local";
-const LOCALES = ["en", "pt-BR"];
-const PROVIDERS = { anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY" };
 
 /* ---------------- args ---------------- */
 
@@ -29,30 +30,12 @@ if (args.some((a) => /^--(key|api-key|anthropic-api-key|openai-api-key)/.test(a)
 
 /* ---------------- env file helpers ---------------- */
 
-function readEnv() {
-  const env = {};
-  const source = existsSync(ENV_FILE) ? ENV_FILE : existsSync(".env.example") ? ".env.example" : null;
-  if (!source) return env;
-  for (const line of readFileSync(source, "utf8").split("\n")) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m) env[m[1]] = m[2];
-  }
-  return env;
-}
+/** The current file, or the example as a starting point, so comments and other variables are kept. */
+const template = () => [ENV_FILE, ".env.example"].filter((f) => existsSync(f)).map((f) => readFileSync(f, "utf8"))[0] ?? "";
 
-function writeEnv(env) {
-  const lines = [
-    "# Created by `npm run setup`. Git-ignored. Never commit real keys.",
-    "",
-    `NEXT_PUBLIC_DEFAULT_LOCALE=${env.NEXT_PUBLIC_DEFAULT_LOCALE}`,
-    `LLM_PROVIDER=${env.LLM_PROVIDER}`,
-    `ANTHROPIC_API_KEY=${env.ANTHROPIC_API_KEY ?? ""}`,
-    `OPENAI_API_KEY=${env.OPENAI_API_KEY ?? ""}`,
-    `LLM_MODEL=${env.LLM_MODEL ?? ""}`,
-    `DATABASE_PATH=${env.DATABASE_PATH || "./data/astrology.db"}`,
-    "",
-  ];
-  writeFileSync(ENV_FILE, lines.join("\n"), { mode: 0o600 });
+function writeEnv(values) {
+  writeFileSync(ENV_FILE, rewriteEnv(template(), values));
+  chmodSync(ENV_FILE, 0o600);
 }
 
 /* ---------------- prompts ---------------- */
@@ -80,7 +63,7 @@ function askSecret(question) {
 
 /* ---------------- main ---------------- */
 
-const env = readEnv();
+const env = parseEnv(template());
 console.log("\nAstro Plan · local setup\n");
 
 let locale = flag("locale") ?? (await ask(`Interface language [${LOCALES.join(" / ")}]`, env.NEXT_PUBLIC_DEFAULT_LOCALE || "en"));
@@ -89,13 +72,13 @@ if (!LOCALES.includes(locale)) {
   process.exit(1);
 }
 
-let provider = flag("provider") ?? (await ask(`LLM provider [${Object.keys(PROVIDERS).join(" / ")}]`, env.LLM_PROVIDER || "anthropic"));
-if (!PROVIDERS[provider]) {
-  console.error(`✗ Unknown provider "${provider}". Use one of: ${Object.keys(PROVIDERS).join(", ")}.`);
+let provider = flag("provider") ?? (await ask(`LLM provider [${PROVIDER_IDS.join(" / ")}]`, env.LLM_PROVIDER || "anthropic"));
+if (!isProviderId(provider)) {
+  console.error(`✗ Unknown provider "${provider}". Use one of: ${PROVIDER_IDS.join(", ")}.`);
   process.exit(1);
 }
 
-const keyVar = PROVIDERS[provider];
+const { keyVar } = PROVIDERS[provider];
 let key = env[keyVar] ?? "";
 if (nonInteractive) {
   if (process.env[keyVar]) key = process.env[keyVar];
@@ -104,13 +87,17 @@ if (nonInteractive) {
   const typed = await askSecret(`${keyVar} (${hint})`);
   if (typed) key = typed;
 }
+if (key && !API_KEY_PATTERN.test(key)) {
+  console.error(`✗ ${keyVar} does not look like a key (letters, digits, dots, dashes and underscores). Nothing was written.`);
+  process.exit(1);
+}
 
 rl?.close();
 
-writeEnv({ ...env, NEXT_PUBLIC_DEFAULT_LOCALE: locale, LLM_PROVIDER: provider, [keyVar]: key });
+writeEnv({ NEXT_PUBLIC_DEFAULT_LOCALE: locale, LLM_PROVIDER: provider, [keyVar]: key });
 mkdirSync("data", { recursive: true });
 
 console.log(`\n✓ Wrote ${ENV_FILE} (language: ${locale}, provider: ${provider})`);
-console.log(key ? `✓ ${keyVar} is set` : `• ${keyVar} is empty. Add it to ${ENV_FILE} before using interpretations (milestone 3).`);
+console.log(key ? `✓ ${keyVar} is set` : `• ${keyVar} is empty. Add it in the Settings of the app, or to ${ENV_FILE}.`);
 console.log("✓ Created ./data for the local database\n");
 console.log("Next: npm run doctor   then   npm run dev   and open http://localhost:3000\n");

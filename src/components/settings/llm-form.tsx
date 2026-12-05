@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useI18n } from "@/i18n/provider";
-import { defaultModel, PROVIDER_IDS, PROVIDERS, type ProviderId } from "@/lib/brain/models";
+import { defaultModel, PROVIDER_IDS, PROVIDERS, type ProviderId } from "@/lib/brain/models.mjs";
 import { saveLlm } from "@/lib/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";

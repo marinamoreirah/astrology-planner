@@ -2,7 +2,7 @@ import "server-only";
 import type { LanguageModel } from "ai";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
-import { defaultModel, isProviderId, PROVIDERS, type ProviderId } from "./models";
+import { defaultModel, isProviderId, PROVIDERS, type ProviderId } from "./models.mjs";
 
 /*
  * The language model that writes the readings (ADR 0006). The provider and model are chosen in Settings, or in
@@ -18,6 +18,16 @@ export type ProviderProblem = "unknownProvider" | "missingKey" | "missingModel";
 
 export type ProviderConfig = { ok: true; provider: ProviderId; model: string; apiKey: string } | { ok: false; problem: ProviderProblem };
 
+/**
+ * The model a provider writes with: the one picked in Settings, then LLM_MODEL from .env.local, then the
+ * provider's default. A model picked for one provider means nothing to another, so the env model only counts
+ * with the env provider. Settings and the readings both resolve it here.
+ */
+export function resolveModel(provider: ProviderId, env: Record<string, string | undefined>, chosen?: string): string | undefined {
+  const envModel = provider === env.LLM_PROVIDER ? env.LLM_MODEL?.trim() : undefined;
+  return chosen?.trim() || envModel || defaultModel(provider);
+}
+
 /** Reads the provider settings, the Settings choice first, without ever exposing the key beyond this module. */
 export function providerConfig(env: Record<string, string | undefined> = process.env, choice: LlmChoice = {}): ProviderConfig {
   const provider = choice.provider ?? env.LLM_PROVIDER;
@@ -25,9 +35,7 @@ export function providerConfig(env: Record<string, string | undefined> = process
   const { keyVar } = PROVIDERS[provider];
   const apiKey = env[keyVar]?.trim();
   if (!apiKey) return { ok: false, problem: "missingKey" };
-  // A model picked for one provider means nothing to another, so the env model only counts with the env provider
-  const envModel = provider === env.LLM_PROVIDER ? env.LLM_MODEL?.trim() : undefined;
-  const model = choice.model?.trim() || envModel || defaultModel(provider);
+  const model = resolveModel(provider, env, choice.model);
   if (!model) return { ok: false, problem: "missingModel" };
   return { ok: true, provider, model, apiKey };
 }

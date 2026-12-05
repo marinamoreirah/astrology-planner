@@ -1,5 +1,6 @@
 import "server-only";
 import type { Db } from "@/lib/db";
+import { logUsage, type ReadingUsage } from "./usage";
 
 /*
  * Stored readings. A reading is identified by person, plan year, language, kind and reference (a transit
@@ -10,7 +11,6 @@ import type { Db } from "@/lib/db";
 export const READING_KINDS = ["transit", "year", "month", "week", "day"] as const;
 export type ReadingKind = (typeof READING_KINDS)[number];
 export type ReadingKey = { personId: string; year: number; locale: string; kind: ReadingKind; ref: string };
-export type ReadingUsage = { inputTokens: number; outputTokens: number };
 
 type Row = { content: string };
 
@@ -46,32 +46,25 @@ export function planReadings(db: Db, plan: Omit<ReadingKey, "kind" | "ref">, eng
   };
 }
 
+/**
+ * Stores a reading and logs its usage in one transaction. The tokens were spent either way, so the usage is
+ * logged even when the plan was deleted while the reading was being written; the reading is then dropped and
+ * the answer is false.
+ */
 export function saveReading(db: Db, key: ReadingKey, content: unknown, meta: { engineVersion: number; model: string; usage: ReadingUsage }) {
-  db.prepare("INSERT INTO usage (kind, model, input_tokens, output_tokens) VALUES (?, ?, ?, ?)").run(
-    key.kind,
-    meta.model,
-    meta.usage.inputTokens,
-    meta.usage.outputTokens,
-  );
-  db.prepare(
-    `INSERT OR REPLACE INTO readings (person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens)
-     VALUES (@personId, @year, @locale, @kind, @ref, @engineVersion, @model, @content, @inputTokens, @outputTokens)`,
-  ).run({ ...key, engineVersion: meta.engineVersion, model: meta.model, content: JSON.stringify(content), ...meta.usage });
+  return db.transaction(() => {
+    logUsage(db, { kind: key.kind, model: meta.model, ...meta.usage });
+    const plan = db.prepare("SELECT 1 FROM plans WHERE person_id = ? AND year = ?").get(key.personId, key.year);
+    if (!plan) return false;
+    db.prepare(
+      `INSERT OR REPLACE INTO readings (person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens)
+       VALUES (@personId, @year, @locale, @kind, @ref, @engineVersion, @model, @content, @inputTokens, @outputTokens)`,
+    ).run({ ...key, engineVersion: meta.engineVersion, model: meta.model, content: JSON.stringify(content), ...meta.usage });
+    return true;
+  })();
 }
 
 /** Readings depend on the birth data, so editing a person discards theirs. */
 export function deleteReadings(db: Db, personId: string) {
   db.prepare("DELETE FROM readings WHERE person_id = ?").run(personId);
-}
-
-/** Readings written and tokens used per day on this computer's clock, oldest first. */
-export type UsageDay = { day: string; readings: number; inputTokens: number; outputTokens: number };
-
-export function usageByDay(db: Db): UsageDay[] {
-  return db
-    .prepare(
-      `SELECT date(created_at, 'localtime') AS day, count(*) AS readings, sum(input_tokens) AS inputTokens, sum(output_tokens) AS outputTokens
-       FROM usage GROUP BY day ORDER BY day`,
-    )
-    .all() as UsageDay[];
 }

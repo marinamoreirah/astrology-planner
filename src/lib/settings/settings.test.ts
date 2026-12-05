@@ -1,23 +1,19 @@
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/db";
+import { SAO_PAULO, personInput } from "@/test/fixtures";
 import { providerConfig } from "@/lib/brain/provider";
 import { createPerson } from "@/lib/people/repository";
-import { saveReading, usageByDay } from "@/lib/readings/repository";
+import { saveReading } from "@/lib/readings/repository";
+import { usageByDay } from "@/lib/readings/usage";
+import { API_KEY_PATTERN } from "@/lib/brain/models.mjs";
 import { setEnvVars } from "./env-file";
+import { parseEnv, rewriteEnv } from "./env-text.mjs";
 import { appLocale, deleteEverything, llmChoice, prices, saveAppLocale, saveLlmChoice, savePrices } from "./repository";
 
-const person = {
-  name: "Sam",
-  birthDate: "1990-08-06",
-  birthTime: "14:35",
-  timePrecision: "exact" as const,
-  city: { name: "São Paulo", region: "São Paulo", country: "BR", lat: -23.5475, lon: -46.6361, tz: "America/Sao_Paulo" },
-  houseSystem: "placidus" as const,
-  goals: "",
-};
+const person = personInput({ city: SAO_PAULO });
 
 describe("settings", () => {
   it("keeps the app's language until everything is deleted", () => {
@@ -39,6 +35,27 @@ describe("settings", () => {
     expect(readFileSync(file, "utf8")).toBe("LLM_PROVIDER=anthropic\nANTHROPIC_API_KEY=\nOPENAI_API_KEY=\n");
     delete process.env.ANTHROPIC_API_KEY;
     delete process.env.OPENAI_API_KEY;
+  });
+
+  it("rewrites env text: replaces a variable's line, adds a missing one and leaves comments and other lines alone", () => {
+    const text = "# Comment\nLLM_PROVIDER=anthropic\n\nANTHROPIC_API_KEY=old\nDATABASE_PATH=./data/astrology.db";
+    expect(rewriteEnv(text, { ANTHROPIC_API_KEY: "new-key", OPENAI_API_KEY: "" })).toBe(
+      "# Comment\nLLM_PROVIDER=anthropic\n\nANTHROPIC_API_KEY=new-key\nDATABASE_PATH=./data/astrology.db\nOPENAI_API_KEY=\n",
+    );
+    expect(rewriteEnv("", { A: "1" })).toBe("A=1\n");
+  });
+
+  it("parses env text, dropping matching quotes, and reads back what it wrote", () => {
+    expect(parseEnv("# A=comment\nA=1\n B = \"two words\" \nC='x'\nD=")).toEqual({ A: "1", B: "two words", C: "x", D: "" });
+    const values = { ANTHROPIC_API_KEY: "sk-ant-api03-Ab_9.x", LLM_MODEL: "claude-sonnet-5-5" };
+    expect(parseEnv(rewriteEnv("# keep\n", values))).toEqual(values);
+  });
+
+  it("accepts only keys that survive a round trip through .env.local", () => {
+    expect(API_KEY_PATTERN.test("sk-ant-api03-Ab_9.xyz")).toBe(true);
+    for (const bad of ["short", "has space-in-it", "with#hash123", "with$dollar1", "quote\"d-key1", "line\nbreak123"]) {
+      expect(API_KEY_PATTERN.test(bad), bad).toBe(false);
+    }
   });
 
   it("keeps the provider and model picked in the app, which win over .env.local", () => {
@@ -79,5 +96,18 @@ describe("settings", () => {
     for (const table of ["people", "plans", "readings", "settings", "usage"]) {
       expect(db.prepare(`SELECT count(*) AS n FROM ${table}`).get()).toEqual({ n: 0 });
     }
+  });
+
+  it("leaves nothing deleted readable in the database file or its write-ahead log", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "db-")), "test.db");
+    const db = openDb(path);
+    createPerson(db, personInput({ name: "Zebedeu Quintanilha", goals: "Segredo guardado" }), 2027);
+    deleteEverything(db);
+    for (const file of [path, `${path}-wal`].filter((f) => existsSync(f))) {
+      const bytes = readFileSync(file);
+      expect(bytes.includes("Zebedeu"), file).toBe(false);
+      expect(bytes.includes("Segredo"), file).toBe(false);
+    }
+    db.close();
   });
 });
