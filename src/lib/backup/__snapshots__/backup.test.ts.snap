@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`backups > keep their file format (regression snapshot; the export time is left out) 1`] = `
+[
+  {
+    "birthDate": "1992-10-05",
+    "birthTime": "00:20",
+    "city": {
+      "country": "BR",
+      "lat": -8.05,
+      "lon": -34.88,
+      "name": "Recife",
+      "region": "Pernambuco",
+      "tz": "America/Recife",
+    },
+    "goals": "Crescer na carreira",
+    "houseSystem": "placidus",
+    "id": "id",
+    "name": "Test",
+    "plans": [
+      {
+        "year": 2027,
+      },
+    ],
+    "readings": [
+      {
+        "content": {
+          "avoid": [
+            "Evitar.",
+          ],
+          "body": "Corpo.",
+          "focus": [
+            "Focar.",
+          ],
+          "theme": "Tema",
+        },
+        "engineVersion": 1,
+        "inputTokens": 100,
+        "kind": "year",
+        "locale": "pt-BR",
+        "model": "claude-sonnet-5-5",
+        "outputTokens": 50,
+        "ref": "2027",
+        "year": 2027,
+      },
+    ],
+    "timePrecision": "exact",
+  },
+]
+`;

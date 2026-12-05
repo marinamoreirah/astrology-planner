@@ -1,18 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/db";
-import { createPerson, findPerson, type PersonInput } from "@/lib/people/repository";
+import { createPerson, findPerson } from "@/lib/people/repository";
+import { personInput } from "@/test/fixtures";
 import { saveReading, findReading } from "@/lib/readings/repository";
 import { backupSchema, exportBackup, importBackup } from ".";
 
-const input: PersonInput = {
-  name: "Test",
-  birthDate: "1992-10-05",
-  birthTime: "00:20",
-  timePrecision: "exact",
-  city: { name: "Recife", region: "Pernambuco", country: "BR", lat: -8.05, lon: -34.88, tz: "America/Recife" },
-  houseSystem: "placidus",
-  goals: "Crescer na carreira",
-};
+const input = personInput({ goals: "Crescer na carreira" });
 const key = (personId: string) => ({ personId, year: 2027, locale: "pt-BR", kind: "year" as const, ref: "2027" });
 const reading = { theme: "Tema", body: "Corpo.", focus: ["Focar."], avoid: ["Evitar."] };
 
@@ -24,6 +17,14 @@ function source() {
 }
 
 describe("backups", () => {
+  it("keep their file format (regression snapshot; the export time is left out)", () => {
+    const { db } = source();
+    const { exportedAt, people } = exportBackup(db);
+    expect(exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    // Ids are random, so they are replaced before comparing
+    expect(people.map((p) => ({ ...p, id: "id" }))).toMatchSnapshot();
+  });
+
   it("carry a person, their plans and readings to another database", () => {
     const { db, id } = source();
     const file = JSON.parse(JSON.stringify(exportBackup(db)));
@@ -93,7 +94,20 @@ describe("backups", () => {
       expect(backupSchema.safeParse(withPerson({ birthDate: "1992-02-31" })).success).toBe(false);
       expect(backupSchema.safeParse(withPerson({ birthTime: "" })).success).toBe(false);
       expect(backupSchema.safeParse(withPerson({ timePrecision: "unknown", birthTime: "" })).success).toBe(true);
-      expect(backupSchema.safeParse(withPerson({ plans: [{ year: 2027, readingLocale: "fr" }] })).success).toBe(false);
+    });
+
+    it("ignores the reading language older files name per plan", () => {
+      expect(backupSchema.parse(withPerson({ plans: [{ year: 2027, readingLocale: "fr" }] })).people[0].plans).toEqual([{ year: 2027 }]);
+    });
+
+    it("rejects a person, plan year or reading listed twice, which the database could not hold", () => {
+      const file = valid();
+      const p = file.people[0];
+      expect(backupSchema.safeParse({ ...file, people: [p, p] }).success).toBe(false);
+      expect(backupSchema.safeParse(withPerson({ plans: [{ year: 2027 }, { year: 2027 }] })).success).toBe(false);
+      expect(backupSchema.safeParse(withPerson({ readings: [p.readings[0], p.readings[0]] })).success).toBe(false);
+      // The same reference in another language is another reading
+      expect(backupSchema.safeParse(withPerson({ readings: [p.readings[0], { ...p.readings[0], locale: "en" }] })).success).toBe(true);
     });
   });
 

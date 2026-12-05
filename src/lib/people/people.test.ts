@@ -3,19 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openDb, SCHEMA_VERSION } from "@/lib/db";
-import { createPerson, deletePerson, findPerson, listPeople, updatePerson, type PersonInput } from "./repository";
+import { SAO_PAULO, personInput } from "@/test/fixtures";
+import { createPerson, deletePerson, findPerson, listPeople, updatePerson } from "./repository";
 import { validatePerson } from "./validation";
 
-const SAO_PAULO = { name: "São Paulo", region: "São Paulo", country: "BR", lat: -23.5475, lon: -46.6361, tz: "America/Sao_Paulo" };
-const input: PersonInput = {
-  name: "Sam",
-  birthDate: "1990-08-06",
-  birthTime: "14:35",
-  timePrecision: "exact",
-  city: SAO_PAULO,
-  houseSystem: "placidus",
-  goals: "Publish a book",
-};
+const input = personInput({ name: "Sam", birthDate: "1990-08-06", birthTime: "14:35", city: SAO_PAULO, goals: "Publish a book" });
 
 describe("people repository", () => {
   it("creates a person with a first plan, then lists, updates and deletes them", () => {

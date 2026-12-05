@@ -59,3 +59,8 @@ A person can have several plans (one per year). Backups (`src/lib/backup`) expor
 ## Time and uncertainty
 - Birth time precision changes what can be trusted. With an approximate time, houses, angles and the Moon get a low-confidence flag. With an unknown time, the chart is drawn for noon and the reading leaves houses out.
 - All dates in the UI are civil dates in the person's time zone.
+
+## Regression checks
+- `npm test` pins the deterministic layers with snapshots (`src/lib/forecast/snapshots.test.ts`: the plan view, the facts sent to the LLM for every kind of reading, and the readings still to write; `backup.test.ts`: the backup format). A refactor must leave them unchanged; a snapshot that changes on purpose is named in the PR.
+- `src/app/api/readings/route.test.ts` covers the readings route's answers (200, 400, 404, 409) with a mock model, so no test calls a provider.
+- `npm run smoke` opens every main page of a running dev server, in both languages and at every calendar zoom, and fails on a page error, including one streamed inside a Suspense boundary. It only reads.

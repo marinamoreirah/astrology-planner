@@ -10,6 +10,7 @@
     "voice": "node scripts/voice-check.mjs",
     "setup": "node scripts/setup.mjs",
     "doctor": "node scripts/doctor.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm run voice && npm test",
     "test": "vitest run",

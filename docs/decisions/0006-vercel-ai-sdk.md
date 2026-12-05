@@ -7,7 +7,7 @@ ADR 0003 asks for one interface over Anthropic and OpenAI, with structured JSON 
 - Use the Vercel AI SDK (`ai`, `@ai-sdk/anthropic`, `@ai-sdk/openai`) as a library inside the local Next server. It does not depend on Vercel hosting.
 - Calls go straight from the person's machine to the provider they chose, with their key from `.env.local`.
 - Structured output uses `generateText` with `Output.object` and the zod schemas in `src/lib/brain/schemas.ts`.
-- `src/lib/brain/provider.ts` is the only place that reads keys. The provider and model come from Settings (stored in SQLite) or else from `LLM_PROVIDER` / `LLM_MODEL`; `src/lib/brain/models.ts` lists the providers and suggested models for the browser. The Anthropic default is `claude-opus-5-5`; OpenAI has no default, so a model must be named.
+- `src/lib/brain/provider.ts` is the only place that reads keys. The provider and model come from Settings (stored in SQLite) or else from `LLM_PROVIDER` / `LLM_MODEL`; `src/lib/brain/models.mjs` lists the providers, their key variables and suggested models, for the app and the setup and doctor scripts alike; `resolveModel` in `provider.ts` is the one place that picks the model. The Anthropic default is `claude-opus-5-5`; OpenAI has no default, so a model must be named.
 - Tests use the SDK's `MockLanguageModelV4`, so CI never calls a real API.
 
 ## Consequences

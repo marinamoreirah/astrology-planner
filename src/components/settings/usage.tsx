@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { useI18n } from "@/i18n/provider";
 import { addDays, fmtShort } from "@/lib/format";
-import type { UsageDay } from "@/lib/readings/repository";
+import type { UsageDay } from "@/lib/readings/usage";
 import type { Prices } from "@/lib/settings/repository";
 import { savePriceSettings } from "@/lib/settings/actions";
 import { Button } from "@/components/ui/button";

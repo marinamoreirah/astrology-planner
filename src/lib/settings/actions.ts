@@ -4,14 +4,12 @@ import { cookies } from "next/headers";
 import { refresh } from "next/cache";
 import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { db } from "@/lib/db";
-import { isProviderId, PROVIDERS } from "@/lib/brain/models";
+import { API_KEY_PATTERN, isProviderId, PROVIDERS } from "@/lib/brain/models.mjs";
 import { setEnvVars } from "./env-file";
 import { deleteEverything, saveAppLocale, saveLlmChoice, savePrices } from "./repository";
 
 /** A model id as providers write them: letters, digits and . - _ : / */
 const MODEL = /^[\w.:/-]{1,100}$/;
-/** An API key: printable characters with no spaces, so it fits on one line of .env.local. */
-const API_KEY = /^[\x21-\x7e]{8,512}$/;
 
 export type SaveState = { ok: boolean; error?: "model" | "key" | "prices" } | null;
 
@@ -33,7 +31,7 @@ export async function saveLlm(_prev: SaveState, form: FormData): Promise<SaveSta
   const apiKey = String(form.get("apiKey") ?? "").trim();
   if (!isProviderId(provider)) throw new Error("Unknown provider");
   if (!MODEL.test(model)) return { ok: false, error: "model" };
-  if (apiKey && !API_KEY.test(apiKey)) return { ok: false, error: "key" };
+  if (apiKey && !API_KEY_PATTERN.test(apiKey)) return { ok: false, error: "key" };
   if (apiKey) setEnvVars({ [PROVIDERS[provider].keyVar]: apiKey });
   saveLlmChoice(db(), { provider, model });
   refresh();
@@ -53,9 +51,15 @@ export async function savePriceSettings(_prev: SaveState, form: FormData): Promi
   return { ok: true };
 }
 
+/**
+ * Back to the first run. The keys typed in the app and the language cookie go first, since they matter most;
+ * the data is deleted even when clearing them fails, and that failure is then reported.
+ */
 export async function eraseEverything() {
-  deleteEverything(db());
-  // Back to the first run: the keys typed in the app and the language go too
-  setEnvVars(Object.fromEntries(Object.values(PROVIDERS).map((p) => [p.keyVar, ""])));
-  (await cookies()).delete(LOCALE_COOKIE);
+  try {
+    setEnvVars(Object.fromEntries(Object.values(PROVIDERS).map((p) => [p.keyVar, ""])));
+    (await cookies()).delete(LOCALE_COOKIE);
+  } finally {
+    deleteEverything(db());
+  }
 }

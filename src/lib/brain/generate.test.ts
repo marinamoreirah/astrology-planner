@@ -1,48 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { MockLanguageModelV4 } from "ai/test";
 import { openDb } from "@/lib/db";
-import { createPerson, updatePerson } from "@/lib/people/repository";
-import type { PersonInput } from "@/lib/people/repository";
+import { createPerson, deletePerson, updatePerson } from "@/lib/people/repository";
+import { usageByDay } from "@/lib/readings/usage";
+import { personInput, storedPerson } from "@/test/fixtures";
+import { mockModel, SAMPLE } from "@/test/mock-model";
 import { yearForecast } from "@/lib/forecast/year";
 import { voiceIssues } from "@/lib/voice/rules.mjs";
 import { daySummary, monthSummary, transitReading, weekSummary, yearSummary } from "./generate";
 
-const input: PersonInput = {
-  name: "Test",
-  birthDate: "1992-10-05",
-  birthTime: "00:20",
-  timePrecision: "exact",
-  city: { name: "Recife", region: "Pernambuco", country: "BR", lat: -8.05, lon: -34.88, tz: "America/Recife" },
-  houseSystem: "placidus",
-  goals: "",
-};
-const topCycle = yearForecast({ ...input, id: "x", planYears: [2027] }, 2027).transits[0].cycle.id;
-
-const clean = {
-  summary: "Saturno faz quadratura com o seu Ascendente ao longo de 2027.",
-  positives: ["Você tende a ganhar clareza sobre o que sustentar."],
-  negatives: ["Cansaço e cobrança costumam aparecer."],
-  attention: ["Em 1º de junho de 2027, evite decisões por impulso."],
-  opportunities: ["Rotinas simples tendem a render nas passagens seguintes."],
-};
-const summary = { theme: "Um ano de estrutura", body: "O ano pede constância.", focus: ["Revisar prioridades."], avoid: ["Assumir tudo de uma vez."] };
-
-/** A mock that answers with each item of `answers` in turn and records the prompts. */
-function mock(...answers: unknown[]) {
-  const prompts: string[] = [];
-  const model = new MockLanguageModelV4({
-    doGenerate: async (options) => {
-      prompts.push(JSON.stringify(options.prompt));
-      return {
-        content: [{ type: "text", text: JSON.stringify(answers[Math.min(prompts.length - 1, answers.length - 1)]) }],
-        finishReason: { unified: "stop", raw: undefined },
-        usage: { inputTokens: { total: 100, noCache: 100, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: 50, text: 50, reasoning: undefined } },
-        warnings: [],
-      };
-    },
-  });
-  return { model, prompts };
-}
+const input = personInput();
+const topCycle = yearForecast(storedPerson(), 2027).transits[0].cycle.id;
 
 function setup() {
   const db = openDb(":memory:");
@@ -53,17 +21,17 @@ function setup() {
 describe("generating readings", () => {
   it("writes a reading once and serves it from the database afterwards", async () => {
     const { db, plan } = setup();
-    const { model, prompts } = mock(clean);
-    expect(await transitReading(plan, topCycle, { db, model })).toEqual({ ok: true, reading: clean, cached: false });
-    expect(await transitReading(plan, topCycle, { db, model })).toEqual({ ok: true, reading: clean, cached: true });
+    const { model, prompts } = mockModel(SAMPLE.transit);
+    expect(await transitReading(plan, topCycle, { db, model })).toEqual({ ok: true, reading: SAMPLE.transit, cached: false });
+    expect(await transitReading(plan, topCycle, { db, model })).toEqual({ ok: true, reading: SAMPLE.transit, cached: true });
     expect(prompts).toHaveLength(1);
   });
 
   it("writes a stored reading again when asked, replacing it", async () => {
     const { db, plan } = setup();
-    await transitReading(plan, topCycle, { db, model: mock(clean).model });
-    const again = { ...clean, summary: "Uma leitura nova." };
-    const { model, prompts } = mock(again);
+    await transitReading(plan, topCycle, { db, model: mockModel(SAMPLE.transit).model });
+    const again = { ...SAMPLE.transit, summary: "Uma leitura nova." };
+    const { model, prompts } = mockModel(again);
     expect(await transitReading(plan, topCycle, { db, model, regenerate: true })).toEqual({ ok: true, reading: again, cached: false });
     expect(prompts).toHaveLength(1);
     expect(await transitReading(plan, topCycle, { db, model })).toMatchObject({ reading: again, cached: true });
@@ -71,29 +39,29 @@ describe("generating readings", () => {
 
   it("keeps the stored reading when writing it again fails", async () => {
     const { db, plan } = setup();
-    await transitReading(plan, topCycle, { db, model: mock(clean).model });
+    await transitReading(plan, topCycle, { db, model: mockModel(SAMPLE.transit).model });
     const failing = new MockLanguageModelV4({
       doGenerate: async () => {
         throw new Error("provider down");
       },
     });
     await expect(transitReading(plan, topCycle, { db, model: failing, regenerate: true })).rejects.toThrow();
-    expect(await transitReading(plan, topCycle, { db, model: failing })).toMatchObject({ reading: clean, cached: true });
+    expect(await transitReading(plan, topCycle, { db, model: failing })).toMatchObject({ reading: SAMPLE.transit, cached: true });
   });
 
   it("asks for one rewrite when the reading breaks a voice rule, quoting the passage", async () => {
     const { db, plan } = setup();
-    const slipped = { ...clean, negatives: ["A sensação de carregar tudo sozinho é comum."] };
-    const { model, prompts } = mock(slipped, clean);
+    const slipped = { ...SAMPLE.transit, negatives: ["A sensação de carregar tudo sozinho é comum."] };
+    const { model, prompts } = mockModel(slipped, SAMPLE.transit);
     const result = await transitReading(plan, topCycle, { db, model });
-    expect(result).toMatchObject({ ok: true, reading: clean });
+    expect(result).toMatchObject({ ok: true, reading: SAMPLE.transit });
     expect(prompts).toHaveLength(2);
     expect(prompts[1]).toContain("carregar tudo sozinho");
   });
 
   it("writes in the plan's language, whatever the interface language", async () => {
     const { db, plan } = setup();
-    const { model, prompts } = mock(summary);
+    const { model, prompts } = mockModel(SAMPLE.summary);
     await yearSummary(plan, { db, model });
     expect(prompts[0]).toContain("Responda somente em português do Brasil");
   });
@@ -105,30 +73,51 @@ describe("generating readings", () => {
 
   it("answers notFound for an unknown person, year, transit or month", async () => {
     const { db, plan } = setup();
-    const { model } = mock(clean);
+    const { model } = mockModel(SAMPLE.transit);
     expect(await transitReading({ ...plan, personId: "nobody" }, topCycle, { db, model })).toMatchObject({ problem: "notFound" });
     expect(await transitReading({ ...plan, year: 2030 }, topCycle, { db, model })).toMatchObject({ problem: "notFound" });
     expect(await transitReading(plan, "pluto-trine-nothing", { db, model })).toMatchObject({ problem: "notFound" });
     expect(await monthSummary(plan, 13, { db, model })).toMatchObject({ problem: "notFound" });
   });
 
+  it("answers notFound when the person is deleted while their reading is written, still logging the tokens spent", async () => {
+    const { db, plan } = setup();
+    const { model } = mockModel(SAMPLE.transit);
+    const deleting = new MockLanguageModelV4({
+      doGenerate: async (options) => {
+        deletePerson(db, plan.personId);
+        return model.doGenerate(options);
+      },
+    });
+    expect(await transitReading(plan, topCycle, { db, model: deleting })).toEqual({ ok: false, problem: "notFound" });
+    expect(usageByDay(db)).toMatchObject([{ readings: 1, inputTokens: 100, outputTokens: 50 }]);
+    expect(db.prepare("SELECT count(*) AS n FROM readings").get()).toEqual({ n: 0 });
+  });
+
+  it("keeps a person's readings when only their name changes", async () => {
+    const { db, plan } = setup();
+    await monthSummary(plan, 8, { db, model: mockModel(SAMPLE.summary).model });
+    updatePerson(db, plan.personId, { ...input, name: "Outro nome" });
+    expect(await monthSummary(plan, 8, { db, model: mockModel(SAMPLE.summary).model })).toMatchObject({ cached: true });
+  });
+
   it("discards a person's readings when their data changes", async () => {
     const { db, plan } = setup();
-    const first = mock(summary);
+    const first = mockModel(SAMPLE.summary);
     await monthSummary(plan, 8, { db, model: first.model });
     updatePerson(db, plan.personId, { ...input, goals: "Mudar de cidade" });
-    const second = mock(summary);
+    const second = mockModel(SAMPLE.summary);
     expect(await monthSummary(plan, 8, { db, model: second.model })).toMatchObject({ cached: false });
     expect(second.prompts[0]).toContain("Mudar de cidade");
   });
 });
 
 describe("week and day summaries", () => {
-  const week = { ...summary, days: [{ date: "2027-01-07", text: "Anotar intenções na Lua Nova." }] };
+  const week = { ...SAMPLE.summary, days: [{ date: "2027-01-07", text: "Anotar intenções na Lua Nova." }] };
 
   it("writes a week, including one that starts in the previous year", async () => {
     const { db, plan } = setup();
-    const { model, prompts } = mock(week);
+    const { model, prompts } = mockModel(week);
     expect(await weekSummary(plan, "2027-01-03", { db, model })).toMatchObject({ ok: true, reading: week });
     expect(await weekSummary(plan, "2026-12-27", { db, model })).toMatchObject({ ok: true });
     expect(prompts[0]).toContain("2027-01-09");
@@ -136,14 +125,14 @@ describe("week and day summaries", () => {
 
   it("writes a day in one or two sentences", async () => {
     const { db, plan } = setup();
-    const { model, prompts } = mock({ summary: "Um dia para anotar intenções." });
+    const { model, prompts } = mockModel({ summary: "Um dia para anotar intenções." });
     expect(await daySummary(plan, "2027-01-07", { db, model })).toMatchObject({ ok: true, reading: { summary: "Um dia para anotar intenções." } });
     expect(prompts[0]).toContain("one or two sentences");
   });
 
   it("refuses dates outside the plan's year, impossible dates and weeks that do not start on Sunday", async () => {
     const { db, plan } = setup();
-    const { model } = mock(week);
+    const { model } = mockModel(week);
     expect(await weekSummary(plan, "2028-01-02", { db, model })).toMatchObject({ problem: "notFound" });
     expect(await daySummary(plan, "2026-12-31", { db, model })).toMatchObject({ problem: "notFound" });
     expect(await daySummary(plan, "7 de janeiro", { db, model })).toMatchObject({ problem: "notFound" });

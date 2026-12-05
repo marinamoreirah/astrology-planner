@@ -67,17 +67,22 @@ export function createPerson(db: Db, input: PersonInput, year: number): string {
   return id;
 }
 
-/** Updates a person. Their readings were written from the old birth data and goals, so they are discarded. */
+/**
+ * Updates a person. Readings are written from the birth data, place, house system and goals, so they are
+ * discarded when any of those change; a new name changes nothing the LLM sees, so readings survive it.
+ */
 export function updatePerson(db: Db, id: string, input: PersonInput): boolean {
   return db.transaction(() => {
-    const result = db
-      .prepare(
-        `UPDATE people SET name = @name, birth_date = @birth_date, birth_time = @birth_time, time_precision = @time_precision,
-         city = @city, house_system = @house_system, goals = @goals, updated_at = datetime('now') WHERE id = @id`,
-      )
-      .run({ id, ...params(input) });
-    if (result.changes) deleteReadings(db, id);
-    return result.changes > 0;
+    const before = db.prepare("SELECT * FROM people WHERE id = ?").get(id) as PersonRow | undefined;
+    if (!before) return false;
+    const after = params(input);
+    db.prepare(
+      `UPDATE people SET name = @name, birth_date = @birth_date, birth_time = @birth_time, time_precision = @time_precision,
+       city = @city, house_system = @house_system, goals = @goals, updated_at = datetime('now') WHERE id = @id`,
+    ).run({ id, ...after });
+    const readingsChange = (Object.keys(after) as (keyof typeof after)[]).some((k) => k !== "name" && after[k] !== before[k]);
+    if (readingsChange) deleteReadings(db, id);
+    return true;
   })();
 }
 

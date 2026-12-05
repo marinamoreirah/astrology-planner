@@ -91,7 +91,9 @@ async function reading<T extends Text>(
   // One rewrite at most: a second slip is rare, and the reader still gets a reading instead of an error
   if (feedback.length) result = await job.run({ ...ctx, feedback });
 
-  saveReading(db, key, result, { engineVersion: ENGINE_VERSION, model: config.ok ? config.model : "mock", usage });
+  const saved = saveReading(db, key, result, { engineVersion: ENGINE_VERSION, model: config.ok ? config.model : "mock", usage });
+  // The person or plan was deleted while the reading was being written
+  if (!saved) return { ok: false, problem: "notFound" };
   return { ok: true, reading: result, cached: false };
 }
 
