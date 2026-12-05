@@ -15,6 +15,7 @@ import { isPeriodRef, READING_KINDS, type ReadingKind } from "@/lib/readings/rep
  * of it or nothing, so a file edited by hand can never leave a plan the app cannot open.
  */
 
+// The app was called Astrology Planner when this format was defined; the id stays so every backup keeps importing
 const FORMAT = "astrology-planner";
 const VERSION = 1;
 

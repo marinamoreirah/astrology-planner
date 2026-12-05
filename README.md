@@ -1,4 +1,4 @@
-# Astrology Planner
+# Astro Plan
 
 An open-source, local-first astrology planner. It calculates your natal chart, finds the transits that matter most for your year, and lays them out in a calendar you can zoom from the whole year down to a single day. Each transit comes with its positive and negative impacts, what to watch out for, opportunities, the Moon phases and links to earlier moments of the same cycle.
 

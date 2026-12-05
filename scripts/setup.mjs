@@ -81,7 +81,7 @@ function askSecret(question) {
 /* ---------------- main ---------------- */
 
 const env = readEnv();
-console.log("\nAstrology Planner · local setup\n");
+console.log("\nAstro Plan · local setup\n");
 
 let locale = flag("locale") ?? (await ask(`Interface language [${LOCALES.join(" / ")}]`, env.NEXT_PUBLIC_DEFAULT_LOCALE || "en"));
 if (!LOCALES.includes(locale)) {

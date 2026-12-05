@@ -60,7 +60,7 @@ try {
 }
 
 /* Report */
-console.log("\nAstrology Planner · doctor\n");
+console.log("\nAstro Plan · doctor\n");
 for (const [icon, msg, fix] of results) console.log(`${icon} ${msg}${fix ? `\n    → ${fix}` : ""}`);
 const failed = results.some(([icon]) => icon === "✗");
 console.log(failed ? "\nSome checks failed. Fix them and run `npm run doctor` again.\n" : "\nReady. Run `npm run dev` and open http://localhost:3000\n");
