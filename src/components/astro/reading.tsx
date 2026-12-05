@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/i18n/provider";
@@ -17,6 +17,8 @@ import { stagger } from "@/lib/motion";
 import { useWriteReading } from "@/components/readings/plan-readings";
 import { Button } from "@/components/ui/button";
 import { GlossaryText } from "@/components/glossary/glossary-text";
+import { QueryLink } from "@/components/app/query-link";
+import { calendarAt, transitDay } from "@/lib/routes";
 
 /* ---------------- Intensity: five sparkles ---------------- */
 
@@ -227,7 +229,8 @@ export function WriteReadingButton({
 /* ---------------- TransitCardCompact: lists and summaries ---------------- */
 /*
  * Hierarchy: 1) title  2) when (exact date in the planned year + end date)  3) weight (medallion color + sparkles).
- * The formula, house and sign live in the full card, which this one opens.
+ * The formula, house and sign live in the full reading, which `onOpen` shows; `calendarBase` adds a link to the
+ * first exact day in the calendar.
  */
 
 export function TransitCardCompact({
@@ -235,40 +238,22 @@ export function TransitCardCompact({
   className,
   style,
   onOpen,
+  calendarBase,
   year = 2027,
 }: {
   t: TransitReading;
   className?: string;
   style?: CSSProperties;
   onOpen?: () => void;
+  calendarBase?: string;
   year?: number;
 }) {
   const { t } = useI18n();
   // The exact date that matters is the first one inside the planned year
   const nextExact = transit.exact.find((d) => d.startsWith(String(year))) ?? transit.exact[0];
+  const action = "eyebrow inline-flex items-center gap-1 text-[0.6rem] text-primary underline-offset-4 hover:underline";
   return (
-    <OracleCard
-      pad="sm"
-      className={cn(
-        "group animate-rise",
-        onOpen &&
-          "cursor-pointer transition-transform duration-300 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 focus-visible:bg-sky-soft/45 focus-visible:outline-none",
-        className,
-      )}
-      style={style}
-      onClick={onOpen}
-      {...(onOpen && {
-        role: "button",
-        tabIndex: 0,
-        "aria-label": t.reading.openFull(transit.title),
-        onKeyDown: (e: KeyboardEvent) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onOpen();
-          }
-        },
-      })}
-    >
+    <OracleCard pad="sm" className={cn("animate-rise", className)} style={style}>
       <div className="flex items-center gap-4">
         {/* Weight in one block: medallion color = nature, sparkles = intensity */}
         <div className="flex shrink-0 flex-col items-center gap-1.5">
@@ -286,75 +271,112 @@ export function TransitCardCompact({
               {t.reading.until} {fmtShort(t, transit.end, true)}
             </span>
           </p>
+          {(onOpen || calendarBase) && (
+            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+              {onOpen && (
+                <button type="button" onClick={onOpen} className={action}>
+                  {t.reading.openReading} <ChevronRight className="size-3" aria-hidden />
+                </button>
+              )}
+              {calendarBase && (
+                <QueryLink href={calendarAt(calendarBase, "day", transitDay(transit, year))} className={action}>
+                  {t.reading.seeInCalendar} <ChevronRight className="size-3" aria-hidden />
+                </QueryLink>
+              )}
+            </div>
+          )}
         </div>
-
-        {onOpen && (
-          <ChevronRight
-            className="size-4 shrink-0 text-faint transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-ink"
-            aria-hidden
-          />
-        )}
       </div>
     </OracleCard>
   );
 }
 
-/* ---------------- Period summary (month / week) inside a portal ---------------- */
+/* ---------------- Period summary (year / month / week) inside a portal ---------------- */
 
 /**
  * A period's summary: its portal beside the reading. `portal` replaces the default portal (the year's periods);
- * `rewrite` lists the readings behind a written summary, so it can offer to write them again.
+ * `rewrite` lists the readings behind a written summary, so it can offer to write them again. Before the summary
+ * is written, the portal says so and offers `write` instead. With `calendarBase`, each key date opens its day.
  */
 export function PeriodSummaryCard({
   s,
   level,
   portal,
   rewrite,
+  write,
+  calendarBase,
 }: {
-  s: PeriodSummary;
+  s?: PeriodSummary;
   level: "year" | "month" | "week";
   portal?: ReactNode;
   rewrite?: ReadingJob[];
+  write?: ReadingJob[];
+  calendarBase?: string;
 }) {
   const { t } = useI18n();
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(260px,340px)_1fr] lg:items-start">
       {portal ?? (
         <div className="relative mx-auto w-full max-w-[340px] text-primary">
-          <Portal stars={{ count: 12 }} innerClassName="flex min-h-[380px] flex-col items-center justify-center gap-3">
+          <Portal stars={{ count: 12 }} innerClassName="flex min-h-[340px] flex-col items-center justify-center gap-3">
             <Eye size={30} className="text-ornament" />
             <p className="eyebrow text-muted">{t.summary[level]}</p>
-            <h3 className="display text-2xl text-ink">{s.title}</h3>
-            <p className="font-serif text-xl italic text-primary">{s.theme}</p>
+            {s ? (
+              <>
+                <h3 className="display text-2xl text-ink">{s.title}</h3>
+                <p className="font-serif text-xl italic text-primary">{s.theme}</p>
+              </>
+            ) : (
+              <>
+                <p className="font-serif italic text-muted">{t.summary.missing[level]}</p>
+                {write && <WriteReadingButton jobs={write} label={t.summary.write[level]} />}
+              </>
+            )}
           </Portal>
         </div>
       )}
-      <OracleCard className="animate-rise">
-        {s.body && (
-          <p className="mb-6 text-[1.08rem] leading-relaxed">
-            <GlossaryText>{s.body}</GlossaryText>
-          </p>
-        )}
-        {s.keyDates.length > 0 && (
-          <>
-            <h4 className="eyebrow text-muted">{t.summary.keyDates}</h4>
-            <ul className="mt-2 divide-y divide-dashed divide-line">
-              {s.keyDates.map((k) => (
-                <li key={k.date + k.label} className="flex items-center gap-3 py-2">
-                  <span className={cn("size-2 shrink-0 rounded-full", NATURE_STYLES[k.nature].fill)} />
-                  <span className="eyebrow w-14 shrink-0 text-[0.64rem] tabular-nums">{fmtShort(t, k.date)}</span>
-                  <span className="leading-snug">{k.label}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <ReadingBlock icon={<Key size={15} />} title={t.summary.focus} items={s.focus} tone="text-favorable" />
-          <ReadingBlock icon={<Eye size={15} />} title={t.summary.avoid} items={s.avoid} tone="text-tense" />
-        </div>
-        {rewrite && <WriteReadingButton jobs={rewrite} again className="mt-5" />}
-      </OracleCard>
+      {s && (
+        <OracleCard className="animate-rise">
+          {s.body && (
+            <p className="mb-6 text-[1.08rem] leading-relaxed">
+              <GlossaryText>{s.body}</GlossaryText>
+            </p>
+          )}
+          {s.keyDates.length > 0 && (
+            <>
+              <h4 className="eyebrow text-muted">{t.summary.keyDates}</h4>
+              <ul className="mt-2 divide-y divide-dashed divide-line">
+                {s.keyDates.map((k) => {
+                  const line = (
+                    <>
+                      <span className={cn("size-2 shrink-0 rounded-full", NATURE_STYLES[k.nature].fill)} />
+                      <span className="eyebrow w-14 shrink-0 text-[0.64rem] tabular-nums">{fmtShort(t, k.date)}</span>
+                      <span className="leading-snug">{k.label}</span>
+                    </>
+                  );
+                  return (
+                    <li key={k.date + k.label}>
+                      {calendarBase ? (
+                        <QueryLink href={calendarAt(calendarBase, "day", k.date)} className="group flex items-center gap-3 py-2 hover:text-primary">
+                          {line}
+                          <ChevronRight className="ml-auto size-3.5 shrink-0 text-faint group-hover:text-primary" aria-hidden />
+                        </QueryLink>
+                      ) : (
+                        <div className="flex items-center gap-3 py-2">{line}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <ReadingBlock icon={<Key size={15} />} title={t.summary.focus} items={s.focus} tone="text-favorable" />
+            <ReadingBlock icon={<Eye size={15} />} title={t.summary.avoid} items={s.avoid} tone="text-tense" />
+          </div>
+          {rewrite && <WriteReadingButton jobs={rewrite} again className="mt-5" />}
+        </OracleCard>
+      )}
     </div>
   );
 }

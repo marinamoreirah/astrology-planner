@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { CSSProperties, ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -28,7 +28,7 @@ import { MoonPhase } from "@/components/astro/moon-phase";
 import { CycleTimeline, EclipseMarker, IntensityMeter, TransitCard } from "@/components/astro/reading";
 import { ChartWheel } from "@/components/astro/chart-wheel";
 import { PositionsTable } from "@/components/astro/positions-table";
-import { CalendarExplorer } from "@/components/astro/calendar";
+import { CalendarExplorer } from "@/components/astro/calendar/explorer";
 import { ASPECT_IDS, ELEMENTS, NATURES, PLANET_IDS, SIGNS, SIGN_ORDER } from "@/lib/astro/symbols";
 import { getSampleData, type SampleData } from "@/lib/mock/sample-data";
 import { NATURE_STYLES } from "@/lib/nature-styles";
@@ -103,18 +103,24 @@ export default async function DesignSystemPage({ params }: PageProps<"/[locale]/
         <Primitives c={c} t={t} sample={sample} />
         <AstroComponents c={c} sample={sample} />
         <Section id="calendar" eyebrow={eyebrowFor(c, "calendar")} title={c.calendar.title} intro={c.calendar.intro}>
-          <CalendarExplorer
-            data={{
-              year: 2027,
-              month: 8,
-              transits: sample.transits,
-              days: sample.days,
-              monthSummaries: { 8: sample.monthSummary },
-              weekSummaries: { [sample.weekStart]: sample.weekSummary },
-              yearBars: sample.yearBars,
-              eclipses: sample.eclipses,
-            }}
-          />
+          {/* The zoom and day live in this page's URL too; the page has one sticky bar, so the calendar's sticks right under it */}
+          <Suspense>
+            <div className="[--calendar-top:var(--header-h)]">
+              <CalendarExplorer
+                base={`/${locale}/design-system`}
+                data={{
+                  year: 2027,
+                  month: 8,
+                  transits: sample.transits,
+                  days: sample.days,
+                  monthSummaries: { 8: sample.monthSummary },
+                  weekSummaries: { [sample.weekStart]: sample.weekSummary },
+                  yearBars: sample.yearBars,
+                  eclipses: sample.eclipses,
+                }}
+              />
+            </div>
+          </Suspense>
         </Section>
         <Voice c={c} />
       </main>

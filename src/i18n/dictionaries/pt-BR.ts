@@ -33,6 +33,8 @@ export const ptBR: Dictionary = {
     name: "Astrology Planner",
     tagline: "O seu ano no céu, dia a dia.",
     nav: { people: "Pessoas", glossary: "Glossário", settings: "Configurações" },
+    menu: "Menu",
+    closeMenu: "Fechar o menu",
   },
 
   notFound: {
@@ -65,8 +67,9 @@ export const ptBR: Dictionary = {
     deleteBody: "Os dados de nascimento e os planejamentos serão removidos deste computador. Não dá para desfazer.",
     deleteConfirm: "Apagar",
     chartTitle: "Mapa natal",
-    plansTitle: "Planejamentos",
-    openPlan: "Abrir planejamento",
+    plansTitle: "Anos",
+    openYear: "Abrir o ano",
+    areas: { chart: "Mapa", year: "Ano", calendar: "Calendário" },
     planHint: "Trânsitos, Luas e o calendário do ano.",
     timeNote: {
       exact: "Hora de nascimento exata",
@@ -119,8 +122,9 @@ export const ptBR: Dictionary = {
     ingress: (planet, sign, retrograde) => `${ptBR.planets[planet]} ${retrograde ? "volta para" : "entra em"} ${ptBR.signs[sign]}`,
     eclipseLabel: (type, kind) => `Eclipse ${type === "solar" ? "solar" : "lunar"} ${ECLIPSE_KIND_PT[kind] ?? kind}`,
     keyTransits: "Trânsitos-chave do ano",
-    calendar: "Calendário",
-    back: (name) => `Voltar para ${name}`,
+    asTimeline: "Linha do tempo",
+    asList: "Lista",
+    noPlan: (year) => `Ainda não há planejamento para ${year}`,
   },
 
   readings: {
@@ -271,7 +275,9 @@ export const ptBR: Dictionary = {
     intensity: (v) => `Intensidade ${v} de 5`,
     exactOn: "Exato em",
     until: "até",
-    openFull: (title) => `${title}: abrir a leitura completa`,
+    openReading: "Abrir a leitura",
+    seeInCalendar: "Ver no calendário",
+    seeTransitInCalendar: (title) => `${title}: ver no calendário`,
   },
 
   summary: {
@@ -281,6 +287,12 @@ export const ptBR: Dictionary = {
     keyDates: "Datas-chave",
     focus: "Privilegiar",
     avoid: "Evitar",
+    missing: {
+      year: "A leitura do ano ainda não foi escrita.",
+      month: "O resumo deste mês ainda não foi escrito.",
+      week: "O resumo desta semana ainda não foi escrito.",
+    },
+    write: { year: "Escrever a leitura do ano", month: "Escrever o resumo do mês", week: "Escrever o resumo da semana" },
   },
 
   calendar: {
@@ -288,13 +300,15 @@ export const ptBR: Dictionary = {
     month: "Mês",
     week: "Semana",
     day: "Dia",
-    previous: "Anterior",
-    next: "Próximo",
+    asMonths: "Meses",
+    today: "Hoje",
+    prev: { year: "Ano anterior", month: "Mês anterior", week: "Semana anterior", day: "Dia anterior" },
+    next: { year: "Próximo ano", month: "Próximo mês", week: "Próxima semana", day: "Próximo dia" },
+    openWeek: (range) => `Abrir a semana de ${range}`,
     quietWeekday: "Nenhum trânsito de destaque.",
     quietDay: "Nenhum trânsito importante para o seu mapa neste dia. É um bom dia para cuidar da rotina.",
     exactTooltip: (date) => `Exato em ${date}`,
     house: (n) => `casa ${n}`,
-    writeWeek: "Escrever o resumo da semana",
     writeWeekDays: "Escrever o resumo de cada dia",
     writeDay: "Escrever o resumo do dia",
     alsoToday: "Também hoje",

@@ -53,6 +53,14 @@
   color-scheme: dark;
 }
 
+/* Heights of the sticky bars, so each one stacks right under the one above it */
+:root {
+  --header-h: 3.5rem;
+  --person-bar-h: 3.25rem;
+  /* Where the calendar's own bar sticks: under the header and the person's bar */
+  --calendar-top: calc(var(--header-h) + var(--person-bar-h));
+}
+
 :root {
   /* Surfaces and text. Light = "Paper", dark = "Night" (the navy oracle card) */
   --bg: light-dark(var(--brand-paper), var(--brand-abyss));

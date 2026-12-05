@@ -29,6 +29,8 @@ export const en = {
     name: "Astrology Planner",
     tagline: "Your year in the sky, day by day.",
     nav: { people: "People", glossary: "Glossary", settings: "Settings" },
+    menu: "Menu",
+    closeMenu: "Close the menu",
   },
 
   notFound: {
@@ -61,8 +63,9 @@ export const en = {
     deleteBody: "Their birth details and plans will be removed from this computer. This cannot be undone.",
     deleteConfirm: "Delete",
     chartTitle: "Natal chart",
-    plansTitle: "Plans",
-    openPlan: "Open plan",
+    plansTitle: "Years",
+    openYear: "Open the year",
+    areas: { chart: "Chart", year: "Year", calendar: "Calendar" },
     planHint: "Transits, Moons and the calendar for the year.",
     timeNote: {
       exact: "Exact birth time",
@@ -117,8 +120,9 @@ export const en = {
       `${en.planets[planet]} ${retrograde ? "moves back into" : "enters"} ${en.signs[sign]}`,
     eclipseLabel: (type: "solar" | "lunar", kind: string) => `${kind[0].toUpperCase()}${kind.slice(1)} ${type} eclipse`,
     keyTransits: "Key transits of the year",
-    calendar: "Calendar",
-    back: (name: string) => `Back to ${name}`,
+    asTimeline: "Timeline",
+    asList: "List",
+    noPlan: (year: number) => `No plan for ${year} yet`,
   },
 
   readings: {
@@ -274,7 +278,9 @@ export const en = {
     intensity: (v: number) => `Intensity ${v} of 5`,
     exactOn: "Exact on",
     until: "until",
-    openFull: (title: string) => `${title}: open the full reading`,
+    openReading: "Open the reading",
+    seeInCalendar: "See in the calendar",
+    seeTransitInCalendar: (title: string) => `${title}: see in the calendar`,
   },
 
   summary: {
@@ -284,6 +290,12 @@ export const en = {
     keyDates: "Key dates",
     focus: "Lean into",
     avoid: "Avoid",
+    missing: {
+      year: "The reading of the year is not written yet.",
+      month: "This month's summary is not written yet.",
+      week: "This week's summary is not written yet.",
+    },
+    write: { year: "Write the year's reading", month: "Write the month's summary", week: "Write the week's summary" },
   },
 
   calendar: {
@@ -291,13 +303,15 @@ export const en = {
     month: "Month",
     week: "Week",
     day: "Day",
-    previous: "Previous",
-    next: "Next",
+    asMonths: "Months",
+    today: "Today",
+    prev: { year: "Previous year", month: "Previous month", week: "Previous week", day: "Previous day" },
+    next: { year: "Next year", month: "Next month", week: "Next week", day: "Next day" },
+    openWeek: (range: string) => `Open the week of ${range}`,
     quietWeekday: "No major transits.",
     quietDay: "No major transits for your chart on this day. It is a good day to look after your routine.",
     exactTooltip: (date: string) => `Exact on ${date}`,
     house: (n: number) => `house ${n}`,
-    writeWeek: "Write the week's summary",
     writeWeekDays: "Write a summary for each day",
     writeDay: "Write the day's summary",
     alsoToday: "Also today",

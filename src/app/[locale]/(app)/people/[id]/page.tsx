@@ -7,13 +7,14 @@ import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { fmtDayMonthYear } from "@/lib/format";
 import { getPerson } from "@/lib/data";
+import { personHref, yearHref } from "@/lib/routes";
 import { Button } from "@/components/ui/button";
-import { OracleCard, Portal, SectionTitle } from "@/components/ui/card";
+import { OracleCard, Portal } from "@/components/ui/card";
 import { Notice } from "@/components/app/notice";
 import { ChartWheel } from "@/components/astro/chart-wheel";
 import { PositionsTable } from "@/components/astro/positions-table";
 
-/** A person: birth details, natal chart and their yearly plans. */
+/** A person's Chart area: birth details, their planned years and the natal chart. The bar above names them. */
 export default function PersonPage({ params }: PageProps<"/[locale]/people/[id]">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
@@ -30,15 +31,16 @@ async function PersonContent({ params }: { params: PageProps<"/[locale]/people/[
   if (!data) notFound();
   const { person, chart } = data;
   const t = getDictionary(locale);
-  const base = `/${locale}/people/${person.id}`;
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionTitle title={person.name}>
+      {/* The person's bar shows the name; the page still needs its heading */}
+      <h1 className="sr-only">{person.name}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-lg text-muted">
           {t.people.born(fmtDayMonthYear(t, person.birthDate), person.city.name)}
           {person.timePrecision !== "unknown" && `, ${person.birthTime}`}
-        </SectionTitle>
+        </p>
         <div className="flex gap-2">
           <Button asChild variant="ghost" size="sm">
             <a href={`/api/backup?personId=${person.id}`} download>
@@ -46,7 +48,7 @@ async function PersonContent({ params }: { params: PageProps<"/[locale]/people/[
             </a>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href={`${base}/edit`}>
+            <Link href={`${personHref(locale, person.id)}/edit`}>
               <Pencil /> {t.person.edit}
             </Link>
           </Button>
@@ -58,11 +60,11 @@ async function PersonContent({ params }: { params: PageProps<"/[locale]/people/[
         <h2 className="eyebrow text-muted">{t.person.plansTitle}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {person.planYears.map((year) => (
-            <Link key={year} href={`${base}/${year}`} className="group block">
+            <Link key={year} href={yearHref(locale, person.id, year)} className="group block">
               <Portal className="text-primary transition-transform duration-300 group-hover:-translate-y-0.5" innerClassName="flex flex-col items-center gap-2 pt-10 text-ink">
                 <span className="display text-4xl">{year}</span>
                 <span className="text-sm text-muted">{t.person.planHint}</span>
-                <span className="eyebrow mt-2 text-[0.62rem] text-primary">{t.person.openPlan}</span>
+                <span className="eyebrow mt-2 text-[0.62rem] text-primary">{t.person.openYear}</span>
               </Portal>
             </Link>
           ))}

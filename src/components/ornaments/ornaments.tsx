@@ -165,6 +165,27 @@ export function Constellation(props: P) {
   );
 }
 
+/** Chart wheel: the birth chart, as the icon of a person's Chart area. */
+export function Wheel(props: P) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M3.5 12H8M16 12h4.5M12 3.5V8M12 16v4.5" />
+    </Svg>
+  );
+}
+
+/** A portal holding days: the icon of a person's Calendar area. */
+export function ArchDays(props: P) {
+  return (
+    <Svg {...props}>
+      <path d="M5 20V10a7 7 0 0 1 14 0v10ZM5 20h14" />
+      <path d="M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01" />
+    </Svg>
+  );
+}
+
 /** Raios de canto, como nas bordas da capa. Usar em cantos de molduras. */
 export function CornerRays({ size = 64, className, ...rest }: P) {
   return (
