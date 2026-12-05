@@ -54,4 +54,10 @@ describe("finding terms in a reading", () => {
   it("finds inflected forms and multiword terms", () => {
     expect(terms("Mercúrio retrógrado na Lua Nova em Áries.")).toEqual(["retrograde:retrógrado", "newMoon:Lua Nova"]);
   });
+
+  it("finds a house by number or by ordinal in English", () => {
+    const en = termFinder(glossaryText("en"));
+    const ids = (s: string) => en(s).flatMap((p) => (typeof p === "string" ? [] : [p.term]));
+    expect(ids("Saturn in your 10th house, then house 4.")).toEqual(["house10", "house4"]);
+  });
 });
