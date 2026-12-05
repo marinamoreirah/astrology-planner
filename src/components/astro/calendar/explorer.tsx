@@ -112,7 +112,7 @@ export function CalendarExplorer({ data, base, today, otherYears = {} }: Props) 
           write={[{ kind: "month", month }]}
           rewrite={data.monthSummaries?.[month] && [{ kind: "month", month }]}
           calendarBase={base}
-          aside={data.monthTransits[month].length > 0 && <MonthTransits ids={data.monthTransits[month]} index={index} year={year} calendarBase={base} />}
+          aside={data.monthTransits[month].length > 0 && <MonthTransits ids={data.monthTransits[month]} index={index} year={year} />}
         />
         <div className="space-y-3">
           <Legend />

@@ -20,13 +20,13 @@ function monthWeeks(year: number, month: number) {
   return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7) as (string | null)[]);
 }
 
-/** The key transits active during a month, in smaller cards than the Year area's: each opens its reading or its day. */
-export function MonthTransits({ ids, index, year, calendarBase }: { ids: string[]; index: CalendarIndex; year: number; calendarBase: string }) {
+/** The key transits active during a month, in smaller cards than the Year area's: each opens its reading. */
+export function MonthTransits({ ids, index, year }: { ids: string[]; index: CalendarIndex; year: number }) {
   const { t } = useI18n();
   return (
     <section className="space-y-3">
       <h2 className="eyebrow text-muted">{t.calendar.activeThisMonth}</h2>
-      <TransitList transits={ids.map((id) => index.byId[id])} year={year} calendarBase={calendarBase} dense />
+      <TransitList transits={ids.map((id) => index.byId[id])} year={year} dense />
     </section>
   );
 }
