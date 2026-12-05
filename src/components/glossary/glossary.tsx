@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { Search } from "lucide-react";
+import { CalendarCheck, Coins, Compass, Flame, HeartHandshake, House, MessageCircle, Mountain, Palette, Search, UserRound, Users, Waves, type LucideIcon } from "lucide-react";
 import { stagger } from "@/lib/motion";
 import { useI18n } from "@/i18n/provider";
 import { fold, GLOSSARY_CATEGORIES, TERMS, termsIn, type GlossaryCategory, type GlossaryText, type TermId } from "@/lib/glossary";
@@ -19,6 +19,22 @@ const CATEGORY_ORNAMENT: Record<GlossaryCategory, typeof Sun> = {
   motion: Comet,
   moon: Crescent,
   techniques: Key,
+};
+
+/** Each house shows its area of life: self, money, talk, home, joy, routine, partners, change, horizons, career, friends, retreat. */
+const HOUSE_ICON: Partial<Record<TermId, LucideIcon>> = {
+  house1: UserRound,
+  house2: Coins,
+  house3: MessageCircle,
+  house4: House,
+  house5: Palette,
+  house6: CalendarCheck,
+  house7: HeartHandshake,
+  house8: Flame,
+  house9: Compass,
+  house10: Mountain,
+  house11: Users,
+  house12: Waves,
 };
 
 /**
@@ -134,6 +150,8 @@ function TermGlyph({ id }: { id: TermId }) {
   const { category, glyph } = TERMS[id];
   if (glyph && "aspect" in glyph) return <AspectGlyph id={glyph.aspect} />;
   if (glyph) return <PlanetGlyph id={glyph.planet} title={false} />;
+  const Icon = HOUSE_ICON[id];
+  if (Icon) return <Icon size={18} strokeWidth={1.5} className="text-primary" aria-hidden />;
   const Ornament = CATEGORY_ORNAMENT[category];
   return <Ornament size={16} className="text-primary" />;
 }
