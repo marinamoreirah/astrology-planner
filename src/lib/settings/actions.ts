@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { db } from "@/lib/db";
@@ -16,15 +15,12 @@ const API_KEY = /^[\x21-\x7e]{8,512}$/;
 
 export type SaveState = { ok: boolean; error?: "model" | "key" | "prices" } | null;
 
-/** Saves the app's language, for every screen and every reading written from now on, then opens `path` in it. */
-export async function chooseLanguage(form: FormData) {
-  const locale = String(form.get("locale"));
-  const path = String(form.get("path") ?? "");
+/** Saves the app's language, for every screen and every reading written from now on. The caller then reloads the page in it. */
+export async function chooseLanguage(locale: string) {
   if (!isLocale(locale)) throw new Error("Unknown locale");
   saveAppLocale(db(), locale);
   // The proxy reads the cookie to open unprefixed URLs ("/") in this language
   (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
-  redirect(`/${locale}${path.startsWith("/") && !path.startsWith("//") ? path : ""}`);
 }
 
 /**
@@ -62,5 +58,4 @@ export async function eraseEverything() {
   // Back to the first run: the keys typed in the app and the language go too
   setEnvVars(Object.fromEntries(Object.values(PROVIDERS).map((p) => [p.keyVar, ""])));
   (await cookies()).delete(LOCALE_COOKIE);
-  redirect("/");
 }
