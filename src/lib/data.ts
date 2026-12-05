@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
+import { addDays, isoOf, weekStartOf } from "@/lib/format";
 import { signOf } from "@/lib/astro/symbols";
 import { natalChart } from "@/lib/astro/natal";
 import { db } from "@/lib/db";
@@ -12,7 +13,10 @@ import { planView, type StoredReadings } from "@/lib/forecast/plan-view";
 import { ENGINE_VERSION } from "@/lib/astro/natal";
 import { KEY_TRANSITS } from "@/lib/plans";
 import { periodRef, planLocale, planReadings } from "@/lib/readings/repository";
-import { providerConfig } from "@/lib/brain/provider";
+import { keysPresent, providerConfig } from "@/lib/brain/provider";
+import { defaultModel, isProviderId } from "@/lib/brain/models";
+import { llmChoice, prices } from "@/lib/settings/repository";
+import { usageByDay } from "@/lib/readings/repository";
 import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
 
 /*
@@ -61,8 +65,8 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
   };
 
   // The first batch: the year and the theme of each of its parts, its key transits and the twelve months.
-  // Other transits are written when opened
-  const missing: ReadingJob[] = [
+  // Weeks and days join it when the person asks for them; otherwise each is written when opened
+  const base: ReadingJob[] = [
     ...(stored.year() ? [] : [{ kind: "year" as const }]),
     ...forecast.periods.flatMap((_, index) => (stored.period(index) ? [] : [{ kind: "period" as const, index }])),
     ...forecast.transits
@@ -73,15 +77,51 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
       .filter((m) => !stored.month(m))
       .map((month) => ({ kind: "month" as const, month })),
   ];
-  const provider = providerConfig();
+  const lastDay = isoOf(year, 12, 31);
+  const weeks: ReadingJob[] = [];
+  for (let start = weekStartOf(isoOf(year, 1, 1)); start <= lastDay; start = addDays(start, 7)) {
+    if (!stored.week(start)) weeks.push({ kind: "week", start });
+  }
+  const days: ReadingJob[] = [];
+  for (let date = isoOf(year, 1, 1); date <= lastDay; date = addDays(date, 1)) {
+    if (!stored.day(date)) days.push({ kind: "day", date });
+  }
+  const provider = providerConfig(process.env, llmChoice(database));
 
   return {
     person,
     ...planView(forecast, person.city.tz, getDictionary(locale), stored),
     readings: {
-      missing,
+      missing: { base, weeks, days },
       // What keeps readings from being written (no key, no model), or null when they can be
       problem: provider.ok ? null : provider.problem,
     },
   };
+}
+
+/** The provider and model in use, which keys are set (never the keys), and the prices typed in Settings. */
+export async function getLlmSettings() {
+  await connection();
+  const database = db();
+  const env = process.env;
+  const choice = llmChoice(database);
+  const config = providerConfig(env, choice);
+  const provider = choice.provider ?? (isProviderId(env.LLM_PROVIDER) ? env.LLM_PROVIDER : "anthropic");
+  return {
+    // Whether the person has picked a provider in the app yet: the first run asks until they do
+    chosen: !!choice.provider,
+    provider,
+    // The model in use, even while the key is missing, so the form starts from it
+    model: choice.model || (provider === env.LLM_PROVIDER && env.LLM_MODEL?.trim()) || defaultModel(provider) || "",
+    // What keeps readings from being written, or the model they are written with
+    status: config.ok ? ({ ok: true, model: config.model } as const) : ({ ok: false, problem: config.problem } as const),
+    keys: keysPresent(),
+  };
+}
+
+/** Readings written per day, and the prices that turn their tokens into a cost. */
+export async function getUsage() {
+  await connection();
+  const database = db();
+  return { days: usageByDay(database), prices: prices(database) };
 }

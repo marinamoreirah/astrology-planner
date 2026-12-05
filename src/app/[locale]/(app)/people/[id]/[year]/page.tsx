@@ -35,7 +35,7 @@ async function YearContent({ params }: { params: PageProps<"/[locale]/people/[id
     other ? { href: yearHref(locale, id, other), label: t.plan.title(other) } : { label: t.plan.noPlan(fallback) };
 
   const { readings } = plan;
-  const yearWritten = !readings.missing.some((job) => job.kind === "year");
+  const yearWritten = !readings.missing.base.some((job) => job.kind === "year");
   return (
     <PlanReadingsProvider value={{ personId: id, year, canWrite: readings.problem === null }}>
       <StepTitle

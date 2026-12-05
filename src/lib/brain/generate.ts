@@ -14,6 +14,7 @@ import { findReading, periodRef, planLocale, saveReading, type ReadingKey } from
 import { voiceIssues } from "@/lib/voice/rules.mjs";
 import { factsBuilder } from "./facts";
 import { interpretDay, interpretMonth, interpretPeriodTheme, interpretTransit, interpretWeek, interpretYear, type Context } from "./interpret";
+import { llmChoice } from "@/lib/settings/repository";
 import { languageModel, providerConfig, type ProviderProblem } from "./provider";
 import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "./schemas";
 
@@ -70,7 +71,7 @@ async function reading<T extends Text>(
   const stored = options.regenerate ? null : findReading<T>(db, key, ENGINE_VERSION);
   if (stored) return { ok: true, reading: stored, cached: true };
 
-  const config = providerConfig(options.env);
+  const config = providerConfig(options.env, llmChoice(db));
   const model = options.model ?? (config.ok ? languageModel(config) : null);
   if (!model) return { ok: false, problem: config.ok ? "unknownProvider" : config.problem };
   const usage = { inputTokens: 0, outputTokens: 0 };

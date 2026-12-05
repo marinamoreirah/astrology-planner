@@ -1,15 +1,17 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
-import { providerConfig } from "@/lib/brain/provider";
+import { getLlmSettings, getUsage } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { OracleCard, SectionTitle } from "@/components/ui/card";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Notice } from "@/components/app/notice";
 import { ImportBackup } from "@/components/app/import-backup";
+import { DeleteEverything } from "@/components/settings/delete-everything";
+import { LlmForm } from "@/components/settings/llm-form";
+import { Usage } from "@/components/settings/usage";
 import { GlossaryHighlightToggle } from "@/components/glossary/highlight-toggle";
 
 export default async function SettingsPage({ params }: PageProps<"/[locale]/settings">) {
@@ -44,10 +46,18 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
 
       <OracleCard>
         <h2 className="eyebrow text-muted">{t.settings.llm.title}</h2>
-        <Suspense fallback={<p className="mt-4 h-12 animate-pulse rounded-md bg-sunken" />}>
-          <LlmStatus t={t} />
+        <p className="mt-3 text-muted">{t.settings.llm.intro}</p>
+        <Suspense fallback={<p className="mt-4 h-40 animate-pulse rounded-md bg-sunken" />}>
+          <LlmSection t={t} />
         </Suspense>
-        <p className="mt-3 text-sm italic text-muted">{t.settings.llm.howTo}</p>
+      </OracleCard>
+
+      <OracleCard>
+        <h2 className="eyebrow text-muted">{t.settings.usage.title}</h2>
+        <p className="mt-3 text-muted">{t.settings.usage.intro}</p>
+        <Suspense fallback={<p className="mt-4 h-40 animate-pulse rounded-md bg-sunken" />}>
+          <UsageSection />
+        </Suspense>
       </OracleCard>
 
       <OracleCard>
@@ -61,24 +71,30 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
           </Button>
           <ImportBackup />
         </div>
+        <div className="mt-6 border-t border-line pt-4">
+          <DeleteEverything />
+        </div>
       </OracleCard>
     </div>
   );
 }
 
-/** Reads the provider and whether its key is set, per request, on the server. Never exposes the key. */
-async function LlmStatus({ t }: { t: Dictionary }) {
-  await connection();
-  const config = providerConfig();
-  const name = process.env.LLM_PROVIDER === "openai" ? "OpenAI" : "Anthropic";
+/** The provider and model, per request on the server. Only whether each key is set reaches the form. */
+async function LlmSection({ t }: { t: Dictionary }) {
+  const { status, ...settings } = await getLlmSettings();
   return (
-    <div className="mt-4 space-y-3">
-      <p>{t.settings.llm.provider(name)}</p>
-      {config.ok ? (
-        <Notice>{t.settings.llm.ready(config.model)}</Notice>
+    <>
+      <LlmForm settings={settings} />
+      {status.ok ? (
+        <p className="mt-4 text-sm italic text-muted">{t.settings.llm.ready(status.model)}</p>
       ) : (
-        <Notice tone="warning">{t.readings.problems[config.problem]}</Notice>
+        status.problem !== "missingKey" && <Notice tone="warning" className="mt-4">{t.readings.problems[status.problem]}</Notice>
       )}
-    </div>
+    </>
   );
+}
+
+async function UsageSection() {
+  const { days, prices } = await getUsage();
+  return <Usage days={days} prices={prices} />;
 }
