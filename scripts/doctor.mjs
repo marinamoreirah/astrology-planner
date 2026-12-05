@@ -36,8 +36,10 @@ if (defaultLocale) {
 /* Local database: the driver, and the provider and model picked in the app, which win over .env.local */
 const saved = await savedSettings(env.DATABASE_PATH || "./data/astrology.db");
 
-const provider = saved["llm.provider"] || env.LLM_PROVIDER;
-const source = saved["llm.provider"] ? "picked in the app" : ".env.local";
+// As in the app, a provider saved in Settings counts only when it is one the app knows, and the model goes with it
+const picked = isProviderId(saved["llm.provider"]);
+const provider = picked ? saved["llm.provider"] : env.LLM_PROVIDER;
+const source = picked ? "picked in the app" : ".env.local";
 if (!provider) warn("No LLM provider picked yet", "The app's first screen asks for it, or run: npm run setup");
 else if (!isProviderId(provider)) fail(`Unknown LLM provider "${provider}" (${source})`, `Use one of: ${PROVIDER_IDS.join(", ")}.`);
 else {
@@ -48,7 +50,7 @@ else {
   else if (!API_KEY_PATTERN.test(key)) warn(`${keyVar} is set but has an unexpected format`, "Paste the whole key again in Settings.");
   else ok(`${keyVar} is set`);
   // Same order as the app: the model picked in Settings, then LLM_MODEL when it belongs to this provider, then the default
-  const model = saved["llm.model"] || (provider === env.LLM_PROVIDER && env.LLM_MODEL) || defaultModel(provider);
+  const model = (picked && saved["llm.model"]?.trim()) || (provider === env.LLM_PROVIDER && env.LLM_MODEL?.trim()) || defaultModel(provider);
   if (model) ok(`Model: ${model}`);
   else warn(`No model set for ${PROVIDERS[provider].name}`, "Pick one in the app's Settings.");
 }
