@@ -1,5 +1,9 @@
 # 0005 · The language of the readings belongs to the plan
 
+**Superseded (December 2026):** the app now has one language, picked first on the first run and changed in Settings. Every reading follows it. Readings stay stored per language, so going back to a language shows what was written in it; the rest is offered for writing. The `plans.reading_locale` column was dropped (migration 5), and backups no longer write it (older files still import). The reason: a plan in one language under an interface in another mixed both on the same screen.
+
+The original decision, kept for the record:
+
 ## Context
 The interface switches between English and Portuguese instantly. LLM readings cannot: showing a plan in another language means generating its text again, which costs the user tokens. A plan with a yearly synthesis, 12 months and the weeks and days someone opened can cost about as much to regenerate as it did to create.
 

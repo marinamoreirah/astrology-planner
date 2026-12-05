@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale, type Locale } from "@/i18n/config";
+import { isLocale, LOCALES, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
-import { getLlmSettings, listPeople } from "@/lib/data";
+import { getAppLocale, getLlmSettings, listPeople } from "@/lib/data";
+import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { Button } from "@/components/ui/button";
 import { OracleCard, SectionTitle } from "@/components/ui/card";
 import { LlmForm } from "@/components/settings/llm-form";
@@ -25,7 +26,22 @@ export default async function PeoplePage({ params }: PageProps<"/[locale]">) {
 }
 
 async function People({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const [people, llm] = await Promise.all([listPeople(), getLlmSettings()]);
+  const [language, people, llm] = await Promise.all([getAppLocale(), listPeople(), getLlmSettings()]);
+
+  // The first run starts with the language, before anything else: every screen and reading follows it
+  if (!language)
+    return (
+      <OracleCard className="mx-auto max-w-md animate-rise text-center">
+        <h1 className="font-display text-2xl">{t.onboarding.chooseLanguage}</h1>
+        {LOCALES.filter((l) => l !== locale).map((l) => (
+          <p key={l} lang={l} className="mt-1 text-muted">
+            {getDictionary(l).onboarding.chooseLanguage}
+          </p>
+        ))}
+        <LocaleSwitcher locale={locale} path="" className="mx-auto mt-6" />
+      </OracleCard>
+    );
+
   const addButton = (
     <Button asChild>
       <Link href={`/${locale}/people/new`}>

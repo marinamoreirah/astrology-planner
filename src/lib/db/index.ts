@@ -87,6 +87,10 @@ const MIGRATIONS = [
   INSERT INTO usage (kind, model, input_tokens, output_tokens, created_at)
     SELECT kind, model, input_tokens, output_tokens, created_at FROM readings;
   `,
+  // 5: readings follow the app's language, not a language fixed per plan (ADR 0005, revised)
+  `
+  ALTER TABLE plans DROP COLUMN reading_locale;
+  `,
 ];
 
 export type Db = Database.Database;

@@ -552,7 +552,7 @@ function Primitives({ c, t, sample }: { c: DesignSystemContent; t: Dictionary; s
               <Field label={t.form.birthDate} htmlFor="ds-error" error={t.form.errorMessage}>
                 <Input id="ds-error" aria-invalid defaultValue="1890-02-31" />
               </Field>
-              <Notice>{t.settings.llm.keyFound("ANTHROPIC_API_KEY")}</Notice>
+              <Notice>{t.settings.llm.keySet}</Notice>
               <Notice tone="warning">{t.readings.problems.missingKey}</Notice>
               <EmptyState title={t.people.empty.title} body={t.people.empty.body} />
             </div>

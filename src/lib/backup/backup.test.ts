@@ -18,7 +18,7 @@ const reading = { theme: "Tema", body: "Corpo.", focus: ["Focar."], avoid: ["Evi
 
 function source() {
   const db = openDb(":memory:");
-  const id = createPerson(db, input, { year: 2027, readingLocale: "pt-BR" });
+  const id = createPerson(db, input, 2027);
   saveReading(db, key(id), reading, { engineVersion: 1, model: "claude-sonnet-5-5", usage: { inputTokens: 100, outputTokens: 50 } });
   return { db, id };
 }
@@ -53,7 +53,7 @@ describe("backups", () => {
 
   it("export one person on request", () => {
     const { db, id } = source();
-    createPerson(db, { ...input, name: "Other" }, { year: 2027, readingLocale: "en" });
+    createPerson(db, { ...input, name: "Other" }, 2027);
     expect(exportBackup(db, id).people.map((p) => p.name)).toEqual(["Test"]);
     expect(exportBackup(db).people).toHaveLength(2);
   });

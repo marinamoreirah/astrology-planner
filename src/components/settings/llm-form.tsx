@@ -7,7 +7,6 @@ import { saveLlm } from "@/lib/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
-import { Notice } from "@/components/app/notice";
 
 export type LlmSettings = {
   provider: ProviderId;
@@ -27,7 +26,6 @@ export function LlmForm({ settings }: { settings: LlmSettings }) {
     setProvider(p);
     setModel(p === settings.provider ? settings.model : (defaultModel(p) ?? ""));
   };
-  const { keyVar } = PROVIDERS[provider];
 
   return (
     <form action={action} className="mt-4 space-y-5">
@@ -59,11 +57,24 @@ export function LlmForm({ settings }: { settings: LlmSettings }) {
           ))}
         </datalist>
       </Field>
-      {settings.keys[provider] ? (
-        <Notice>{t.settings.llm.keyFound(keyVar)}</Notice>
-      ) : (
-        <Notice tone="warning">{t.settings.llm.keyMissing(keyVar)}</Notice>
-      )}
+      {/* Write-only: the saved key never comes back to the browser, so the field starts empty every time */}
+      <Field
+        label={t.settings.llm.apiKey}
+        htmlFor="llm-key"
+        hint={settings.keys[provider] ? t.settings.llm.keySet : `${t.settings.llm.keyMissing} ${t.settings.llm.keyWhere}`}
+        error={state?.error === "key" ? t.settings.llm.keyInvalid : undefined}
+      >
+        <Input
+          key={provider}
+          id="llm-key"
+          name="apiKey"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={settings.keys[provider] ? "••••••••••••" : undefined}
+          aria-invalid={state?.error === "key"}
+        />
+      </Field>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" size="sm" disabled={saving}>
           {t.settings.llm.save}

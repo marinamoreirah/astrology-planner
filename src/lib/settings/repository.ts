@@ -1,10 +1,11 @@
 import "server-only";
+import { isLocale, type Locale } from "@/i18n/config";
 import type { Db } from "@/lib/db";
 import { isProviderId } from "@/lib/brain/models";
 import type { LlmChoice } from "@/lib/brain/provider";
 
 /*
- * Choices made in the app, kept as key and value rows: the provider and model that write the readings, and the
+ * Choices made in the app, kept as key and value rows: the language, the provider and model that write the readings, and the
  * prices the usage view multiplies the token counts by. The API key is never stored here; it stays in .env.local.
  */
 
@@ -18,6 +19,16 @@ const write = (db: Db, values: Record<string, string>) => {
   const upsert = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value");
   db.transaction(() => Object.entries(values).forEach(([k, v]) => upsert.run(k, v)))();
 };
+
+/** The language picked on the first run or in Settings, or null until one is picked. */
+export function appLocale(db: Db): Locale | null {
+  const value = read(db, "locale");
+  return value && isLocale(value) ? value : null;
+}
+
+export function saveAppLocale(db: Db, locale: Locale) {
+  write(db, { locale });
+}
 
 /** The provider and model picked in Settings; empty until the person picks them. */
 export function llmChoice(db: Db): LlmChoice {
@@ -41,7 +52,7 @@ export function savePrices(db: Db, value: Prices | null) {
   else write(db, { "prices.input": String(value.input), "prices.output": String(value.output) });
 }
 
-/** Every person, plan, reading, choice and usage row, gone for good. The .env.local file and its key are left alone. */
+/** Every person, plan, reading, choice and usage row, gone for good. The keys in .env.local are cleared by the action. */
 export function deleteEverything(db: Db) {
   // Plans and readings go with their people (ON DELETE CASCADE)
   db.transaction(() => db.exec("DELETE FROM people; DELETE FROM settings; DELETE FROM usage;"))();

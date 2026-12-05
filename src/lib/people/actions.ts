@@ -22,8 +22,8 @@ export async function savePerson(_prev: SavePersonState, form: FormData): Promis
     if (!updatePerson(db(), id, result.person)) throw new Error("Person not found");
     redirect(`/${locale}/people/${id}`);
   }
-  // A new person starts with a plan for the default year, written in the language they are using now (ADR 0005)
-  const newId = createPerson(db(), result.person, { year: DEFAULT_PLAN_YEAR, readingLocale: locale });
+  // A new person starts with a plan for the default year
+  const newId = createPerson(db(), result.person, DEFAULT_PLAN_YEAR);
   redirect(`/${locale}/people/${newId}`);
 }
 

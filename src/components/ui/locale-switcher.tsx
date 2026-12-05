@@ -1,30 +1,34 @@
 import { cn } from "@/lib/cn";
+import { chooseLanguage } from "@/lib/settings/actions";
 import { segmentedGroup, segmentedItem } from "./segmented";
 import { LOCALES, LOCALE_NAMES, LOCALE_SHORT_NAMES, type Locale } from "@/i18n/config";
 
 /**
- * Links to the same page in every supported language. `path` is the route after the locale, e.g. "/design-system".
+ * The app's language, one button per supported language. Choosing saves it for every screen and every reading
+ * written from then on, and reopens `path` (the route after the locale, e.g. "/settings") in it.
  *
- * Plain <a> on purpose: each locale has its own root layout, and a client-side switch would re-create <html>
- * and drop the saved theme. A full page load runs the theme script again, and switching languages is rare.
+ * Each locale has its own root layout, so the switch is a full page load: the theme script runs again and the
+ * saved theme stays.
  */
 export function LocaleSwitcher({ locale, path, className }: { locale: Locale; path: string; className?: string }) {
   return (
-    <nav aria-label="Language" className={cn(segmentedGroup, className)}>
+    <form action={chooseLanguage} aria-label="Language" className={cn(segmentedGroup, className)}>
+      <input type="hidden" name="path" value={path} />
       {LOCALES.map((l) => (
-        <a
+        <button
           key={l}
-          href={`/${l}${path}`}
-          hrefLang={l}
+          type="submit"
+          name="locale"
+          value={l}
           lang={l}
-          aria-current={l === locale ? "page" : undefined}
+          aria-pressed={l === locale}
           aria-label={LOCALE_NAMES[l]}
           className={segmentedItem(l === locale)}
         >
           <span className="sm:hidden">{LOCALE_SHORT_NAMES[l]}</span>
           <span className="hidden sm:inline">{LOCALE_NAMES[l]}</span>
-        </a>
+        </button>
       ))}
-    </nav>
+    </form>
   );
 }

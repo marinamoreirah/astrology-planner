@@ -1,4 +1,7 @@
 export const LOCALES = ["en", "pt-BR"] as const;
+
+/** The cookie that remembers the language picked in the app, so "/" opens in it. */
+export const LOCALE_COOKIE = "locale";
 export type Locale = (typeof LOCALES)[number];
 
 export function isLocale(value: string): value is Locale {

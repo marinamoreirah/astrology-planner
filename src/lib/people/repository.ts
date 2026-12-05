@@ -54,15 +54,15 @@ export function findPerson(db: Db, id: string): Person | null {
   return row ? fromRow(row) : null;
 }
 
-/** Creates a person together with their first plan, whose readings will be written in `readingLocale`. */
-export function createPerson(db: Db, input: PersonInput, plan: { year: number; readingLocale: string }): string {
+/** Creates a person together with their first plan, for `year`. */
+export function createPerson(db: Db, input: PersonInput, year: number): string {
   const id = randomUUID();
   db.transaction(() => {
     db.prepare(
       `INSERT INTO people (id, name, birth_date, birth_time, time_precision, city, house_system, goals)
        VALUES (@id, @name, @birth_date, @birth_time, @time_precision, @city, @house_system, @goals)`,
     ).run({ id, ...params(input) });
-    db.prepare("INSERT INTO plans (person_id, year, reading_locale) VALUES (?, ?, ?)").run(id, plan.year, plan.readingLocale);
+    db.prepare("INSERT INTO plans (person_id, year) VALUES (?, ?)").run(id, year);
   })();
   return id;
 }

@@ -64,14 +64,6 @@ export function deleteReadings(db: Db, personId: string) {
   db.prepare("DELETE FROM readings WHERE person_id = ?").run(personId);
 }
 
-/** The language a plan's readings are written in (ADR 0005), or null when the plan does not exist. */
-export function planLocale(db: Db, personId: string, year: number): string | null {
-  const row = db.prepare("SELECT reading_locale FROM plans WHERE person_id = ? AND year = ?").get(personId, year) as
-    | { reading_locale: string }
-    | undefined;
-  return row?.reading_locale ?? null;
-}
-
 /** Readings written and tokens used per day on this computer's clock, oldest first. */
 export type UsageDay = { day: string; readings: number; inputTokens: number; outputTokens: number };
 

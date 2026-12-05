@@ -52,7 +52,8 @@ const person = z
     city: citySchema,
     houseSystem: z.enum(HOUSE_SYSTEMS),
     goals: z.string(),
-    plans: z.array(z.object({ year: z.number().int(), readingLocale: z.enum(LOCALES) })),
+    // Older files also name a reading language per plan; readings now follow the app's language, so it is ignored
+    plans: z.array(z.object({ year: z.number().int(), readingLocale: z.enum(LOCALES).optional() })),
     readings: z.array(reading),
   })
   // A time is required unless it is unknown, as in the person form
@@ -72,7 +73,7 @@ type BackupReading = BackupPerson["readings"][number];
 /** Everyone, or one person when `personId` is given. */
 export function exportBackup(db: Db, personId?: string): Backup {
   const people = personId ? [findPerson(db, personId)].filter((p) => p !== null) : listPeople(db);
-  const plans = db.prepare("SELECT year, reading_locale AS readingLocale FROM plans WHERE person_id = ? ORDER BY year");
+  const plans = db.prepare("SELECT year FROM plans WHERE person_id = ? ORDER BY year");
   const readings = db.prepare(
     `SELECT year, locale, kind, ref, engine_version AS engineVersion, model, content, input_tokens AS inputTokens, output_tokens AS outputTokens
      FROM readings WHERE person_id = ? ORDER BY year, kind, ref`,
@@ -116,7 +117,7 @@ export function importBackup(db: Db, backup: Backup): ImportResult {
   );
   const clearPlans = db.prepare("DELETE FROM plans WHERE person_id = ?");
   const clearReadings = db.prepare("DELETE FROM readings WHERE person_id = ?");
-  const insertPlan = db.prepare("INSERT INTO plans (person_id, year, reading_locale) VALUES (?, ?, ?)");
+  const insertPlan = db.prepare("INSERT INTO plans (person_id, year) VALUES (?, ?)");
   const insertReading = db.prepare(
     `INSERT INTO readings (person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens)
      VALUES (@personId, @year, @locale, @kind, @ref, @engineVersion, @model, @content, @inputTokens, @outputTokens)`,
@@ -128,7 +129,7 @@ export function importBackup(db: Db, backup: Backup): ImportResult {
       upsert.run({ ...p, city: JSON.stringify(p.city) });
       clearReadings.run(p.id);
       clearPlans.run(p.id);
-      for (const plan of p.plans) insertPlan.run(p.id, plan.year, plan.readingLocale);
+      for (const plan of p.plans) insertPlan.run(p.id, plan.year);
       for (const r of p.readings) insertReading.run({ ...r, personId: p.id, content: JSON.stringify(r.content) });
       result.people++;
       result.plans += p.plans.length;

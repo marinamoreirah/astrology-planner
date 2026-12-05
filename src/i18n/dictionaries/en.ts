@@ -160,6 +160,10 @@ export const en = {
     empty: (query: string) => `No term matches “${query}”.`,
   },
 
+  onboarding: {
+    chooseLanguage: "Choose your language",
+  },
+
   settings: {
     title: "Settings",
     appearance: "Appearance",
@@ -172,13 +176,16 @@ export const en = {
     off: "Off",
     llm: {
       title: "Interpretations",
-      intro: "Pick the provider and the model that write the readings. The API key stays in the .env.local file on this computer and never appears in the app.",
+      intro: "Pick the provider, the model and the API key that write the readings. The key is kept in the .env.local file on this computer and never appears in the app.",
       provider: "Provider",
       model: "Model",
       modelHint: "The model id, as your provider writes it.",
       modelInvalid: "Write the model id with letters, digits, dots, dashes or slashes.",
-      keyFound: (name: string) => `${name} is set in .env.local.`,
-      keyMissing: (name: string) => `${name} is not set yet. Run npm run setup in your terminal, or add it to .env.local, then restart the app.`,
+      apiKey: "API key",
+      keySet: "A key is saved on this computer. Type a new one to replace it.",
+      keyMissing: "No key saved yet. It is stored in the .env.local file on this computer and never shown again.",
+      keyInvalid: "Paste the whole key, with no spaces.",
+      keyWhere: "Get a key at console.anthropic.com or platform.openai.com. Your provider bills its use.",
       ready: (model: string) => `Readings are written with ${model}.`,
       save: "Save",
       saved: "Saved.",
@@ -216,7 +223,7 @@ export const en = {
       importFailed: "This file is not an Astrology Planner backup, so nothing was imported.",
       erase: "Delete everything",
       eraseBody:
-        "This deletes every person, plan and written reading from this computer, along with the choices made in Settings. It cannot be undone. Export a backup first if you may want them back. The API key in .env.local stays where it is.",
+        "This deletes every person, plan and written reading from this computer, along with the language, the provider, the API keys and the prices. The app opens as on its first run. It cannot be undone, so export a backup first if you may want your people back.",
       eraseConfirm: "Delete everything permanently",
     },
   },
