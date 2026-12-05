@@ -8,7 +8,8 @@ import { createPerson } from "@/lib/people/repository";
 import { personInput } from "@/test/fixtures";
 import { findReading, saveReading } from "./repository";
 import { usageByDay } from "./usage";
-import { jobSchema, READING_KINDS, refOf, writeChoices, type ReadingJob } from "./kinds";
+import { jobSchema, READING_KINDS, refOf, type ReadingJob } from "./kinds";
+import { writeChoices } from "./write-choices";
 
 describe("the reading kinds registry", () => {
   it("lists every kind once, in the order the plan writes them", () => {

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/provider";
-import { writeChoices, type Batch, type MissingJobs } from "@/lib/readings/kinds";
+import type { Batch, MissingJobs } from "@/lib/readings/kinds";
+import { writeChoices } from "@/lib/readings/write-choices";
 import type { ProviderProblem } from "@/lib/brain/provider";
 import { Button } from "@/components/ui/button";
 import { OracleCard } from "@/components/ui/card";

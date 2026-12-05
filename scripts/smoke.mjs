@@ -28,9 +28,11 @@ async function visit(path) {
   // A page moved to another language was not checked in this one
   const landed = new URL(res.url).pathname;
   // A part that fails inside a Suspense boundary still answers 200: React streams a switch to client rendering
-  // ($RX) carrying the error, so that marker counts as a failure too
+  // ($RX) carrying the error's digest or message, so that marker counts as a failure too. A bare $RX("B:0","")
+  // is not an error: a prerendered page leaves a part that reads the query string (useSearchParams) to the browser
   const streamed = html.match(/server rendering errored:\\n\\n([^"\\]+)/)?.[1];
-  const broken = !res.ok || html.includes('id="__next_error__"') || html.includes("$RX(");
+  const failedBoundary = html.split("$RX(").length - 1 > (html.match(/\$RX\("[^"]*",""\)/g)?.length ?? 0);
+  const broken = !res.ok || html.includes('id="__next_error__"') || failedBoundary;
   if (broken) failures++;
   const moved = landed !== new URL(BASE + path).pathname ? ` → ${landed}` : "";
   console.log(`${broken ? "✗" : "✓"} ${res.status} ${path}${moved}${streamed ? ` (${streamed})` : ""}`);
