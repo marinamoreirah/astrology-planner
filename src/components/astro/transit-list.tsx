@@ -8,14 +8,33 @@ import { Modal } from "@/components/ui/overlays";
 import { NatureBadge } from "@/components/ui/badge";
 import { IntensityMeter, TransitCardCompact, TransitDetails } from "./reading";
 
-/** Compact transit cards; each one opens its full reading in a modal, and with `calendarBase` its day in the calendar. */
-export function TransitList({ transits, year, calendarBase }: { transits: TransitReading[]; year?: number; calendarBase?: string }) {
+/** Compact transit cards (smaller with `dense`); each one opens its full reading in a modal, and with `calendarBase` its day in the calendar. */
+export function TransitList({
+  transits,
+  year,
+  calendarBase,
+  dense,
+}: {
+  transits: TransitReading[];
+  year?: number;
+  calendarBase?: string;
+  /** Smaller cards, for a narrow column. */
+  dense?: boolean;
+}) {
   const reading = useReadingModal(transits);
   return (
     <>
-      <div className="space-y-3">
+      <div className={dense ? "space-y-2" : "space-y-3"}>
         {transits.map((tr, i) => (
-          <TransitCardCompact key={tr.id} t={tr} year={year} style={stagger(i)} onOpen={() => reading.show(tr)} calendarBase={calendarBase} />
+          <TransitCardCompact
+            key={tr.id}
+            t={tr}
+            year={year}
+            style={stagger(i)}
+            onOpen={() => reading.show(tr)}
+            calendarBase={calendarBase}
+            dense={dense}
+          />
         ))}
       </div>
       {reading.modal}

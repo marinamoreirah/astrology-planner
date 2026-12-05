@@ -46,7 +46,7 @@ export function IntensityMeter({
 /* ---------------- Medallion: the transiting planet inside a tinted arch ---------------- */
 
 /** Arch tinted by the transit's nature. Decorative: the card title already names the planet. */
-export function TransitMedallion({ planet, nature, size = "md" }: { planet: PlanetId; nature: Nature; size?: "sm" | "md" }) {
+export function TransitMedallion({ planet, nature, size = "md" }: { planet: PlanetId; nature: Nature; size?: "xs" | "sm" | "md" }) {
   return (
     <ArchMedallion size={size} className={NATURE_STYLES[nature].tinted}>
       <PlanetGlyph id={planet} title={false} />
@@ -240,6 +240,7 @@ export function TransitCardCompact({
   onOpen,
   calendarBase,
   year = 2027,
+  dense,
 }: {
   t: TransitReading;
   className?: string;
@@ -247,24 +248,26 @@ export function TransitCardCompact({
   onOpen?: () => void;
   calendarBase?: string;
   year?: number;
+  /** Smaller type and medallion, for a narrow column beside a reading. */
+  dense?: boolean;
 }) {
   const { t } = useI18n();
   // The exact date that matters is the first one inside the planned year
   const nextExact = transit.exact.find((d) => d.startsWith(String(year))) ?? transit.exact[0];
   const action = "eyebrow inline-flex items-center gap-1 text-[0.6rem] text-primary underline-offset-4 hover:underline";
   return (
-    <OracleCard pad="sm" className={cn("animate-rise", className)} style={style}>
-      <div className="flex items-center gap-4">
+    <OracleCard pad="sm" className={cn("animate-rise", dense && "p-3", className)} style={style}>
+      <div className={cn("flex items-center", dense ? "gap-3" : "gap-4")}>
         {/* Weight in one block: medallion color = nature, sparkles = intensity */}
         <div className="flex shrink-0 flex-col items-center gap-1.5">
-          <TransitMedallion planet={transit.transiting} nature={transit.nature} size="sm" />
-          <IntensityMeter value={transit.intensity} nature={transit.nature} size={8} className="gap-px" />
+          <TransitMedallion planet={transit.transiting} nature={transit.nature} size={dense ? "xs" : "sm"} />
+          <IntensityMeter value={transit.intensity} nature={transit.nature} size={dense ? 7 : 8} className="gap-px" />
           <span className="sr-only">{t.nature[transit.nature]}</span>
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-[1.02rem] font-semibold leading-snug">{transit.title}</h3>
-          <p className="mt-1 text-sm tabular-nums text-muted">
+          <h3 className={cn("font-display font-semibold leading-snug", dense ? "text-[0.9rem]" : "text-[1.02rem]")}>{transit.title}</h3>
+          <p className={cn("mt-1 tabular-nums text-muted", dense ? "text-xs" : "text-sm")}>
             {t.reading.exactOn} <span className="font-semibold text-ink">{fmtShort(t, nextExact, true)}</span>
             <span aria-hidden> · </span>
             <span className="whitespace-nowrap">
@@ -272,7 +275,7 @@ export function TransitCardCompact({
             </span>
           </p>
           {(onOpen || calendarBase) && (
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+            <div className={cn("flex flex-wrap gap-y-1", dense ? "mt-1.5 gap-x-4" : "mt-2 gap-x-5")}>
               {onOpen && (
                 <button type="button" onClick={onOpen} className={action}>
                   {t.reading.openReading} <ChevronRight className="size-3" aria-hidden />
@@ -302,6 +305,7 @@ export function PeriodSummaryCard({
   s,
   level,
   portal,
+  aside,
   rewrite,
   write,
   calendarBase,
@@ -309,13 +313,16 @@ export function PeriodSummaryCard({
   s?: PeriodSummary;
   level: "year" | "month" | "week";
   portal?: ReactNode;
+  /** Shown under the portal, beside the reading on wide screens and after it on a phone. */
+  aside?: ReactNode;
   rewrite?: ReadingJob[];
   write?: ReadingJob[];
   calendarBase?: string;
 }) {
   const { t } = useI18n();
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(260px,340px)_1fr] lg:items-start">
+    // The reading spans both rows, so the aside sits right under the portal however long the reading is
+    <div className="grid gap-6 lg:grid-cols-[minmax(260px,340px)_1fr] lg:grid-rows-[auto_1fr] lg:items-start">
       {portal ?? (
         <div className="relative mx-auto w-full max-w-[340px] text-primary">
           <Portal stars={{ count: 12 }} innerClassName="flex min-h-[340px] flex-col items-center justify-center gap-3">
@@ -336,7 +343,7 @@ export function PeriodSummaryCard({
         </div>
       )}
       {s && (
-        <OracleCard className="animate-rise">
+        <OracleCard className="animate-rise lg:row-span-2">
           {s.body && (
             <p className="mb-6 text-[1.08rem] leading-relaxed">
               <GlossaryText>{s.body}</GlossaryText>
@@ -377,6 +384,7 @@ export function PeriodSummaryCard({
           {rewrite && <WriteReadingButton jobs={rewrite} again className="mt-5" />}
         </OracleCard>
       )}
+      {aside && <div className="lg:col-start-1">{aside}</div>}
     </div>
   );
 }
