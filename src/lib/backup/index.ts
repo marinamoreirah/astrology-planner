@@ -2,11 +2,10 @@ import "server-only";
 import { z } from "zod";
 import type { Db } from "@/lib/db";
 import { LOCALES } from "@/i18n/config";
-import { daySummarySchema, periodSummarySchema, periodThemeSchema, transitReadingSchema } from "@/lib/brain/schemas";
 import { BIRTH_TIME, birthDateSchema, citySchema } from "@/lib/people/validation";
 import { HOUSE_SYSTEMS, TIME_PRECISIONS } from "@/lib/people/types";
 import { findPerson, listPeople } from "@/lib/people/repository";
-import { isPeriodRef, READING_KINDS, type ReadingKind } from "@/lib/readings/repository";
+import { KINDS, READING_KINDS } from "@/lib/readings/kinds";
 
 /*
  * Backups: everything about a person in one JSON file, so data and paid readings survive a lost database
@@ -17,22 +16,22 @@ import { isPeriodRef, READING_KINDS, type ReadingKind } from "@/lib/readings/rep
 
 // The app was called Astrology Planner when this format was defined; the id stays so every backup keeps importing
 const FORMAT = "astrology-planner";
-const VERSION = 1;
+// 2: period themes are readings of their own kind. Version 1 files still import; older apps refuse version 2
+const VERSION = 2;
 
 /** Whether no two items share a key: the database holds each person, plan year and reading once. */
 const unique = <T>(items: T[], key: (item: T) => string) => new Set(items.map(key)).size === items.length;
 
-/** The schema a reading's content must match: the one the LLM's answer was checked against when written. */
-const contentSchema = (kind: ReadingKind, ref: string) =>
-  kind === "transit"
-    ? transitReadingSchema
-    : kind === "day"
-      ? daySummarySchema
-      : kind === "year" && isPeriodRef(ref)
-        ? periodThemeSchema
-        : periodSummarySchema;
+/** Version 1 files stored a period theme as a "year" reading under a "2027-period-1" reference. */
+const PERIOD_REF = /^\d{4}-period-\d+$/;
+const upgradeReading = (r: unknown) =>
+  r && typeof r === "object" && "kind" in r && r.kind === "year" && "ref" in r && typeof r.ref === "string" && PERIOD_REF.test(r.ref)
+    ? { ...r, kind: "period" }
+    : r;
 
-const reading = z
+const reading = z.preprocess(
+  upgradeReading,
+  z
   .object({
     year: z.number().int(),
     locale: z.enum(LOCALES),
@@ -44,7 +43,9 @@ const reading = z
     inputTokens: z.number().int(),
     outputTokens: z.number().int(),
   })
-  .refine((r) => contentSchema(r.kind, r.ref).safeParse(r.content).success, { path: ["content"] });
+  // The content must match the schema the LLM's answer was checked against when written
+  .refine((r) => KINDS[r.kind].content.safeParse(r.content).success, { path: ["content"] }),
+);
 
 const person = z
   .object({
@@ -65,7 +66,7 @@ const person = z
 
 export const backupSchema = z.object({
   format: z.literal(FORMAT),
-  version: z.literal(VERSION),
+  version: z.union([z.literal(1), z.literal(VERSION)]),
   exportedAt: z.string(),
   people: z.array(person).refine((people) => unique(people, (p) => p.id), "Duplicate person"),
 });

@@ -2,8 +2,6 @@ import { LOCALES } from "./locales.mjs";
 
 export { LOCALES };
 
-/** The cookie that remembers the language picked in the app, so "/" opens in it. */
-export const LOCALE_COOKIE = "locale";
 export type Locale = (typeof LOCALES)[number];
 
 export function isLocale(value: string): value is Locale {

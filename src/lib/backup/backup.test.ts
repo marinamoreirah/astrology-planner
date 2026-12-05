@@ -86,8 +86,11 @@ describe("backups", () => {
       expect(backupSchema.safeParse(withReading({ kind: "week", ref: "2027-01-03" })).success).toBe(true);
     });
 
-    it("accepts a period theme under its own reference", () => {
-      expect(backupSchema.safeParse(withReading({ ref: "2027-period-1", content: { theme: "Recolhimento" } })).success).toBe(true);
+    it("accepts a period theme, and reads one a version 1 file stored as a year reading", () => {
+      expect(backupSchema.safeParse(withReading({ kind: "period", ref: "2027-period-1", content: { theme: "Recolhimento" } })).success).toBe(true);
+      const old = { ...withReading({ ref: "2027-period-1", content: { theme: "Recolhimento" } }), version: 1 };
+      expect(backupSchema.parse(old).people[0].readings[0]).toMatchObject({ kind: "period", ref: "2027-period-1" });
+      expect(backupSchema.safeParse(withReading({ kind: "period", content: { summary: "Um dia." } })).success).toBe(false);
     });
 
     it("rejects impossible dates, missing times and unknown languages", () => {
@@ -113,6 +116,6 @@ describe("backups", () => {
 
   it("reject a file that is not a backup", () => {
     expect(backupSchema.safeParse({ hello: "world" }).success).toBe(false);
-    expect(backupSchema.safeParse({ format: "astrology-planner", version: 2, exportedAt: "", people: [] }).success).toBe(false);
+    expect(backupSchema.safeParse({ format: "astrology-planner", version: 3, exportedAt: "", people: [] }).success).toBe(false);
   });
 });

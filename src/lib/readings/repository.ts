@@ -1,5 +1,6 @@
 import "server-only";
 import type { Db } from "@/lib/db";
+import type { ReadingKind } from "./kinds";
 import { logUsage, type ReadingUsage } from "./usage";
 
 /*
@@ -8,15 +9,9 @@ import { logUsage, type ReadingUsage } from "./usage";
  * since the facts behind it may have changed.
  */
 
-export const READING_KINDS = ["transit", "year", "month", "week", "day"] as const;
-export type ReadingKind = (typeof READING_KINDS)[number];
 export type ReadingKey = { personId: string; year: number; locale: string; kind: ReadingKind; ref: string };
 
 type Row = { content: string };
-
-/** The reference a period theme is stored under: "2027-period-1" for the part of the year before the birthday. */
-export const periodRef = (year: number, index: number) => `${year}-period-${index + 1}`;
-export const isPeriodRef = (ref: string) => /^\d{4}-period-\d+$/.test(ref);
 
 export function findReading<T>(db: Db, key: ReadingKey, engineVersion: number): T | null {
   const row = db

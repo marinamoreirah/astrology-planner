@@ -44,7 +44,7 @@ Interpreting every day of a year at once would be slow and expensive, so reading
 - `people`: name, birth date and time, time precision (exact, approximate, unknown), place, time zone, goals for the year.
 - `plans`: one per person and year, with the language its readings are written in ([ADR 0005](decisions/0005-reading-language-per-plan.md)).
 - `forecasts`: scored events and cycles for a year.
-- `readings`: LLM output per person, plan year, language, kind (transit, year, month, week, day) and reference, with the engine version, model and tokens used. Editing a person's birth data, place, house system or goals discards their readings; a new name keeps them.
+- `readings`: LLM output per person, plan year, language, kind (year, period, transit, month, week, day: the registry in `src/lib/readings/kinds.ts`) and reference, with the engine version, model and tokens used. Editing a person's birth data, place, house system or goals discards their readings; a new name keeps them.
 
 Natal charts are not stored: the engine recomputes them on each request in a few milliseconds (`ENGINE_VERSION` in `lib/astro/natal.ts` marks calculation changes for future caches). `people`, `plans` and `readings` exist today. Forecasts are not stored: the last few stay in memory while readings are generated.
 
@@ -54,7 +54,7 @@ A person can have several plans (one per year). Backups (`src/lib/backup`) expor
 - Pages under `src/app/[locale]` are server components. They load data through `src/lib/data.ts` and pass plain objects to client components. Screens and flows are mapped in [flows.md](flows.md).
 - Pages that depend on URL params read them inside `<Suspense>` with a skeleton, which keeps client navigations instant (Next 16 instant navigations).
 - Interpretation requests go to route handlers under `src/app/api`, which read the API key from the server environment. The key never reaches the browser.
-- `src/proxy.ts` only handles locale redirects.
+- `src/proxy.ts` only handles locale redirects: every page opens in the language saved in the app.
 
 ## Time and uncertainty
 - Birth time precision changes what can be trusted. With an approximate time, houses, angles and the Moon get a low-confidence flag. With an unknown time, the chart is drawn for noon and the reading leaves houses out.
@@ -63,4 +63,4 @@ A person can have several plans (one per year). Backups (`src/lib/backup`) expor
 ## Regression checks
 - `npm test` pins the deterministic layers with snapshots (`src/lib/forecast/snapshots.test.ts`: the plan view, the facts sent to the LLM for every kind of reading, and the readings still to write; `backup.test.ts`: the backup format). A refactor must leave them unchanged; a snapshot that changes on purpose is named in the PR.
 - `src/app/api/readings/route.test.ts` covers the readings route's answers (200, 400, 404, 409) with a mock model, so no test calls a provider.
-- `npm run smoke` opens every main page of a running dev server, in both languages and at every calendar zoom, and fails on a page error, including one streamed inside a Suspense boundary. It only reads.
+- `npm run smoke` opens every main page of a running dev server at every calendar zoom, and fails on a page error, including one streamed inside a Suspense boundary. Pages open in the app's saved language (the design system in both), so switch the language in Settings and run it again to check the other one. It only reads.

@@ -10,7 +10,8 @@ import { cachedForecast } from "@/lib/forecast/cache";
 import { KEY_TRANSITS } from "@/lib/plans";
 import type { Person } from "@/lib/people/types";
 import { findPerson } from "@/lib/people/repository";
-import { findReading, periodRef, saveReading, type ReadingKey } from "@/lib/readings/repository";
+import { findReading, saveReading, type ReadingKey } from "@/lib/readings/repository";
+import { refOf, type JobOf, type ReadingJob, type ReadingKind } from "@/lib/readings/kinds";
 import { voiceIssues } from "@/lib/voice/rules.mjs";
 import { factsBuilder } from "./facts";
 import { interpretDay, interpretMonth, interpretPeriodTheme, interpretTransit, interpretWeek, interpretYear, type Context } from "./interpret";
@@ -55,20 +56,24 @@ type Text = TransitReadingText | PeriodSummaryText | PeriodThemeText | DaySummar
 /** The plan a reading belongs to, and the language it is written in: the one on screen when it is asked for. */
 export type Plan = { personId: string; year: number; locale: Locale };
 
+/**
+ * Writes or serves the reading `job` asks for. `prepare` builds its facts and returns the call that writes it, or
+ * null when the plan has no such reading (a transit outside it, month 13); the reference comes from the registry.
+ */
 async function reading<T extends Text>(
   { personId, year, locale }: Plan,
-  kind: ReadingKey["kind"],
+  job: ReadingJob,
   options: Options,
-  write: (args: { person: Person; forecast: YearForecast; locale: Locale }) => { ref: string; run: (ctx: Context) => Promise<T> } | null,
+  prepare: (args: { person: Person; forecast: YearForecast; locale: Locale }) => ((ctx: Context) => Promise<T>) | null,
 ): Promise<ReadingResult<T>> {
   const db = options.db ?? defaultDb();
   const person = findPerson(db, personId);
   if (!person?.planYears.includes(year)) return { ok: false, problem: "notFound" };
 
-  const job = write({ person, forecast: cachedForecast(person, year), locale });
-  if (!job) return { ok: false, problem: "notFound" };
+  const run = prepare({ person, forecast: cachedForecast(person, year), locale });
+  if (!run) return { ok: false, problem: "notFound" };
 
-  const key: ReadingKey = { personId, year, locale, kind, ref: job.ref };
+  const key: ReadingKey = { personId, year, locale, kind: job.kind, ref: refOf(job, year) };
   const stored = options.regenerate ? null : findReading<T>(db, key, ENGINE_VERSION);
   if (stored) return { ok: true, reading: stored, cached: true };
 
@@ -86,10 +91,10 @@ async function reading<T extends Text>(
     },
   };
 
-  let result = await job.run(ctx);
+  let result = await run(ctx);
   const feedback = voiceFeedback(textsOf(result));
   // One rewrite at most: a second slip is rare, and the reader still gets a reading instead of an error
-  if (feedback.length) result = await job.run({ ...ctx, feedback });
+  if (feedback.length) result = await run({ ...ctx, feedback });
 
   const saved = saveReading(db, key, result, { engineVersion: ENGINE_VERSION, model: config.ok ? config.model : "mock", usage });
   // The person or plan was deleted while the reading was being written
@@ -98,33 +103,33 @@ async function reading<T extends Text>(
 }
 
 export function transitReading(plan: Plan, cycleId: string, options: Options = {}) {
-  return reading<TransitReadingText>(plan, "transit", options, ({ person, forecast, locale }) => {
+  return reading<TransitReadingText>(plan, { kind: "transit", ref: cycleId }, options, ({ person, forecast, locale }) => {
     const scored = forecast.transits.find((s) => s.cycle.id === cycleId);
     if (!scored) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).transit(scored);
-    return { ref: cycleId, run: (ctx) => interpretTransit(facts, ctx) };
+    return (ctx) => interpretTransit(facts, ctx);
   });
 }
 
 export function yearSummary(plan: Plan, options: Options = {}) {
-  return reading<PeriodSummaryText>(plan, "year", options, ({ person, forecast, locale }) => {
+  return reading<PeriodSummaryText>(plan, { kind: "year" }, options, ({ person, forecast, locale }) => {
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).year(forecast.transits.slice(0, KEY_TRANSITS));
-    return { ref: String(plan.year), run: (ctx) => interpretYear(facts, ctx) };
+    return (ctx) => interpretYear(facts, ctx);
   });
 }
 
 export function monthSummary(plan: Plan, month: number, options: Options = {}) {
-  return reading<PeriodSummaryText>(plan, "month", options, ({ person, forecast, locale }) => {
+  return reading<PeriodSummaryText>(plan, { kind: "month", month }, options, ({ person, forecast, locale }) => {
     if (month < 1 || month > 12) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).month(month);
-    return { ref: facts.month, run: (ctx) => interpretMonth(facts, ctx) };
+    return (ctx) => interpretMonth(facts, ctx);
   });
 }
 
 export function periodTheme(plan: Plan, index: number, options: Options = {}) {
-  return reading<PeriodThemeText>(plan, "year", options, ({ person, forecast, locale }) => {
+  return reading<PeriodThemeText>(plan, { kind: "period", index }, options, ({ person, forecast, locale }) => {
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).period(index);
-    return facts && { ref: periodRef(plan.year, index), run: (ctx) => interpretPeriodTheme(facts, ctx) };
+    return facts && ((ctx) => interpretPeriodTheme(facts, ctx));
   });
 }
 
@@ -136,19 +141,34 @@ function calendarDate(iso: string) {
 
 /** The week starting on Sunday `start` (yyyy-mm-dd), like the calendar, when any of its days falls in the plan's year. */
 export function weekSummary(plan: Plan, start: string, options: Options = {}) {
-  return reading<PeriodSummaryText>(plan, "week", options, ({ person, forecast, locale }) => {
+  return reading<PeriodSummaryText>(plan, { kind: "week", start }, options, ({ person, forecast, locale }) => {
     if (calendarDate(start)?.weekday !== 7) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).week(start);
     if (!facts.from.startsWith(String(plan.year)) && !facts.until.startsWith(String(plan.year))) return null;
-    return { ref: start, run: (ctx) => interpretWeek(facts, ctx) };
+    return (ctx) => interpretWeek(facts, ctx);
   });
 }
 
 /** One day of the plan's year (yyyy-mm-dd), in one or two sentences. */
 export function daySummary(plan: Plan, date: string, options: Options = {}) {
-  return reading<DaySummaryText>(plan, "day", options, ({ person, forecast, locale }) => {
+  return reading<DaySummaryText>(plan, { kind: "day", date }, options, ({ person, forecast, locale }) => {
     if (calendarDate(date)?.year !== plan.year) return null;
     const facts = factsBuilder(forecast, person.city.tz, getDictionary(locale)).day(date);
-    return { ref: date, run: (ctx) => interpretDay(facts, ctx) };
+    return (ctx) => interpretDay(facts, ctx);
   });
+}
+
+/** How each kind of reading is written. Typed over the registry, so a kind added there must be added here. */
+const GENERATORS: { [K in ReadingKind]: (plan: Plan, job: JobOf<K>, options: Options) => Promise<ReadingResult<Text>> } = {
+  year: (plan, _job, options) => yearSummary(plan, options),
+  period: (plan, { index }, options) => periodTheme(plan, index, options),
+  transit: (plan, { ref }, options) => transitReading(plan, ref, options),
+  month: (plan, { month }, options) => monthSummary(plan, month, options),
+  week: (plan, { start }, options) => weekSummary(plan, start, options),
+  day: (plan, { date }, options) => daySummary(plan, date, options),
+};
+
+/** Writes or serves any one reading, as the readings route asks for it. */
+export function readingFor(plan: Plan, job: ReadingJob, options: Options = {}) {
+  return (GENERATORS[job.kind] as (plan: Plan, job: ReadingJob, options: Options) => Promise<ReadingResult<Text>>)(plan, job, options);
 }
