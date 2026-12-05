@@ -90,6 +90,8 @@ export type CalendarData = {
   days: DayEntry[];
   /** Summaries of the months that have one, by month (1–12). */
   monthSummaries?: Record<number, PeriodSummary>;
+  /** The year's key transits within orb during each month (1–12), by id, strongest first: the month's active influences. */
+  monthTransits: Record<number, string[]>;
   /** Summaries of the weeks that have one, by the ISO date of the week's Sunday. */
   weekSummaries?: Record<string, PeriodSummary>;
   yearBars: TransitReading[];

@@ -74,7 +74,7 @@ Reuse before you build. Before writing new markup, check whether one of these al
   - Glyphs: `PlanetGlyph`, `SignGlyph`, `AspectGlyph`, `TransitFormula`.
   - Moon: `MoonPhase`, `LunationChip`, `EclipseMarker`.
   - Readings: `TransitCard`, `TransitCardCompact`, `TransitList` (compact cards that open the full reading and, with `calendarBase`, their day in the calendar), `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard` (year, month, week; without a summary its portal offers to write one; with `calendarBase` its key dates open their day). `KeyTransits` (the Year area's timeline or list).
-  - Calendar (`components/astro/calendar/`): `CalendarExplorer` reads the zoom and day from the URL and holds the bar; it is built from `YearTimeline` and `YearMonths` (year), `MonthGrid` (month), `WeekSummary` and `WeekList` (week), `DayDetail` and `WeekStrip` (day). They share `DayCell`, `Legend` and `DayText`, and a `CalendarTo` function that says where a zoom and day lead.
+  - Calendar (`components/astro/calendar/`): `CalendarExplorer` reads the zoom and day from the URL and holds the bar; it is built from `YearTimeline` and `YearMonths` (year), `MonthGrid` and `MonthTransits` (month: the key transits active in it, as `TransitList` cards), `WeekSummary` and `WeekList` (week), `DayDetail` and `WeekStrip` (day). They share `DayCell`, `Legend` and `DayText`, and a `CalendarTo` function that says where a zoom and day lead.
   - Chart: `ChartWheel`, `PositionsTable`.
 
 Shared helpers:

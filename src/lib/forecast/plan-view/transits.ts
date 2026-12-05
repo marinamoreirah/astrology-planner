@@ -2,6 +2,7 @@ import { ASPECTS, signOf } from "@/lib/astro/symbols";
 import type { CycleHit, TransitReading } from "@/lib/astro/types";
 import { isoOf } from "@/lib/format";
 import type { CycleLink } from "../cycles";
+import { monthSpan } from "../dates";
 import type { ScoredTransit } from "../year";
 import type { ViewContext } from "./context";
 
@@ -34,6 +35,16 @@ export function transitReading(ctx: ViewContext, { cycle, intensity, links }: Sc
     ...stored.transit(cycle.id),
     connections: connections(ctx, exact, links),
   };
+}
+
+/** The key transits within orb at some point of each month (1–12), by id, in their order (strongest first). */
+export function transitsByMonth(year: number, keyTransits: TransitReading[]): Record<number, string[]> {
+  const byMonth: Record<number, string[]> = {};
+  for (let m = 1; m <= 12; m++) {
+    const { from, until } = monthSpan(year, m);
+    byMonth[m] = keyTransits.filter((r) => r.start <= until && r.end >= from).map((r) => r.id);
+  }
+  return byMonth;
 }
 
 /** The dates a transit card links to, in order, each marked past, current or future against the plan's year. */

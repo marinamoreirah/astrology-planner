@@ -7,7 +7,7 @@ import { NO_READINGS, viewContext, type StoredReadings } from "./context";
 import { calendarDays, yearEclipses } from "./days";
 import { yearPeriods, yearSummary } from "./periods";
 import { writtenSummaries } from "./summaries";
-import { transitReading } from "./transits";
+import { transitReading, transitsByMonth } from "./transits";
 
 /*
  * Turns a year's facts into what the plan page shows, in the reader's language: the transit cards, the year's
@@ -17,6 +17,7 @@ import { transitReading } from "./transits";
  */
 
 export type { StoredReadings } from "./context";
+export { transitsByMonth } from "./transits";
 
 export function planView(f: YearForecast, tz: string, t: Dictionary, stored: StoredReadings = NO_READINGS) {
   const ctx = viewContext(f, tz, t, stored);
@@ -38,6 +39,7 @@ export function planView(f: YearForecast, tz: string, t: Dictionary, stored: Sto
     yearBars: keyTransits.toSorted((a, b) => a.start.localeCompare(b.start)),
     monthSummaries,
     weekSummaries,
+    monthTransits: transitsByMonth(f.year, keyTransits),
     eclipses,
   };
   return { summary: yearSummary(ctx, keyTransits, periods), keyTransits, calendar, periods, today: today.toISODate()! };
