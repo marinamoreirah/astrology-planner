@@ -34,7 +34,7 @@ Privacy note to share with the person: birth data and plans stay on their machin
 | `npm run dev` | Dev server on http://localhost:3000 |
 | `npm run setup` | Creates `.env.local` (interactive; `-- --yes` plus flags for agents) |
 | `npm run doctor` | Checks Node, dependencies and configuration, including the provider picked in the app; never prints secrets |
-| `npm run smoke` | Opens every main page of a running dev server (`SMOKE_URL`, default http://localhost:3000) and fails on any page error. Read-only |
+| `npm run smoke` | Opens every main page of a running dev server (`SMOKE_URL`, default http://localhost:3000) in the app's saved language, plus the design system in both, and fails on any page error. Read-only |
 | `npm run check` | Typecheck + lint + voice check + tests. Run before every commit |
 | `npm run try:reading` | Writes ONE real reading with the key in `.env.local` (billed). `READING_LOCALE`, `READING_TRANSIT`, `READING_GOALS=off` change what it writes |
 | `npm test` | Unit tests (vitest): engine, repository, validation, city search |
@@ -49,7 +49,7 @@ Details in [docs/architecture.md](docs/architecture.md).
 src/
   app/[locale]/          Routes. The root layout lives under the locale segment.
   app/[locale]/(app)/    App screens sharing the header: (screens) for people, glossary and settings, people/[id] for a person's Chart, Year and Calendar. See docs/flows.md
-  proxy.ts               Redirects "/" and unprefixed paths to /<locale>/... (Next 16 "proxy", formerly middleware)
+  proxy.ts               Opens every page in the app's saved language, "/" included (Next 16 "proxy", formerly middleware; runs in Node.js)
   i18n/                  Locale config, dictionaries (en is the source of truth), I18nProvider/useI18n
   components/ornaments/  Vector ornaments (fine-line SVG)
   components/ui/         Primitives: Button, Field, OracleCard, Portal, Tabs, Modal, Tooltip...
@@ -64,7 +64,7 @@ src/
   lib/places/            Offline city search over src/data/cities.json
   lib/astro/             Engine (time, ephemeris, houses, aspects, natal, transits, sky events, lunations) and vocabulary
   lib/brain/             LLM layer: provider config, prompts (docs/prompts), schemas, facts payload, interpret calls, generate.ts (cache + voice rewrite)
-  lib/readings/          Stored readings (repository.ts), the usage log (usage.ts) and the jobs still to write (jobs.ts)
+  lib/readings/          The reading kinds registry (kinds.ts: requests, references, schemas, batches), stored readings (repository.ts) and the usage log (usage.ts)
   lib/settings/          Choices made in the app: language, provider and model, prices, delete everything, and their page data (data.ts). Never the API key
   lib/backup/            Backup file format, export and import
   lib/glossary/          Glossary terms: ids, categories and glyphs (terms.ts), words per locale (terms.<locale>.ts), term finder (highlight.ts)
@@ -92,6 +92,7 @@ Three layers, kept separate on purpose:
 - **Voice:** follow [docs/voice.md](docs/voice.md). Bullets are full sentences; context sits next to every date; no corrective framing, punchlines, emojis or exclamation marks. `npm run voice` must pass.
 - **SVG:** round computed coordinates with `r3()` so server and client render identical markup.
 - **Client vs server:** components that read the dictionary are client components (`"use client"`). Pages stay server components and pass plain data down.
+- **Reading kinds:** every kind is defined once, in `src/lib/readings/kinds.ts`. A new kind adds an entry there and a generator in `src/lib/brain/generate.ts` (TypeScript asks for it); the route, the plan page and backups follow.
 - **Data access:** pages read data only through `src/lib/data.ts`. Pages whose content depends on URL params read them inside `<Suspense fallback={<PageSkeleton />}>`, so navigations stay instant.
 - **Local-first:** no hosted backend. Data lives in a local SQLite file (see the ADR). Never send birth data anywhere except the chosen LLM provider, and only what the interpretation needs.
 

@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDictionary } from "@/i18n/dictionaries";
 import { factsBuilder } from "@/lib/brain/facts";
-import { missingJobs } from "@/lib/readings/jobs";
+import { missingJobs } from "@/lib/readings/kinds";
 import { storedPerson } from "@/test/fixtures";
-import { planView, type StoredReadings } from "./plan-view";
+import { planView } from "./plan-view";
 import { yearForecast } from "./year";
 
 /*
@@ -13,7 +13,6 @@ import { yearForecast } from "./year";
 
 const person = storedPerson();
 const forecast = yearForecast(person, 2027);
-const NOTHING: StoredReadings = { transit: () => null, year: () => null, month: () => null, period: () => null, week: () => null, day: () => null };
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -39,9 +38,10 @@ describe("engine output", () => {
   });
 
   it("missing jobs, with nothing stored and with the base written", () => {
-    const empty = missingJobs(forecast, NOTHING);
+    const empty = missingJobs(forecast, () => false);
     expect({ base: empty.base, weeks: empty.weeks.length, days: empty.days.length, firstWeek: empty.weeks[0], lastWeek: empty.weeks.at(-1) }).toMatchSnapshot();
-    const written = { ...NOTHING, year: () => ({}), period: () => ({}), transit: () => ({}), month: () => ({}) } as unknown as StoredReadings;
-    expect(missingJobs(forecast, written).base).toEqual([]);
+    const written = missingJobs(forecast, (kind) => ["year", "period", "transit", "month"].includes(kind));
+    expect(written.base).toEqual([]);
+    expect(written.weeks).toEqual(empty.weeks);
   });
 });

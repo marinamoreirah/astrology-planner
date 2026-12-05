@@ -10,8 +10,8 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { cachedForecast } from "@/lib/forecast/cache";
 import { planView, type StoredReadings } from "@/lib/forecast/plan-view";
 import { ENGINE_VERSION } from "@/lib/astro/natal";
-import { missingJobs } from "@/lib/readings/jobs";
-import { periodRef, planReadings } from "@/lib/readings/repository";
+import { missingJobs, refOf, type ReadingJob } from "@/lib/readings/kinds";
+import { planReadings } from "@/lib/readings/repository";
 import { providerConfig } from "@/lib/brain/provider";
 import { llmChoice } from "@/lib/settings/repository";
 import type { DaySummaryText, PeriodSummaryText, PeriodThemeText, TransitReadingText } from "@/lib/brain/schemas";
@@ -45,13 +45,14 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
 
   const forecast = cachedForecast(person, year);
   const find = planReadings(database, { personId, year, locale }, ENGINE_VERSION);
+  const read = <T>(job: ReadingJob) => find<T>(job.kind, refOf(job, year));
   const stored: StoredReadings = {
-    transit: (id) => find<TransitReadingText>("transit", id),
-    year: () => find<PeriodSummaryText>("year", String(year)),
-    period: (i) => find<PeriodThemeText>("year", periodRef(year, i)),
-    month: (m) => find<PeriodSummaryText>("month", `${year}-${String(m).padStart(2, "0")}`),
-    week: (start) => find<PeriodSummaryText>("week", start),
-    day: (date) => find<DaySummaryText>("day", date),
+    transit: (ref) => read<TransitReadingText>({ kind: "transit", ref }),
+    year: () => read<PeriodSummaryText>({ kind: "year" }),
+    period: (index) => read<PeriodThemeText>({ kind: "period", index }),
+    month: (month) => read<PeriodSummaryText>({ kind: "month", month }),
+    week: (start) => read<PeriodSummaryText>({ kind: "week", start }),
+    day: (date) => read<DaySummaryText>({ kind: "day", date }),
   };
 
   const provider = providerConfig(process.env, llmChoice(database));
@@ -60,7 +61,7 @@ export async function getPlan(personId: string, year: number, locale: Locale) {
     person,
     ...planView(forecast, person.city.tz, getDictionary(locale), stored),
     readings: {
-      missing: missingJobs(forecast, stored),
+      missing: missingJobs(forecast, (kind, ref) => find(kind, ref) !== null),
       // What keeps readings from being written (no key, no model), or null when they can be
       problem: provider.ok ? null : provider.problem,
     },

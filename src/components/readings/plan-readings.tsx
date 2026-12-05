@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import type { ReadingJob } from "@/lib/readings/jobs";
+import type { ReadingJob } from "@/lib/readings/kinds";
 import type { Locale } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 

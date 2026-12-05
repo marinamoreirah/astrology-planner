@@ -7,7 +7,7 @@ import { useI18n } from "@/i18n/provider";
 import type { CycleHit, PeriodSummary, TransitReading } from "@/lib/astro/types";
 import type { Nature, PlanetId } from "@/lib/astro/symbols";
 import { fmtRange, fmtShort } from "@/lib/format";
-import type { ReadingJob } from "@/lib/readings/jobs";
+import type { ReadingJob } from "@/lib/readings/kinds";
 import { NatureBadge } from "@/components/ui/badge";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { ArchMedallion, OracleCard, Portal } from "@/components/ui/card";

@@ -8,7 +8,7 @@ import Database from "better-sqlite3";
  * (default ./data/astrology.db). Migrations run in order and are tracked with PRAGMA user_version.
  */
 
-const MIGRATIONS = [
+export const MIGRATIONS = [
   // 1: people and their yearly plans
   `
   CREATE TABLE people (
@@ -90,6 +90,29 @@ const MIGRATIONS = [
   // 5: readings follow the app's language, not a language fixed per plan (ADR 0005, revised)
   `
   ALTER TABLE plans DROP COLUMN reading_locale;
+  `,
+  // 6: period themes become readings of their own kind, instead of "year" readings under a period reference,
+  // so every kind lives in the registry (src/lib/readings/kinds.ts). The CHECK constraint is rebuilt as in 3
+  `
+  CREATE TABLE readings_new (
+    person_id TEXT NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+    year INTEGER NOT NULL,
+    locale TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('year', 'period', 'transit', 'month', 'week', 'day')),
+    ref TEXT NOT NULL,
+    engine_version INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    content TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (person_id, year, locale, kind, ref)
+  );
+  INSERT INTO readings_new (person_id, year, locale, kind, ref, engine_version, model, content, input_tokens, output_tokens, created_at)
+    SELECT person_id, year, locale, CASE WHEN kind = 'year' AND ref LIKE '%-period-%' THEN 'period' ELSE kind END,
+      ref, engine_version, model, content, input_tokens, output_tokens, created_at FROM readings;
+  DROP TABLE readings;
+  ALTER TABLE readings_new RENAME TO readings;
   `,
 ];
 

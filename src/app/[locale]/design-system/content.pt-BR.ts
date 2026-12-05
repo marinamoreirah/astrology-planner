@@ -9,7 +9,7 @@ export const designSystemPtBR: DesignSystemContent = {
 
   hero: {
     eyebrow: "Design system",
-    title: ["Astrology", "Planner"],
+    title: ["Astro", "Plan"],
     tagline: ["Marca, componentes", "e padrões de uso"],
   },
 
