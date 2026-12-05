@@ -60,20 +60,21 @@ Easing `cubic-bezier(0.22, 1, 0.36, 1)`. Twinkle 3.2s · open portal 0.9s · ris
 ## Component library
 Reuse before you build. Before writing new markup, check whether one of these already does the job or can take a prop.
 
-- `src/components/ornaments`: vector ornaments and `StarField`.
+- `src/components/ornaments`: vector ornaments and `StarField`. `Wheel`, `Sun` and `ArchDays` are the icons of a person's Chart, Year and Calendar areas.
 - `src/components/ui`:
   - `Button` (variants primary, ink, outline, ghost; `asChild` for links).
   - `Field` wraps any control with a label, hint and error. Controls: `Input` (with `leadingIcon`), `DateInput`, `TimeInput`, `Textarea`, `Choice` (option cards with a short explanation each), and `CityAutocomplete`, which is built on `Input`.
   - `OracleCard` (tones paper and ink, optional corner rays), `Portal` (optional `stars`), `ArchMedallion` (small arched glyph tile), `SectionTitle`.
   - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Modal` (bottom sheet on mobile; from md up a centered window, up to 600px wide, with a semicircular top), `ThemeToggle`, `LocaleSwitcher`.
-- `src/components/app`: `AppHeader`, `Notice` (info, warning), `EmptyState`, `PageSkeleton`.
-- `src/components/people`: `PersonForm` (create and edit), `PersonCard`.
+  - `Segmented` (a choice between views as pressed buttons) and its classes `segmentedGroup` / `segmentedItem` for links. Every pill switch uses them: language, glossary highlight, a person's areas, timeline or list, timeline or months. The arched `Tabs` are kept for the calendar's zoom, so a pill changes what you see and an arch changes the scale.
+- `src/components/app`: `AppHeader` (a menu on phones), `PageMain` (the centered column), `StepTitle` and `StepArrow` (a period's title between round arrows, links or disabled), `QueryLink` and `useNavigate` (change the query string in place, for state kept in the URL), `Notice` (info, warning), `EmptyState`, `PageSkeleton`.
+- `src/components/people`: `PersonForm` (create and edit), `PersonCard`, `PersonBar` (a person's bar under the header, and their areas at the bottom on phones).
 - `src/components/glossary`: `Glossary` (the page body), `GlossaryText` (wrap a reading's text to highlight its terms with the `marker` utility and a short definition), `GlossaryOff` (turns the highlight off below it; `Tooltip` already applies it), `GlossaryHighlightToggle`.
 - `src/components/astro`:
   - Glyphs: `PlanetGlyph`, `SignGlyph`, `AspectGlyph`, `TransitFormula`.
   - Moon: `MoonPhase`, `LunationChip`, `EclipseMarker`.
-  - Readings: `TransitCard`, `TransitCardCompact`, `TransitList` (compact cards that open the full reading), `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard` (year, month, week).
-  - Calendar: `CalendarExplorer`, built from `YearTimeline`, `MonthGrid`, `WeekList` and `DayDetail`.
+  - Readings: `TransitCard`, `TransitCardCompact`, `TransitList` (compact cards that open the full reading and, with `calendarBase`, their day in the calendar), `TransitMedallion`, `IntensityMeter`, `CycleTimeline`, `PeriodSummaryCard` (year, month, week; without a summary its portal offers to write one; with `calendarBase` its key dates open their day). `KeyTransits` (the Year area's timeline or list).
+  - Calendar (`components/astro/calendar/`): `CalendarExplorer` reads the zoom and day from the URL and holds the bar; it is built from `YearTimeline` and `YearMonths` (year), `MonthGrid` (month), `WeekSummary` and `WeekList` (week), `DayDetail` and `WeekStrip` (day). They share `DayCell`, `Legend` and `DayText`, and a `CalendarTo` function that says where a zoom and day lead.
   - Chart: `ChartWheel`, `PositionsTable`.
 
 Shared helpers:

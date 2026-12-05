@@ -1,6 +1,6 @@
 # Screens and flows
 
-Every screen lives under `src/app/[locale]/`. App screens share the `(app)` route group, which adds the header (`AppHeader`). Pages read data only through `src/lib/data.ts`. People, charts and year plans are real (local database, engine and forecast). The plan shows the facts at once and the written readings as they exist: a card offers to write the readings still missing, each transit without a reading offers to write it, each written reading (a transit, the year with its two themes, a month, a week, a day) offers to be written again, the week view offers its summary and a summary for each of its days, the day view shows its own summary, the advice the month and week tie to it and, apart from the major events, the day's fast contacts under "Also today", and a missing key or model shows what to set instead. The app never shows costs: they depend on each person's provider and model.
+Every screen lives under `src/app/[locale]/`. App screens share the `(app)` route group, which adds the header (`AppHeader`). The app's own screens sit in `(app)/(screens)`, one centered column; a person's screens sit in `(app)/people/[id]`, whose layout adds `PersonBar`: back to People, the name and the person's three areas (Chart, Year, Calendar). URLs are built by `src/lib/routes.ts`. Pages read data only through `src/lib/data.ts`. People, charts and year plans are real (local database, engine and forecast). The plan shows the facts at once and the written readings as they exist: a card offers to write the readings still missing, each transit without a reading offers to write it, each written reading (a transit, the year with its two themes, a month, a week, a day) offers to be written again, the week view offers its summary and a summary for each of its days, the day view shows its own summary, the advice the month and week tie to it and, apart from the major events, the day's fast contacts under "Also today", and a missing key or model shows what to set instead. The app never shows costs: they depend on each person's provider and model.
 
 ## Screens
 
@@ -8,9 +8,10 @@ Every screen lives under `src/app/[locale]/`. App screens share the `(app)` rout
 |---|---|---|
 | `/` | People | Everyone the app keeps, or an empty state with "Add a person" |
 | `/people/new` | New person | Birth details form: name, date, time and how sure the person is of it, city, house system, goals for the year |
-| `/people/[id]` | Person | Birth details, a warning when the birth time is approximate or unknown, the yearly plans and the natal chart |
+| `/people/[id]` | Chart area | Birth details, a warning when the birth time is approximate or unknown, the planned years and the natal chart |
 | `/people/[id]/edit` | Edit person | The same form, filled in |
-| `/people/[id]/[year]` | Year plan | Theme of the year with key dates, key transits (each opens its full reading) and the calendar from year to day |
+| `/people/[id]/[year]` | Year area | The year's title between arrows to the neighbouring planned years, the theme of the year with its key dates, and the key transits as a timeline or a list. Every date opens its day in the calendar |
+| `/people/[id]/[year]/calendar` | Calendar area | The year down to one day. `?view=year\|month\|week\|day&day=yyyy-mm-dd` holds the zoom and the chosen day, so the back button and shared links work. The bar shows the period between arrows (and the keyboard's side arrows), Today when today falls in the year, and the zoom tabs. The year shows the long transits as a timeline or the twelve months; month and week show their summary portal first (offering to write it while missing), then the grid or the list; the day shows its portal and reading, then its week as a strip |
 | `/glossary` | Glossary | Every term the readings use, by category, with a search and a link per term (`#trine`). In readings, terms carry a highlighter stroke that opens a short definition; Settings turns it off |
 | `/settings` | Settings | Language, theme, LLM provider and whether its key is set, data export and import |
 | `/design-system` | Design system | The living component catalog (outside the app shell) |
@@ -24,9 +25,10 @@ flowchart LR
   New -->|Save| Person
   People -->|Open| Person
   Person -->|Edit| Edit[Edit person] -->|Save| Person
-  Person -->|Open plan| Plan[Year plan]
-  Plan -->|Tap a transit| Reading[Full reading modal]
-  Plan -->|Calendar zoom| Day[Year / Month / Week / Day]
+  Person -->|Open the year| Year[Year area]
+  Year -->|Open the reading| Reading[Full reading modal]
+  Year -->|A date, a band, See in the calendar| Calendar[Calendar area]
+  Calendar -->|Zoom, arrows, a day| Calendar
 ```
 
 ## States every screen handles
@@ -34,7 +36,7 @@ flowchart LR
 - **Not found:** an unknown person or year calls `notFound()`, which renders `(app)/not-found.tsx`.
 - **Empty:** the people list shows `EmptyState` when nobody has been added.
 - **Uncertain birth time:** the person page shows a `Notice` that explains what is less reliable.
-- **Phone width:** the header shows the three sections; the language switcher moves to Settings.
+- **Phone width:** the header keeps the brand and the theme, and People, Glossary and Settings fold into a menu (☰). A person's areas move to a bar at the bottom. The language lives in Settings at every width.
 - **Missing API key:** settings shows a warning `Notice`; from milestone 3 the plan page will too.
 
 ## What changes in each slice

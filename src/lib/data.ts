@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
 import { signOf } from "@/lib/astro/symbols";
@@ -25,11 +26,12 @@ export async function listPeople() {
   return listPeopleRows(db()).map((person) => ({ person, sunSign: signOf(natalChart(person).points.find((p) => p.id === "sun")!.longitude) }));
 }
 
-export async function getPerson(id: string) {
+/** A person and their chart. Cached for the request, since a person's layout and page both read it. */
+export const getPerson = cache(async (id: string) => {
   await connection();
   const person = findPerson(db(), id);
   return person ? { person, chart: natalChart(person) } : null;
-}
+});
 
 /** A reading the plan still lacks, in the form the readings route expects. */
 export type ReadingJob =

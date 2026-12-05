@@ -47,13 +47,13 @@ Details in [docs/architecture.md](docs/architecture.md).
 ```
 src/
   app/[locale]/          Routes. The root layout lives under the locale segment.
-  app/[locale]/(app)/    App screens sharing the header (people, plans, settings). See docs/flows.md
+  app/[locale]/(app)/    App screens sharing the header: (screens) for people, glossary and settings, people/[id] for a person's Chart, Year and Calendar. See docs/flows.md
   proxy.ts               Redirects "/" and unprefixed paths to /<locale>/... (Next 16 "proxy", formerly middleware)
   i18n/                  Locale config, dictionaries (en is the source of truth), I18nProvider/useI18n
   components/ornaments/  Vector ornaments (fine-line SVG)
   components/ui/         Primitives: Button, Field, OracleCard, Portal, Tabs, Modal, Tooltip...
   components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
-  components/app/        App shell: AppHeader, Notice, EmptyState, PageSkeleton
+  components/app/        App shell: AppHeader, PageMain, StepTitle, QueryLink, Notice, EmptyState, PageSkeleton
   components/people/     PersonForm, PersonCard
   components/glossary/   Glossary page body, and GlossaryText: the highlighted terms in readings (GlossaryOff turns it off)
   lib/data.ts            The only data access point for pages (database + engine + forecast)
@@ -69,6 +69,7 @@ src/
   lib/forecast/          Scoring, cycle links, the year forecast (year.ts) and its page view (plan-view.ts); weights in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
+  lib/routes.ts          URLs of a person's areas, and the calendar's zoom and day in the query string
 scripts/                 setup, doctor, voice-check, build-cities (regenerates the GeoNames extract)
 docs/                    Architecture, roadmap, design system, voice, i18n, decisions (ADRs)
 ```

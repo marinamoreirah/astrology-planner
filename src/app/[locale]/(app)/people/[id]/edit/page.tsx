@@ -4,6 +4,7 @@ import { PageSkeleton } from "@/components/app/page-skeleton";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getPerson } from "@/lib/data";
+import { personHref } from "@/lib/routes";
 import { DeletePerson } from "@/components/people/delete-person";
 import { OracleCard, SectionTitle } from "@/components/ui/card";
 import { PersonForm } from "@/components/people/person-form";
@@ -23,12 +24,11 @@ async function EditPersonContent({ params }: { params: PageProps<"/[locale]/peop
   const data = await getPerson(id);
   if (!data) notFound();
   const t = getDictionary(locale);
-  const personHref = `/${locale}/people/${id}`;
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <SectionTitle eyebrow={data.person.name} title={t.person.editTitle} />
+      <SectionTitle title={t.person.editTitle} />
       <OracleCard pad="lg">
-        <PersonForm person={data.person} cancelHref={personHref} />
+        <PersonForm person={data.person} cancelHref={personHref(locale, id)} />
       </OracleCard>
       <div className="flex justify-end">
         <DeletePerson id={data.person.id} name={data.person.name} />
