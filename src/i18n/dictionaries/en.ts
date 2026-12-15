@@ -139,7 +139,7 @@ export const en = {
     writing: "Writing the reading",
     oneFailed: "The reading could not be written. Try again in a moment.",
     problems: {
-      missingKey: "To write readings, add your API key with npm run setup in your terminal.",
+      missingKey: "To write readings, add your API key in Settings.",
       missingModel: "To write readings, pick a model in Settings.",
       unknownProvider: "To write readings, pick a provider in Settings.",
     },
@@ -208,8 +208,8 @@ export const en = {
       tokens: (count: string) => `${count} tokens`,
       perDay: "Cost per day",
       tokensPerDay: "Tokens per day",
-      inputPrice: "Input, per million tokens",
-      outputPrice: "Output, per million tokens",
+      inputPrice: "Input, US$ per million tokens",
+      outputPrice: "Output, US$ per million tokens",
       pricesHint: "Without prices, the view shows tokens only.",
       pricesInvalid: "Type both prices as numbers, or leave both empty.",
       savePrices: "Save prices",
@@ -403,7 +403,7 @@ export const en = {
         hint: "The oldest method: each sign is one whole house. A good choice when the birth time is uncertain.",
       },
     },
-    goals: "What do you want from 2027?",
+    goals: "What do you want for this phase of your life?",
     goalsPlaceholder: "For example: change careers, publish a book, take better care of my health...",
     goalsHint: "This helps the reading talk about your actual life.",
     errorMessage: "Enter a date between 1900 and today.",
@@ -423,7 +423,6 @@ export const en = {
     darkMode: "Switch to dark mode",
     moonPhase: "Moon phase",
     language: "Language",
-    fullReading: "Full reading",
   },
 };
 

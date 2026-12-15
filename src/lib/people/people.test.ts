@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openDb, SCHEMA_VERSION } from "@/lib/db";
 import { SAO_PAULO, personInput } from "@/test/fixtures";
 import { addPlan, createPerson, deletePerson, findPerson, listPeople, updatePerson } from "./repository";
@@ -75,6 +75,19 @@ describe("validatePerson", () => {
   it("rejects dates before 1900 and in the future", () => {
     expect(validatePerson(form({ birthDate: "1899-12-31" }))).toMatchObject({ errors: { birthDate: "dateRange" } });
     expect(validatePerson(form({ birthDate: "2999-01-01" }))).toMatchObject({ errors: { birthDate: "dateRange" } });
+  });
+
+  it("takes today from this computer's calendar, not from UTC", () => {
+    vi.useFakeTimers();
+    try {
+      for (const now of [new Date(2027, 2, 10, 0, 30), new Date(2027, 2, 10, 23, 30)]) {
+        vi.setSystemTime(now);
+        expect(validatePerson(form({ birthDate: "2027-03-10" })).ok).toBe(true);
+        expect(validatePerson(form({ birthDate: "2027-03-11" }))).toMatchObject({ errors: { birthDate: "dateRange" } });
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("drops the birth time when it is unknown, and survives a malformed city", () => {

@@ -22,6 +22,13 @@ export function LlmForm({ settings }: { settings: LlmSettings }) {
   const [provider, setProvider] = useState(settings.provider);
   // The saved model belongs to the saved provider; switching suggests the other provider's first model
   const [model, setModel] = useState(settings.model);
+  // A choice saved elsewhere (the first-run card, another tab) replaces the one on screen; the save message stays
+  const [saved, setSaved] = useState(settings);
+  if (saved.provider !== settings.provider || saved.model !== settings.model) {
+    setSaved(settings);
+    setProvider(settings.provider);
+    setModel(settings.model);
+  }
   const pick = (p: ProviderId) => {
     setProvider(p);
     setModel(p === settings.provider ? settings.model : (defaultModel(p) ?? ""));

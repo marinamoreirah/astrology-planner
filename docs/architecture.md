@@ -35,19 +35,20 @@
 3. **Interpretation** (`src/lib/brain`): the LLM receives only structured facts from layer 2 plus the person's own goals for the year. It returns JSON matching a schema (title, summary, positive impacts, negative impacts, watch out, opportunities, connections). It never calculates. A methodology prompt and [voice.md](voice.md) define how it writes.
 
 ## Generation and caching
-Interpreting every day of a year at once would be slow and expensive, so readings are generated in layers:
-- When a plan is created: the yearly synthesis and the 12 months.
-- On demand: a week or a day, the first time someone opens it.
-- Everything is cached in the local database, keyed by person, level, period, locale and engine version. Opening a cached day costs nothing.
-- Switching the interface language never regenerates readings; generating them in another language is an explicit, priced action ([ADR 0005](decisions/0005-reading-language-per-plan.md)).
+Writing every day of a year at once would be slow and expensive, so readings are written in batches the person starts from the plan page (the registry in `src/lib/readings/kinds.ts`):
+- The base: the year, its two periods, the key transits and the 12 months.
+- The weeks, or the weeks and the days, when the person asks for them. A single missing reading can also be written from where it shows.
+- Every reading is stored in the local database, keyed by person, plan year, language, kind and reference, with the engine version. Opening a stored reading costs nothing; one stored by an older engine version counts as missing.
+- The app has one language, picked on the first run and changed in Settings ([ADR 0005](decisions/0005-reading-language-per-plan.md), superseded). Readings follow it and stay stored per language: switching back shows what was written in that language, and the rest is offered for writing, which the provider bills.
 
 ## Data model
-- `people`: name, birth date and time, time precision (exact, approximate, unknown), place, time zone, goals for the year.
-- `plans`: one per person and year, with the language its readings are written in ([ADR 0005](decisions/0005-reading-language-per-plan.md)).
-- `forecasts`: scored events and cycles for a year.
-- `readings`: LLM output per person, plan year, language, kind (year, period, transit, month, week, day: the registry in `src/lib/readings/kinds.ts`) and reference, with the engine version, model and tokens used. Editing a person's birth data, place, house system or goals discards their readings; a new name keeps them.
+- `people`: name, birth date and time, time precision (exact, approximate, unknown), place, time zone, goals.
+- `plans`: one per person and year. A new person's first plan covers this year until September and the next one from October; more years, from last year to five ahead, are added from the person's Chart area (`src/lib/plans.ts`).
+- `readings`: LLM output per person, plan year, language, kind (year, period, transit, month, week, day) and reference, with the engine version, model and tokens used. Editing a person's birth data, place, house system or goals discards their readings; a new name keeps them.
+- `settings`: the choices made in the app: language, provider, model and prices. The API key is never stored here; it lives in `.env.local`.
+- `usage`: the tokens each written reading used, by day, for the Usage view in Settings.
 
-Natal charts are not stored: the engine recomputes them on each request in a few milliseconds (`ENGINE_VERSION` in `lib/astro/natal.ts` marks calculation changes for future caches). `people`, `plans` and `readings` exist today. Forecasts are not stored: the last few stay in memory while readings are generated.
+Natal charts are not stored: the engine recomputes them on each request in a few milliseconds (`ENGINE_VERSION` in `lib/astro/natal.ts` marks calculation changes, so readings stored by an older engine count as missing). Forecasts are not stored either: the last few stay in memory while readings are written.
 
 A person can have several plans (one per year). Backups (`src/lib/backup`) export people, plans and readings as one JSON file with a format version; importing writes all of it in one transaction and replaces a person already present with the same id.
 

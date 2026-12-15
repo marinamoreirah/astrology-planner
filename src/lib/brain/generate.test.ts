@@ -59,7 +59,7 @@ describe("generating readings", () => {
     expect(prompts[1]).toContain("carregar tudo sozinho");
   });
 
-  it("writes in the plan's language, whatever the interface language", async () => {
+  it("writes in the language it is asked for, stored under that language", async () => {
     const { db, plan } = setup();
     const { model, prompts } = mockModel(SAMPLE.summary);
     await yearSummary(plan, { db, model });

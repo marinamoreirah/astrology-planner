@@ -4,7 +4,7 @@ An open-source, local-first astrology planner. It calculates your natal chart, f
 
 Interpretations are written by the LLM of your choice (Anthropic or OpenAI) with your own API key. Everything else runs on your machine. The interface is available in **English** and **Brazilian Portuguese**.
 
-> **Status:** early development. The design system, internationalization and project setup are done ([roadmap](docs/roadmap.md)). Chart calculation, the local database and AI interpretations are next.
+> **Status:** in development. The natal chart, the year's transits and calendar, and the readings written by your LLM work today, stored in a local database ([roadmap](docs/roadmap.md)).
 
 ## Quick start with a coding agent
 Open this folder in Claude Code, Cursor, Codex or a similar agent and say:

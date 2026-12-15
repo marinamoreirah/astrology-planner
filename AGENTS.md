@@ -24,7 +24,7 @@ Follow these steps in order when a person asks you to install, configure or run 
    - If they cannot use a terminal: run `npm run setup -- --locale <locale> --provider <provider> --yes` yourself, then ask them to open `.env.local` in their editor and paste the key after `ANTHROPIC_API_KEY=` or `OPENAI_API_KEY=`.
    - Where to get a key: Anthropic at console.anthropic.com, OpenAI at platform.openai.com. Mention that usage is billed by the provider.
 4. **Verify:** `npm run doctor`. Fix anything marked ✗ before going on. A missing `.env.local`, provider or key is only a warning: the app's first screen asks for them.
-5. **Run:** `npm run dev`, then open http://localhost:3000. It redirects to `/en` or `/pt-BR` based on the browser language. The design system lives at `/en/design-system`.
+5. **Run:** `npm run dev`, then open http://localhost:3000. It opens in the language picked on the first screen (before that, the browser's). The design system lives at `/en/design-system`.
 
 Privacy note to share with the person: birth data and plans stay on their machine. Only the text sent for interpretation goes to the LLM provider they chose.
 
