@@ -8,7 +8,7 @@ Every screen lives under `src/app/[locale]/`. App screens share the `(app)` rout
 |---|---|---|
 | `/` | People | Everyone the app keeps, or an empty state with "Add a person" |
 | `/people/new` | New person | Birth details form: name, date, time and how sure the person is of it, city, house system, goals for the year |
-| `/people/[id]` | Chart area | Birth details, a warning when the birth time is approximate or unknown, the planned years, a portal to plan another year (from last year to five ahead) and the natal chart |
+| `/people/[id]` | Chart area | Birth details, a warning when the birth time is approximate or unknown, the planned years, a portal to plan another year (from last year to five ahead, never before the birth) and the natal chart |
 | `/people/[id]/edit` | Edit person | The same form, filled in |
 | `/people/[id]/[year]` | Year area | The year's title between arrows to the neighbouring planned years, the theme of the year with its key dates, and the key transits as a timeline or a list. Every date opens its day in the calendar |
 | `/people/[id]/[year]/calendar` | Calendar area | The year down to one day. `?view=year\|month\|week\|day&day=yyyy-mm-dd` holds the zoom and the chosen day, so the back button and shared links work. The bar shows the period between arrows (and the keyboard's side arrows), Today when today falls in the year, and the zoom tabs. The year shows the long transits as a timeline or the twelve months; month and week show their summary portal first (offering to write it while missing), then the grid or the list; the day shows its portal and reading, then its week as a strip |
@@ -40,7 +40,7 @@ flowchart LR
 - **First run:** `/` opens People, which first asks only for the language (saved in SQLite; from then on the proxy opens every page in it, so the URL and the readings always follow the app's language). Next, until a provider is picked, a card asks for the provider, model and API key. Settings has the same choices.
 - **One language:** every screen and every reading follows the app's language. Readings are stored per language, so switching shows the readings already written in that language and offers to write the rest.
 - **API key:** typed in a password field, written by the server into `.env.local` (mode 600) and into its own environment. It never comes back to the browser; the field only says whether a key is saved. Without one, the plan page shows a warning `Notice` instead of the write button.
-- **Writing a plan's readings:** the year, its parts, the key transits and the months always go first. A segmented choice adds the weeks, or the weeks and days, to the same batch; whatever is left out is written when opened.
+- **Writing a plan's readings:** the year, its parts, the key transits and the months always go first. A segmented choice adds the weeks, or the weeks and days, to the same batch; whatever is left out can be written later, from the same card or from where the reading shows.
 - **Usage:** each reading written adds a row (rewrites too). The cost is tokens times the prices per million tokens typed in Settings; without prices the view shows tokens.
 - **Delete everything:** a confirmation modal, then every person, plan, reading, setting and usage row is deleted, the file is vacuumed and the API keys in `.env.local` are cleared, the language with the rest. The app opens on the first run again.
 

@@ -4,9 +4,9 @@ import { SignGlyph } from "@/components/astro/glyphs";
 import { ELEMENTS, NATURES, SIGNS, SIGN_ORDER } from "@/lib/astro/symbols";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { stagger } from "@/lib/motion";
-import { type Dictionary } from "@/i18n/dictionaries";
-import { type DesignSystemContent } from "../content.en";
-import { eyebrowFor, Section, Sub } from "./shared";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { DesignSystemContent } from "../content.en";
+import { Section, Sub } from "./shared";
 
 /* 02 · The brand palette and the semantic tokens components use. */
 
@@ -24,7 +24,7 @@ const BRAND_SWATCHES = [
 
 export function Colors({ c, t }: { c: DesignSystemContent; t: Dictionary }) {
   return (
-    <Section id="color" eyebrow={eyebrowFor(c, "color")} title={c.color.title} intro={c.color.intro}>
+    <Section id="color" c={c} title={c.color.title} intro={c.color.intro}>
       <Sub title={c.color.brandTitle}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {BRAND_SWATCHES.map((s, i) => (

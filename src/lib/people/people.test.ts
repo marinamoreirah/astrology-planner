@@ -31,13 +31,12 @@ describe("people repository", () => {
     expect(deletePerson(db, "nobody")).toBe(false);
   });
 
-  it("adds a plan once, and none for a person who does not exist", () => {
+  it("adds a plan once", () => {
     const db = openDb(":memory:");
     const id = createPerson(db, personInput(), 2027);
-    expect(addPlan(db, id, 2029)).toBe(true);
-    expect(addPlan(db, id, 2029)).toBe(true);
+    addPlan(db, id, 2029);
+    addPlan(db, id, 2029);
     expect(findPerson(db, id)?.planYears).toEqual([2027, 2029]);
-    expect(addPlan(db, "nobody", 2029)).toBe(false);
   });
 
   it("migrates a new database to the latest schema once", () => {

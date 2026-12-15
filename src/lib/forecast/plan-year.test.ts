@@ -49,6 +49,12 @@ describe("the plan's year, on the person's calendar", () => {
 });
 
 describe("the year's background, whatever the birthday", () => {
+  it("starts at the first profection in the year of the birth, with one period and its return on the birth itself", () => {
+    const f = yearForecast(storedPerson({ birthDate: "2026-06-10", birthTime: "00:20" }), 2026);
+    expect(f.periods.map((p) => [p.profection.house, p.profection.sign, p.until])).toEqual([[1, "aries", undefined]]);
+    expect(f.periods[0].solarReturn?.date.toISOString().slice(0, 10)).toBe("2026-06-10");
+  });
+
   // Born at 05:00 on 1 January in Tokyo: 20:00 on 31 December in UTC, so the birthday and the solar return sit on
   // either side of the UTC New Year, depending on the year
   const newYear = storedPerson({ city: TOKYO, birthDate: "1990-01-01", birthTime: "05:00" });

@@ -1,9 +1,9 @@
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Portal } from "@/components/ui/card";
 import { CornerRays, Crescent, Crystal, Eye, Key, Sparkle, Sprig, StarField, Starburst } from "@/components/ornaments/ornaments";
 import { stagger } from "@/lib/motion";
-import { type DesignSystemContent } from "../content.en";
+import type { DesignSystemContent } from "../content.en";
 
 /* The cover of the design system: an oracle-deck card with the page title. */
 

@@ -3,16 +3,16 @@ import { CycleTimeline, IntensityMeter, TransitCard } from "@/components/astro/r
 import { ChartWheel } from "@/components/astro/chart-wheel";
 import { PositionsTable } from "@/components/astro/positions-table";
 import { NATURES } from "@/lib/astro/symbols";
-import { type SampleData } from "@/lib/mock/sample-data";
+import type { SampleData } from "@/lib/mock/sample-data";
 import { TransitList } from "@/components/astro/transit-list";
-import { type DesignSystemContent } from "../content.en";
-import { eyebrowFor, Section, Sub } from "./shared";
+import type { DesignSystemContent } from "../content.en";
+import { Section, Sub } from "./shared";
 
 /* 07 · Transit cards, the chart wheel and the other astrology components. */
 
 export function AstroComponents({ c, sample }: { c: DesignSystemContent; sample: SampleData }) {
   return (
-    <Section id="astro" eyebrow={eyebrowFor(c, "astro")} title={c.astro.title} intro={c.astro.intro}>
+    <Section id="astro" c={c} title={c.astro.title} intro={c.astro.intro}>
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
         <Sub title={c.astro.fullTitle}>
           <TransitCard t={sample.byId["jup-sun"]} />

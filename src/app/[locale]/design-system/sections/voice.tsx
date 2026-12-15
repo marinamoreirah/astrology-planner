@@ -1,13 +1,13 @@
 import { OracleCard } from "@/components/ui/card";
 import { stagger } from "@/lib/motion";
-import { type DesignSystemContent } from "../content.en";
-import { eyebrowFor, Section, DontList } from "./shared";
+import type { DesignSystemContent } from "../content.en";
+import { DontList, Section } from "./shared";
 
 /* 09 · How the app writes. */
 
 export function Voice({ c }: { c: DesignSystemContent }) {
   return (
-    <Section id="voice" eyebrow={eyebrowFor(c, "voice")} title={c.voice.title} intro={c.voice.intro}>
+    <Section id="voice" c={c} title={c.voice.title} intro={c.voice.intro}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {c.voice.rules.map((r, i) => (
           <OracleCard key={r.t} className="animate-rise" style={stagger(i)}>

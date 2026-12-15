@@ -1,13 +1,13 @@
 import { OracleCard, Portal } from "@/components/ui/card";
 import { CornerRays, Crescent, StarField } from "@/components/ornaments/ornaments";
-import { type DesignSystemContent } from "../content.en";
-import { eyebrowFor, Section } from "./shared";
+import type { DesignSystemContent } from "../content.en";
+import { Section } from "./shared";
 
 /* 05 · Arches, portals and motion. */
 
 export function ShapesMotion({ c }: { c: DesignSystemContent }) {
   return (
-    <Section id="shape" eyebrow={eyebrowFor(c, "shape")} title={c.shape.title} intro={c.shape.intro}>
+    <Section id="shape" c={c} title={c.shape.title} intro={c.shape.intro}>
       <div className="grid gap-6 md:grid-cols-3">
         <div>
           <OracleCard className="h-56" pad="lg" rays>

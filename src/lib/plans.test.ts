@@ -19,7 +19,11 @@ describe("the year a new plan covers", () => {
   });
 
   it("lets a person plan from last year to five years ahead", () => {
-    expect(plannableYears(new Date(2027, 5, 1))).toEqual([2026, 2027, 2028, 2029, 2030, 2031, 2032]);
+    expect(plannableYears(new Date(2027, 5, 1), "1992-10-05")).toEqual([2026, 2027, 2028, 2029, 2030, 2031, 2032]);
+  });
+
+  it("never offers a year before the birth", () => {
+    expect(plannableYears(new Date(2027, 5, 1), "2027-03-10")).toEqual([2027, 2028, 2029, 2030, 2031, 2032]);
   });
 
   it("offers first the year after the last plan, else the first one left", () => {

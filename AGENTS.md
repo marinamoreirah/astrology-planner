@@ -55,7 +55,7 @@ src/
   components/ui/         Primitives: Button, Field, OracleCard, Portal, Tabs, Modal, Tooltip...
   components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
   components/app/        App shell: AppHeader, PageMain, StepTitle, QueryLink, Notice, EmptyState, PageSkeleton
-  components/people/     PersonForm, PersonCard
+  components/people/     PersonForm, PersonCard, PlanAnotherYear
   components/readings/   Writing readings: WriteReadings (the plan's batches), WriteReadingButton, the plan context
   components/settings/   LlmForm (also the first-run card), Usage, DeleteEverything
   components/glossary/   Glossary page body, and GlossaryText: the highlighted terms in readings (GlossaryOff turns it off)

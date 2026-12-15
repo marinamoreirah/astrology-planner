@@ -5,7 +5,7 @@ import { isLocale } from "@/i18n/config";
 import { db } from "@/lib/db";
 import { nextPlanYear, plannableYears } from "@/lib/plans";
 import { yearHref } from "@/lib/routes";
-import { addPlan, createPerson, deletePerson, updatePerson } from "@/lib/people/repository";
+import { addPlan, createPerson, deletePerson, findPerson, updatePerson } from "@/lib/people/repository";
 import { validatePerson, type FieldErrorKey } from "@/lib/people/validation";
 import type { PersonInput } from "@/lib/people/repository";
 
@@ -28,13 +28,15 @@ export async function savePerson(_prev: SavePersonState, form: FormData): Promis
 }
 
 /** Adds a plan for one of the years a person can plan, then opens it. */
-export async function planYear(form: FormData) {
+export async function addPlanYear(form: FormData) {
   const locale = String(form.get("locale"));
   if (!isLocale(locale)) throw new Error("Unknown locale");
   const id = String(form.get("id"));
   const year = Number(form.get("year"));
-  if (!plannableYears(new Date()).includes(year)) throw new Error("Year out of range");
-  if (!addPlan(db(), id, year)) throw new Error("Person not found");
+  const person = findPerson(db(), id);
+  if (!person) throw new Error("Person not found");
+  if (!plannableYears(new Date(), person.birthDate).includes(year)) throw new Error("Year out of range");
+  addPlan(db(), id, year);
   redirect(yearHref(locale, id, year));
 }
 

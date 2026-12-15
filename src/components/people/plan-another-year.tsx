@@ -2,13 +2,13 @@
 
 import { useFormStatus } from "react-dom";
 import { useI18n } from "@/i18n/provider";
-import { planYear } from "@/lib/people/actions";
+import { addPlanYear } from "@/lib/people/actions";
 import { Portal } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 /**
- * The portal after a person's planned years: one button per year they can still plan. The year after the last
- * one planned comes first, as the main button; the others sit beside it.
+ * The portal after a person's planned years: one button per year they can still plan, in order, with
+ * the `suggested` one as the main button.
  */
 export function PlanAnotherYear({ personId, years, suggested }: { personId: string; years: number[]; suggested: number }) {
   const { t, locale } = useI18n();
@@ -16,7 +16,7 @@ export function PlanAnotherYear({ personId, years, suggested }: { personId: stri
     <Portal className="h-full text-line-strong" innerClassName="flex flex-col items-center gap-3 pt-10 text-ink">
       <span className="eyebrow text-primary">{t.person.planAnother}</span>
       <span className="text-sm text-muted">{t.person.planAnotherHint}</span>
-      <form action={planYear} className="mt-1 flex flex-wrap justify-center gap-2">
+      <form action={addPlanYear} className="mt-1 flex flex-wrap justify-center gap-2">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="id" value={personId} />
         {years.map((year) => (

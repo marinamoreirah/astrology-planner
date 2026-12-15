@@ -1,8 +1,8 @@
 import { OracleCard } from "@/components/ui/card";
 import { Crescent, Eye, Sparkle, Starburst } from "@/components/ornaments/ornaments";
 import { stagger } from "@/lib/motion";
-import { type DesignSystemContent } from "../content.en";
-import { eyebrowFor, Section, DontList } from "./shared";
+import type { DesignSystemContent } from "../content.en";
+import { DontList, Section } from "./shared";
 
 /* 01 · The principles behind the visual direction. */
 
@@ -10,7 +10,7 @@ const PRINCIPLE_ICONS = [Sparkle, Starburst, Crescent, Eye];
 
 export function Principles({ c }: { c: DesignSystemContent }) {
   return (
-    <Section id="principles" eyebrow={eyebrowFor(c, "principles")} title={c.principles.title} intro={c.principles.intro}>
+    <Section id="principles" c={c} title={c.principles.title} intro={c.principles.intro}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {c.principles.ideas.map((p, i) => {
           const Icon = PRINCIPLE_ICONS[i];

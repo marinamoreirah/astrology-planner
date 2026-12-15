@@ -1,14 +1,14 @@
 import { OracleCard } from "@/components/ui/card";
 import { PlanetGlyph, TransitFormula } from "@/components/astro/glyphs";
 import { PLANET_IDS } from "@/lib/astro/symbols";
-import { type DesignSystemContent } from "../content.en";
-import { eyebrowFor, Section } from "./shared";
+import type { DesignSystemContent } from "../content.en";
+import { Section } from "./shared";
 
 /* 03 · Typefaces and the type scale. */
 
 export function Typography({ c }: { c: DesignSystemContent }) {
   return (
-    <Section id="type" eyebrow={eyebrowFor(c, "type")} title={c.type.title} intro={c.type.intro}>
+    <Section id="type" c={c} title={c.type.title} intro={c.type.intro}>
       <div className="grid gap-6 lg:grid-cols-2">
         <OracleCard pad="lg">
           <p className="eyebrow text-primary">{c.type.displayLabel}</p>

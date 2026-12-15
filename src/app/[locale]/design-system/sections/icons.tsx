@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Comet, Constellation, Crystal, Eye, Key, ORNAMENTS, Starburst } from "@/components/ornaments/ornaments";
 import { AspectGlyph, PlanetGlyph, SignGlyph } from "@/components/astro/glyphs";
@@ -7,8 +7,8 @@ import { EclipseMarker } from "@/components/astro/reading";
 import { ASPECT_IDS, PLANET_IDS, SIGN_ORDER } from "@/lib/astro/symbols";
 import { NATURE_STYLES } from "@/lib/nature-styles";
 import { stagger } from "@/lib/motion";
-import { type DesignSystemContent } from "../content.en";
-import { eyebrowFor, Section, Sub } from "./shared";
+import type { DesignSystemContent } from "../content.en";
+import { Section, Sub } from "./shared";
 
 /* 04 · Ornaments, glyphs and Moon phases. */
 
@@ -34,7 +34,7 @@ function GlyphTile({ children, className, style }: { children: ReactNode; classN
 
 export function Iconography({ c }: { c: DesignSystemContent }) {
   return (
-    <Section id="icons" eyebrow={eyebrowFor(c, "icons")} title={c.icons.title} intro={c.icons.intro}>
+    <Section id="icons" c={c} title={c.icons.title} intro={c.icons.intro}>
       <Sub title={c.icons.ornamentsTitle}>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-11">
           {Object.entries(ORNAMENTS).map(([name, Icon], i) => (

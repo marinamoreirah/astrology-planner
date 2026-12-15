@@ -67,11 +67,9 @@ export function createPerson(db: Db, input: PersonInput, year: number): string {
   return id;
 }
 
-/** Adds a plan for `year`; a year already planned stays as it is. False when the person does not exist. */
-export function addPlan(db: Db, personId: string, year: number): boolean {
-  if (!db.prepare("SELECT 1 FROM people WHERE id = ?").get(personId)) return false;
+/** Adds a plan for `year`; a year already planned stays as it is. */
+export function addPlan(db: Db, personId: string, year: number) {
   db.prepare("INSERT OR IGNORE INTO plans (person_id, year) VALUES (?, ?)").run(personId, year);
-  return true;
 }
 
 /**

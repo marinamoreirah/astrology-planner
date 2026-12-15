@@ -8,13 +8,12 @@ export function nextPlanYear(today: Date) {
 
 /** The year offered first when a person plans another: the one after their last plan, else the first one left. */
 export function suggestedPlanYear(open: number[], planYears: number[]) {
-  const last = planYears.at(-1) ?? -Infinity;
-  return open.find((y) => y > last) ?? open[0];
+  return open.find((y) => y > Math.max(...planYears)) ?? open[0];
 }
 
-/** The years a person can plan: from last year to five years ahead. */
-export function plannableYears(today: Date) {
-  return Array.from({ length: 7 }, (_, i) => today.getFullYear() - 1 + i);
+/** The years a person born on `birthDate` (yyyy-mm-dd) can plan: from last year to five years ahead, never before their birth. */
+export function plannableYears(today: Date, birthDate: string) {
+  return Array.from({ length: 7 }, (_, i) => today.getFullYear() - 1 + i).filter((y) => y >= Number(birthDate.slice(0, 4)));
 }
 
 /** Transits shown as the key ones of a year, summarized in the year reading and written in the first batch. */

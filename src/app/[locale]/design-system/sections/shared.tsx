@@ -1,8 +1,8 @@
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { SectionTitle } from "@/components/ui/card";
 import { Sparkle } from "@/components/ornaments/ornaments";
-import { type DesignSystemContent } from "../content.en";
+import type { DesignSystemContent } from "../content.en";
 
 /* The design system page's sections, in order, and the frame every section shares. */
 
@@ -11,14 +11,14 @@ export const SECTIONS = ["principles", "color", "type", "icons", "shape", "primi
 type SectionId = (typeof SECTIONS)[number];
 
 /** "03 · Type" */
-export function eyebrowFor(c: DesignSystemContent, id: SectionId) {
+function eyebrowFor(c: DesignSystemContent, id: SectionId) {
   return `${String(SECTIONS.indexOf(id) + 1).padStart(2, "0")} · ${c.nav[id]}`;
 }
 
-export function Section({ id, eyebrow, title, children, intro }: { id: string; eyebrow: string; title: string; intro?: ReactNode; children: ReactNode }) {
+export function Section({ id, c, title, children, intro }: { id: SectionId; c: DesignSystemContent; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-20">
-      <SectionTitle eyebrow={eyebrow} title={title}>
+      <SectionTitle eyebrow={eyebrowFor(c, id)} title={title}>
         {intro}
       </SectionTitle>
       <div className="mt-10">{children}</div>

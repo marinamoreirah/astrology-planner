@@ -33,7 +33,7 @@ async function PersonContent({ params }: { params: PageProps<"/[locale]/people/[
   if (!data) notFound();
   const { person, chart } = data;
   const t = getDictionary(locale);
-  const open = plannableYears(new Date()).filter((y) => !person.planYears.includes(y));
+  const open = plannableYears(new Date(), person.birthDate).filter((y) => !person.planYears.includes(y));
 
   return (
     <>

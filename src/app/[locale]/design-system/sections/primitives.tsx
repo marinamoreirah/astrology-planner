@@ -4,23 +4,23 @@ import { OracleCard } from "@/components/ui/card";
 import { Sparkle } from "@/components/ornaments/ornaments";
 import { SignGlyph } from "@/components/astro/glyphs";
 import { NATURES } from "@/lib/astro/symbols";
-import { type SampleData } from "@/lib/mock/sample-data";
-import { type Dictionary } from "@/i18n/dictionaries";
+import type { SampleData } from "@/lib/mock/sample-data";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { OverlaysDemo } from "../demos";
 import { PersonForm } from "@/components/people/person-form";
 import { PersonCard } from "@/components/people/person-card";
 import { Notice } from "@/components/app/notice";
 import { EmptyState } from "@/components/app/empty-state";
 import { Field, Input } from "@/components/ui/field";
-import { type DesignSystemContent } from "../content.en";
-import { eyebrowFor, Section, Sub } from "./shared";
+import type { DesignSystemContent } from "../content.en";
+import { Section, Sub } from "./shared";
 
 /* 06 · Buttons, fields, cards, overlays and the app's small parts. */
 
 export function Primitives({ c, t, sample }: { c: DesignSystemContent; t: Dictionary; sample: SampleData }) {
   const b = c.primitives.buttons;
   return (
-    <Section id="primitives" eyebrow={eyebrowFor(c, "primitives")} title={c.primitives.title}>
+    <Section id="primitives" c={c} title={c.primitives.title}>
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
         <div className="space-y-10">
           <Sub title={c.primitives.buttonsTitle}>

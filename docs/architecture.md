@@ -43,7 +43,7 @@ Writing every day of a year at once would be slow and expensive, so readings are
 
 ## Data model
 - `people`: name, birth date and time, time precision (exact, approximate, unknown), place, time zone, goals.
-- `plans`: one per person and year. A new person's first plan covers this year until September and the next one from October; more years, from last year to five ahead, are added from the person's Chart area (`src/lib/plans.ts`).
+- `plans`: one per person and year. A new person's first plan covers this year until September and the next one from October; more years, from last year to five ahead and never before the birth, are added from the person's Chart area (`src/lib/plans.ts`).
 - `readings`: LLM output per person, plan year, language, kind (year, period, transit, month, week, day) and reference, with the engine version, model and tokens used. Editing a person's birth data, place, house system or goals discards their readings; a new name keeps them.
 - `settings`: the choices made in the app: language, provider, model and prices. The API key is never stored here; it lives in `.env.local`.
 - `usage`: the tokens each written reading used, by day, for the Usage view in Settings.
