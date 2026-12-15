@@ -1,10 +1,10 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openDb, SCHEMA_VERSION } from "@/lib/db";
 import { SAO_PAULO, personInput } from "@/test/fixtures";
-import { createPerson, deletePerson, findPerson, listPeople, updatePerson } from "./repository";
+import { addPlan, createPerson, deletePerson, findPerson, listPeople, updatePerson } from "./repository";
 import { validatePerson } from "./validation";
 
 const input = personInput({ name: "Sam", birthDate: "1990-08-06", birthTime: "14:35", city: SAO_PAULO, goals: "Publish a book" });
@@ -29,6 +29,14 @@ describe("people repository", () => {
     const db = openDb(":memory:");
     expect(updatePerson(db, "nobody", input)).toBe(false);
     expect(deletePerson(db, "nobody")).toBe(false);
+  });
+
+  it("adds a plan once", () => {
+    const db = openDb(":memory:");
+    const id = createPerson(db, personInput(), 2027);
+    addPlan(db, id, 2029);
+    addPlan(db, id, 2029);
+    expect(findPerson(db, id)?.planYears).toEqual([2027, 2029]);
   });
 
   it("migrates a new database to the latest schema once", () => {
@@ -66,6 +74,19 @@ describe("validatePerson", () => {
   it("rejects dates before 1900 and in the future", () => {
     expect(validatePerson(form({ birthDate: "1899-12-31" }))).toMatchObject({ errors: { birthDate: "dateRange" } });
     expect(validatePerson(form({ birthDate: "2999-01-01" }))).toMatchObject({ errors: { birthDate: "dateRange" } });
+  });
+
+  it("takes today from this computer's calendar, not from UTC", () => {
+    vi.useFakeTimers();
+    try {
+      for (const now of [new Date(2027, 2, 10, 0, 30), new Date(2027, 2, 10, 23, 30)]) {
+        vi.setSystemTime(now);
+        expect(validatePerson(form({ birthDate: "2027-03-10" })).ok).toBe(true);
+        expect(validatePerson(form({ birthDate: "2027-03-11" }))).toMatchObject({ errors: { birthDate: "dateRange" } });
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("drops the birth time when it is unknown, and survives a malformed city", () => {

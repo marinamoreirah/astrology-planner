@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/i18n/provider";
 import { chooseLanguage } from "@/lib/settings/actions";
 import { segmentedGroup, segmentedItem } from "./segmented";
 import { LOCALES, LOCALE_NAMES, LOCALE_SHORT_NAMES, type Locale } from "@/i18n/config";
@@ -14,6 +15,7 @@ import { LOCALES, LOCALE_NAMES, LOCALE_SHORT_NAMES, type Locale } from "@/i18n/c
  * on the client would leave its theme script unrun (React warns about the script tag) and drop the saved theme.
  */
 export function LocaleSwitcher({ locale, path, className }: { locale: Locale; path: string; className?: string }) {
+  const { t } = useI18n();
   const [pending, start] = useTransition();
   const choose = (l: Locale) =>
     start(async () => {
@@ -23,7 +25,7 @@ export function LocaleSwitcher({ locale, path, className }: { locale: Locale; pa
       window.location.assign(`/${l}${path}`);
     });
   return (
-    <div role="group" aria-label="Language" aria-busy={pending} className={cn(segmentedGroup, className)}>
+    <div role="group" aria-label={t.ui.language} aria-busy={pending} className={cn(segmentedGroup, className)}>
       {LOCALES.map((l) => (
         <button
           key={l}

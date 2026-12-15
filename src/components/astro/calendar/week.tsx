@@ -10,7 +10,8 @@ import { QueryLink } from "@/components/app/query-link";
 import { GlossaryOff } from "@/components/glossary/glossary-text";
 import { TransitFormula } from "../glyphs";
 import { LunationChip } from "../moon-phase";
-import { PeriodSummaryCard, WriteReadingButton } from "../reading";
+import { WriteReadingButton } from "@/components/readings/write-reading-button";
+import { PeriodSummaryCard } from "../period-summary";
 import { DayCell, DayText, eventful, transitsOn, type CalendarIndex, type CalendarTo } from "./shared";
 
 /** The days of the week starting on `start`. */

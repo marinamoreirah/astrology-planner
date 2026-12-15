@@ -15,12 +15,18 @@ export const citySchema = z.object({
   tz: z.string().min(1),
 });
 
+/** Today on this computer's calendar (yyyy-mm-dd), not in UTC: a birth today is accepted from local midnight on. */
+function localToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 /** A real calendar date (yyyy-mm-dd) between 1900 and today. Error messages are dictionary keys. */
 export const birthDateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "dateInvalid")
   .refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d), "dateInvalid")
-  .refine((d) => d >= "1900-01-01" && d <= new Date().toISOString().slice(0, 10), "dateRange");
+  .refine((d) => d >= "1900-01-01" && d <= localToday(), "dateRange");
 
 /** A birth time as stored (hh:mm); empty when the time is unknown. */
 export const BIRTH_TIME = /^\d{2}:\d{2}$/;

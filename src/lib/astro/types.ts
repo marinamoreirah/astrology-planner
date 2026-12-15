@@ -1,6 +1,6 @@
 import type { AspectId, Nature, PlanetId, SignId } from "./symbols";
 
-/** Shapes the UI consumes. The engine (milestone 2) and the LLM layer (milestone 3) produce these objects. */
+/** Shapes the UI consumes. The forecast layer and the stored readings produce these objects. */
 
 export type NatalPoint = {
   id: PlanetId;

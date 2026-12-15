@@ -31,7 +31,7 @@ export const MIGRATIONS = [
     PRIMARY KEY (person_id, year)
   );
   `,
-  // 2: readings written by the LLM, generated once and reused (milestone 3)
+  // 2: readings written by the LLM, generated once and reused
   `
   CREATE TABLE readings (
     person_id TEXT NOT NULL REFERENCES people(id) ON DELETE CASCADE,
