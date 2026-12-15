@@ -56,6 +56,7 @@ src/
   components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
   components/app/        App shell: AppHeader, PageMain, StepTitle, QueryLink, Notice, EmptyState, PageSkeleton
   components/people/     PersonForm, PersonCard
+  components/readings/   Writing readings: WriteReadings (the plan's batches), WriteReadingButton, the plan context
   components/settings/   LlmForm (also the first-run card), Usage, DeleteEverything
   components/glossary/   Glossary page body, and GlossaryText: the highlighted terms in readings (GlossaryOff turns it off)
   lib/data.ts            The only data access point for pages (database + engine + forecast)

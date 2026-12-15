@@ -6,7 +6,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { getPlan } from "@/lib/data";
 import { calendarHref, yearHref } from "@/lib/routes";
 import { StepTitle } from "@/components/app/step-title";
-import { PeriodSummaryCard } from "@/components/astro/reading";
+import { PeriodSummaryCard } from "@/components/astro/period-summary";
 import { KeyTransits } from "@/components/astro/key-transits";
 import { YearPortals } from "@/components/astro/year-portals";
 import { PlanReadingsProvider } from "@/components/readings/plan-readings";
