@@ -8,7 +8,7 @@ Every screen lives under `src/app/[locale]/`. App screens share the `(app)` rout
 |---|---|---|
 | `/` | People | Everyone the app keeps, or an empty state with "Add a person" |
 | `/people/new` | New person | Birth details form: name, date, time and how sure the person is of it, city, house system, goals for the year |
-| `/people/[id]` | Chart area | Birth details, a warning when the birth time is approximate or unknown, the planned years and the natal chart |
+| `/people/[id]` | Chart area | Birth details, a warning when the birth time is approximate or unknown, the planned years, a portal to plan another year (from last year to five ahead) and the natal chart |
 | `/people/[id]/edit` | Edit person | The same form, filled in |
 | `/people/[id]/[year]` | Year area | The year's title between arrows to the neighbouring planned years, the theme of the year with its key dates, and the key transits as a timeline or a list. Every date opens its day in the calendar |
 | `/people/[id]/[year]/calendar` | Calendar area | The year down to one day. `?view=year\|month\|week\|day&day=yyyy-mm-dd` holds the zoom and the chosen day, so the back button and shared links work. The bar shows the period between arrows (and the keyboard's side arrows), Today when today falls in the year, and the zoom tabs. The year shows the long transits as a timeline or the twelve months; month and week show their summary portal first (offering to write it while missing), then the grid or the list; the day shows its portal and reading, then its week as a strip |

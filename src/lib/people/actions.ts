@@ -3,8 +3,9 @@
 import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { db } from "@/lib/db";
-import { DEFAULT_PLAN_YEAR } from "@/lib/plans";
-import { createPerson, deletePerson, updatePerson } from "@/lib/people/repository";
+import { nextPlanYear, plannableYears } from "@/lib/plans";
+import { yearHref } from "@/lib/routes";
+import { addPlan, createPerson, deletePerson, updatePerson } from "@/lib/people/repository";
 import { validatePerson, type FieldErrorKey } from "@/lib/people/validation";
 import type { PersonInput } from "@/lib/people/repository";
 
@@ -22,9 +23,19 @@ export async function savePerson(_prev: SavePersonState, form: FormData): Promis
     if (!updatePerson(db(), id, result.person)) throw new Error("Person not found");
     redirect(`/${locale}/people/${id}`);
   }
-  // A new person starts with a plan for the default year
-  const newId = createPerson(db(), result.person, DEFAULT_PLAN_YEAR);
+  const newId = createPerson(db(), result.person, nextPlanYear(new Date()));
   redirect(`/${locale}/people/${newId}`);
+}
+
+/** Adds a plan for one of the years a person can plan, then opens it. */
+export async function planYear(form: FormData) {
+  const locale = String(form.get("locale"));
+  if (!isLocale(locale)) throw new Error("Unknown locale");
+  const id = String(form.get("id"));
+  const year = Number(form.get("year"));
+  if (!plannableYears(new Date()).includes(year)) throw new Error("Year out of range");
+  if (!addPlan(db(), id, year)) throw new Error("Person not found");
+  redirect(yearHref(locale, id, year));
 }
 
 export async function removePerson(form: FormData) {

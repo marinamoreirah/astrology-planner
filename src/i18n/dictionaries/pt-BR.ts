@@ -71,6 +71,9 @@ export const ptBR: Dictionary = {
     openYear: "Abrir o ano",
     areas: { chart: "Mapa", year: "Ano", calendar: "Calendário" },
     planHint: "Trânsitos, Luas e o calendário do ano.",
+    planAnother: "Planejar outro ano",
+    planAnotherHint: "Escolha um ano para ver os trânsitos, as Luas e o calendário dele.",
+    planYear: (year: number) => `Planejar ${year}`,
     timeNote: {
       exact: "Hora de nascimento exata",
       approximate: "Hora aproximada: casas e ângulos ficam menos confiáveis.",

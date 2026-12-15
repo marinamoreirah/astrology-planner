@@ -5,7 +5,7 @@ Guide for coding agents (Claude Code, Cursor, Codex, Copilot, Gemini and others)
 ## What this project is
 **Astro Plan** is an open-source, local-first web app that works like an experienced astrologer:
 1. Calculates a natal chart.
-2. Finds the most important transits of a target year (2027 by default) for that chart.
+2. Finds the most important transits of a target year for that chart (the first plan covers this year until September and the next from October; more years can be added).
 3. Shows a calendar that zooms from year to month to week to day, with the transit, its positive and negative impacts, what to watch out for, opportunities, the Moon phases and links to earlier moments of the same cycle.
 
 Everything runs on the user's machine. Interpretations are written by an LLM (Anthropic or OpenAI) using the user's own API key. The UI is available in English and Brazilian Portuguese.

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openDb, SCHEMA_VERSION } from "@/lib/db";
 import { SAO_PAULO, personInput } from "@/test/fixtures";
-import { createPerson, deletePerson, findPerson, listPeople, updatePerson } from "./repository";
+import { addPlan, createPerson, deletePerson, findPerson, listPeople, updatePerson } from "./repository";
 import { validatePerson } from "./validation";
 
 const input = personInput({ name: "Sam", birthDate: "1990-08-06", birthTime: "14:35", city: SAO_PAULO, goals: "Publish a book" });
@@ -29,6 +29,15 @@ describe("people repository", () => {
     const db = openDb(":memory:");
     expect(updatePerson(db, "nobody", input)).toBe(false);
     expect(deletePerson(db, "nobody")).toBe(false);
+  });
+
+  it("adds a plan once, and none for a person who does not exist", () => {
+    const db = openDb(":memory:");
+    const id = createPerson(db, personInput(), 2027);
+    expect(addPlan(db, id, 2029)).toBe(true);
+    expect(addPlan(db, id, 2029)).toBe(true);
+    expect(findPerson(db, id)?.planYears).toEqual([2027, 2029]);
+    expect(addPlan(db, "nobody", 2029)).toBe(false);
   });
 
   it("migrates a new database to the latest schema once", () => {

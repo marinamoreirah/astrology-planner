@@ -67,6 +67,9 @@ export const en = {
     openYear: "Open the year",
     areas: { chart: "Chart", year: "Year", calendar: "Calendar" },
     planHint: "Transits, Moons and the calendar for the year.",
+    planAnother: "Plan another year",
+    planAnotherHint: "Pick a year to see its transits, Moons and calendar.",
+    planYear: (year: number) => `Plan ${year}`,
     timeNote: {
       exact: "Exact birth time",
       approximate: "Approximate birth time: houses and angles are less reliable.",
