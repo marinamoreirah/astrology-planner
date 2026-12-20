@@ -68,8 +68,9 @@ Reuse before you build. Before writing new markup, check whether one of these al
   - `NatureBadge`, `Tag`, `Tabs`, `Tooltip`, `Modal` (bottom sheet on mobile; from md up a centered window, up to 600px wide, with a semicircular top), `ThemeToggle`, `LocaleSwitcher`.
   - `Segmented` (a choice between views as pressed buttons) and its classes `segmentedGroup` / `segmentedItem` for links. Every pill switch uses them: language, glossary highlight, a person's areas, timeline or list, timeline or months. The arched `Tabs` are kept for the calendar's zoom, so a pill changes what you see and an arch changes the scale.
 - `src/components/app`: `AppHeader` (a menu on phones), `PageMain` (the centered column), `StepTitle` and `StepArrow` (a period's title between round arrows, links or disabled), `QueryLink` and `useNavigate` (change the query string in place, for state kept in the URL), `Notice` (info, warning), `EmptyState`, `PageSkeleton`.
-- `src/components/people`: `PersonForm` (create and edit), `PersonCard`, `PersonBar` (a person's bar under the header, and their areas at the bottom on phones).
+- `src/components/people`: `PersonForm` (create and edit), `PersonCard`, `PlanAnotherYear` (the portal that adds a planned year), `PersonBar` (a person's bar under the header, and their areas at the bottom on phones).
 - `src/components/glossary`: `Glossary` (the page body), `GlossaryText` (wrap a reading's text to highlight its terms with the `marker` utility and a short definition), `GlossaryOff` (turns the highlight off below it; `Tooltip` already applies it), `GlossaryHighlightToggle`.
+- `src/components/readings`: `WriteReadings` (the plan's missing readings, by batch) and `WriteReadingButton` (one reading, or several, written or written again; inside a plan only). Display components import the button; they never call the readings route themselves.
 - `src/components/astro`:
   - Glyphs: `PlanetGlyph`, `SignGlyph`, `AspectGlyph`, `TransitFormula`.
   - Moon: `MoonPhase`, `LunationChip`, `EclipseMarker`.

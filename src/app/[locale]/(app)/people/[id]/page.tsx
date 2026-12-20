@@ -13,6 +13,8 @@ import { OracleCard, Portal } from "@/components/ui/card";
 import { Notice } from "@/components/app/notice";
 import { ChartWheel } from "@/components/astro/chart-wheel";
 import { PositionsTable } from "@/components/astro/positions-table";
+import { PlanAnotherYear } from "@/components/people/plan-another-year";
+import { plannableYears, suggestedPlanYear } from "@/lib/plans";
 
 /** A person's Chart area: birth details, their planned years and the natal chart. The bar above names them. */
 export default function PersonPage({ params }: PageProps<"/[locale]/people/[id]">) {
@@ -31,6 +33,7 @@ async function PersonContent({ params }: { params: PageProps<"/[locale]/people/[
   if (!data) notFound();
   const { person, chart } = data;
   const t = getDictionary(locale);
+  const open = plannableYears(new Date(), person.birthDate).filter((y) => !person.planYears.includes(y));
 
   return (
     <>
@@ -60,14 +63,18 @@ async function PersonContent({ params }: { params: PageProps<"/[locale]/people/[
         <h2 className="eyebrow text-muted">{t.person.plansTitle}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {person.planYears.map((year) => (
-            <Link key={year} href={yearHref(locale, person.id, year)} className="group block">
-              <Portal className="text-primary transition-transform duration-300 group-hover:-translate-y-0.5" innerClassName="flex flex-col items-center gap-2 pt-10 text-ink">
+            <Link key={year} href={yearHref(locale, person.id, year)} className="group block h-full">
+              <Portal
+                className="h-full text-primary transition-transform duration-300 group-hover:-translate-y-0.5"
+                innerClassName="flex flex-col items-center justify-center gap-2 pt-10 text-ink"
+              >
                 <span className="display text-4xl">{year}</span>
                 <span className="text-sm text-muted">{t.person.planHint}</span>
                 <span className="eyebrow mt-2 text-[0.62rem] text-primary">{t.person.openYear}</span>
               </Portal>
             </Link>
           ))}
+          {open.length > 0 && <PlanAnotherYear personId={person.id} years={open} suggested={suggestedPlanYear(open, person.planYears)} />}
         </div>
       </section>
 

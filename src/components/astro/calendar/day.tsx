@@ -7,7 +7,8 @@ import { NATURE_STYLES } from "@/lib/nature-styles";
 import { stagger } from "@/lib/motion";
 import { Portal } from "@/components/ui/card";
 import { MoonPhase } from "../moon-phase";
-import { TransitCard, WriteReadingButton } from "../reading";
+import { WriteReadingButton } from "@/components/readings/write-reading-button";
+import { TransitCard } from "../reading";
 import { DayCell, DayText, eventful, transitsOn, type CalendarIndex, type CalendarTo } from "./shared";
 
 /** One day: its portal with the date and the Moon beside its text, its transits and its quick contacts. */

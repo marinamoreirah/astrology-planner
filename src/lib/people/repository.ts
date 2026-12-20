@@ -67,6 +67,11 @@ export function createPerson(db: Db, input: PersonInput, year: number): string {
   return id;
 }
 
+/** Adds a plan for `year`; a year already planned stays as it is. */
+export function addPlan(db: Db, personId: string, year: number) {
+  db.prepare("INSERT OR IGNORE INTO plans (person_id, year) VALUES (?, ?)").run(personId, year);
+}
+
 /**
  * Updates a person. Readings are written from the birth data, place, house system and goals, so they are
  * discarded when any of those change; a new name changes nothing the LLM sees, so readings survive it.

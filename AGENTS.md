@@ -5,7 +5,7 @@ Guide for coding agents (Claude Code, Cursor, Codex, Copilot, Gemini and others)
 ## What this project is
 **Astro Plan** is an open-source, local-first web app that works like an experienced astrologer:
 1. Calculates a natal chart.
-2. Finds the most important transits of a target year (2027 by default) for that chart.
+2. Finds the most important transits of a target year for that chart (the first plan covers this year until September and the next from October; more years can be added).
 3. Shows a calendar that zooms from year to month to week to day, with the transit, its positive and negative impacts, what to watch out for, opportunities, the Moon phases and links to earlier moments of the same cycle.
 
 Everything runs on the user's machine. Interpretations are written by an LLM (Anthropic or OpenAI) using the user's own API key. The UI is available in English and Brazilian Portuguese.
@@ -24,7 +24,7 @@ Follow these steps in order when a person asks you to install, configure or run 
    - If they cannot use a terminal: run `npm run setup -- --locale <locale> --provider <provider> --yes` yourself, then ask them to open `.env.local` in their editor and paste the key after `ANTHROPIC_API_KEY=` or `OPENAI_API_KEY=`.
    - Where to get a key: Anthropic at console.anthropic.com, OpenAI at platform.openai.com. Mention that usage is billed by the provider.
 4. **Verify:** `npm run doctor`. Fix anything marked ✗ before going on. A missing `.env.local`, provider or key is only a warning: the app's first screen asks for them.
-5. **Run:** `npm run dev`, then open http://localhost:3000. It redirects to `/en` or `/pt-BR` based on the browser language. The design system lives at `/en/design-system`.
+5. **Run:** `npm run dev`, then open http://localhost:3000. It opens in the language picked on the first screen (before that, the browser's). The design system lives at `/en/design-system`.
 
 Privacy note to share with the person: birth data and plans stay on their machine. Only the text sent for interpretation goes to the LLM provider they chose.
 
@@ -55,7 +55,8 @@ src/
   components/ui/         Primitives: Button, Field, OracleCard, Portal, Tabs, Modal, Tooltip...
   components/astro/      Domain components: glyphs, MoonPhase, TransitCard, TransitList, CalendarExplorer, ChartWheel...
   components/app/        App shell: AppHeader, PageMain, StepTitle, QueryLink, Notice, EmptyState, PageSkeleton
-  components/people/     PersonForm, PersonCard
+  components/people/     PersonForm, PersonCard, PlanAnotherYear
+  components/readings/   Writing readings: WriteReadings (the plan's batches), WriteReadingButton, the plan context
   components/settings/   LlmForm (also the first-run card), Usage, DeleteEverything
   components/glossary/   Glossary page body, and GlossaryText: the highlighted terms in readings (GlossaryOff turns it off)
   lib/data.ts            The only data access point for pages (database + engine + forecast)

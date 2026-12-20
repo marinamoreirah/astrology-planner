@@ -15,15 +15,18 @@ const YEAR = 365.2422 * DAY;
 /** Annual profection: the Ascendant moves one sign per year of life, and that sign's ruler is the lord of the year. */
 export type Profection = { house: number; sign: SignId; lord: PlanetId; from: Date };
 
-/** The profection in effect on `date`. Each profection year runs from one birthday to the next. */
+/**
+ * The profection in effect on `date`. Each profection year runs from one birthday to the next; a date before the
+ * birth, as in the early months of the year someone is born, takes the first one.
+ */
 export function profection(birth: Date, ascendant: number, date: Date): Profection {
   const birthday = (age: number) => {
     const d = new Date(birth);
     d.setUTCFullYear(birth.getUTCFullYear() + age);
     return d;
   };
-  let age = date.getUTCFullYear() - birth.getUTCFullYear();
-  if (birthday(age) > date) age--;
+  let age = Math.max(0, date.getUTCFullYear() - birth.getUTCFullYear());
+  if (age > 0 && birthday(age) > date) age--;
   const sign = SIGN_ORDER[(SIGN_ORDER.indexOf(signOf(ascendant)) + age) % 12];
   return { house: (age % 12) + 1, sign, lord: SIGN_RULER[sign], from: birthday(age) };
 }

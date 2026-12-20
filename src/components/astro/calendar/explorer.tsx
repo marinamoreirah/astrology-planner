@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { StepTitle } from "@/components/app/step-title";
 import { QueryLink, useNavigate } from "@/components/app/query-link";
-import { PeriodSummaryCard } from "../reading";
+import { PeriodSummaryCard } from "../period-summary";
 import { DayDetail, WeekStrip } from "./day";
 import { MonthGrid, MonthTransits, YearMonths } from "./month";
 import { Legend, type CalendarIndex, type CalendarTo } from "./shared";
