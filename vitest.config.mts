@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => ({
       "server-only": fileURLToPath(new URL("./src/test/empty-module.ts", import.meta.url)),
     },
   },
-  // `--mode try` runs only the manual checks against real providers (*.try.ts), which spend money
-  test: { include: mode === "try" ? ["src/**/*.try.ts"] : ["src/**/*.test.ts"] },
+  // `--mode try` runs only the manual checks against real providers (*.try.ts), which spend money;
+  // `--mode eval` runs the reading eval (*.eval.ts), which reads the local database and may spend money too
+  test: { include: mode === "try" ? ["src/**/*.try.ts"] : mode === "eval" ? ["src/**/*.eval.ts"] : ["src/**/*.test.ts"] },
 }));

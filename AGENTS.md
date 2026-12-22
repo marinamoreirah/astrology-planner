@@ -37,6 +37,8 @@ Privacy note to share with the person: birth data and plans stay on their machin
 | `npm run smoke` | Opens every main page of a running dev server (`SMOKE_URL`, default http://localhost:3000) in the app's saved language, plus the design system in both, and fails on any page error. Read-only |
 | `npm run check` | Typecheck + lint + voice check + tests. Run before every commit |
 | `npm run try:reading` | Writes ONE real reading with the key in `.env.local` (billed). `READING_LOCALE`, `READING_TRANSIT`, `READING_GOALS=off` change what it writes |
+| `npm run eval:free` | Free metrics of the reading eval (repetition, ethics, gender, terms) over every stored reading of the first person's plan, plus the eval's sample. Writes `mockups/eval/free-<label>.html`. Read-only |
+| `npm run eval` | The paid round of the reading eval (billed, about 70 judge calls): swap test and rubric over a fixed sample of 23 readings. `EVAL_SOURCE=write` writes the sample with the current code into a copy of the database first; `EVAL_LABEL` names the round. See [docs/research/reading-quality-plan.md](docs/research/reading-quality-plan.md) |
 | `npm test` | Unit tests (vitest): engine, repository, validation, city search |
 | `npm run typecheck` | Regenerates Next route types, then `tsc --noEmit` |
 | `npm run voice` | Scans user-facing copy for banned writing patterns ([docs/voice.md](docs/voice.md)) |
@@ -69,7 +71,8 @@ src/
   lib/settings/          Choices made in the app: language, provider and model, prices, delete everything, and their page data (data.ts). Never the API key
   lib/backup/            Backup file format, export and import
   lib/glossary/          Glossary terms: ids, categories and glyphs (terms.ts), words per locale (terms.<locale>.ts), term finder (highlight.ts)
-  lib/voice/             Banned writing patterns, shared by `npm run voice` and the generated readings
+  lib/voice/             Banned writing patterns (rules.mjs), shared by `npm run voice` and the generated readings; ethics words (ethics.mjs)
+  lib/eval/              The reading eval: free metrics, the fixed sample, the LLM judge (swap test, rubric) and its report pages
   lib/forecast/          Scoring, cycle links, the year forecast (year.ts), its calendar in the person's time zone (dates.ts) and its page view (plan-view/); weights in docs/research/transit-scoring.md
   lib/mock/              Sample data for the design system (numbers + per-locale copy)
   lib/format.ts          Locale-aware date formatting
