@@ -35,6 +35,7 @@ Each milestone ships as one or more PRs, one per block of work. A milestone star
 - ✅ LLM-written summaries for each week and each day, on demand; advice the month and week summaries tie to a date shows on that day.
 - ✅ The rhythm of each day: the fast planets' contacts to personal points (the lord of the year marked) and the Moon's sign and natal house, in the day view and in the facts of week and day summaries (`lib/astro/contacts.ts`).
 - ✅ Export and import of people, plans and written readings as JSON (`lib/backup`, `/api/backup`), from Settings or a person's page.
+- Reading quality: an eval first, ethics guardrails and the form of address, the engine reading the chart (rulerships, IC and Descendant, clusters, Mars, the main event of each day), a reviewed table of meanings, one story for the year passed down to months, weeks and days, prompts and examples per level, quiet days without a model call. Planned in [research/reading-quality-plan.md](research/reading-quality-plan.md); the first review is kept in [research/reading-quality.md](research/reading-quality.md).
 - Printable year summary.
 - Accessibility and performance pass.
 
